@@ -40,6 +40,8 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request. Run the
 | `pnpm faults`       | The checks themselves: each unit's planted mistakes must be caught (native `clang` and MPFR, or `--no-native`) |
 | `pnpm pack:release` | The package that a release would publish: built, packed and checked against its manifest                       |
 
+CI also runs `check`, `crosscheck`, `accuracy` and `faults` with musl, natively on Alpine Linux for 64-bit Arm (job `musl`). Run them the same way, in Docker, when a change could depend on the target, such as a type's size or a header of the C library: the README's "Other C libraries" gives the commands. A unit must work on both targets, or say in `test.expected.<target>.txt` or a fault's `missed` note what differs.
+
 ## Repository rules
 
 - **An overlay, never a fork.** Units add headers and a library beside the C library. Do not copy or patch the C library, and post nothing upstream (musl, wasi-libc, LLVM) without the owner's approval.
