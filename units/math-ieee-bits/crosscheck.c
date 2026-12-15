@@ -24,10 +24,14 @@ static void show_f(float v) {
   if (isnan(v)) printf(" %snan", issignaling(v) ? "s" : "q");
   else printf(" %08lx", (unsigned long)b);
 }
-/* long is 32 bits wide here and 64 bits on most native targets. */
-static void show_long(long v) {
-  if (v == LONG_MIN) printf(" LONG_MIN");
-  else if (v == LONG_MAX) printf(" LONG_MAX");
+/* llogb's result: an exponent, or for a zero, an infinity or a NaN the
+ * value that 7.12.6.10 names. Their numbers depend on the width of long (32
+ * bits on wasm32) and on the C library's choice (glibc's differs between
+ * x86-64 and 64-bit Arm), so they are shown by name. */
+static void show_logb(long v, int kind) {
+  if (kind == FP_ZERO && v == FP_LLOGB0) printf(" FP_LLOGB0");
+  else if (kind == FP_NAN && v == FP_LLOGBNAN) printf(" FP_LLOGBNAN");
+  else if (kind == FP_INFINITE && v == LONG_MAX) printf(" LONG_MAX");
   else printf(" %ld", v);
 }
 
@@ -38,13 +42,13 @@ static void check_double(double x) {
   show(nextdown(x));
   double c = 1;
   int r = canonicalize(&c, &x);
-  show_long(llogb(x));
+  show_logb(llogb(x), fpclassify(x));
   printf(" %d%d%d%d %d", iscanonical(x), issignaling(x), issubnormal(x), iszero(x), r);
   show(c);
   long double l = x;
   long double up = nextupl(l), down = nextdownl(l);
   printf(" |");
-  show_long(llogbl(l));
+  show_logb(llogbl(l), fpclassify(l));
   printf(" %d%d %d %d\n", issubnormal(l), iszero(l),
          isnan(l) ? isnan(up) : up > l || (isinf(l) && l > 0),
          isnan(l) ? isnan(down) : down < l || (isinf(l) && l < 0));
@@ -58,7 +62,7 @@ static void check_float(float x) {
   show_f(nextdownf(x));
   float c = 1;
   int r = canonicalizef(&c, &x);
-  show_long(llogbf(x));
+  show_logb(llogbf(x), fpclassify(x));
   printf(" %d%d%d%d %d", iscanonical(x), issignaling(x), issubnormal(x), iszero(x), r);
   show_f(c);
   printf("\n");
@@ -73,8 +77,14 @@ static uint64_t next_random(void) {
 }
 
 int main(void) {
-  printf("FP_LLOGB0 == LONG_MIN %d, FP_LLOGBNAN == LONG_MIN %d\n", FP_LLOGB0 == LONG_MIN,
-         FP_LLOGBNAN == LONG_MIN);
+  /* 7.12: FP_LLOGB0 is LONG_MIN or -LONG_MAX as FP_ILOGB0 is INT_MIN or
+   * -INT_MAX, and FP_LLOGBNAN is LONG_MAX or LONG_MIN as FP_ILOGBNAN is
+   * INT_MAX or INT_MIN. */
+  printf("FP_LLOGB0 follows FP_ILOGB0 %d, FP_LLOGBNAN follows FP_ILOGBNAN %d\n",
+         FP_ILOGB0 == INT_MIN ? FP_LLOGB0 == LONG_MIN
+                              : FP_ILOGB0 == -INT_MAX && FP_LLOGB0 == -LONG_MAX,
+         FP_ILOGBNAN == INT_MAX ? FP_LLOGBNAN == LONG_MAX
+                                : FP_ILOGBNAN == INT_MIN && FP_LLOGBNAN == LONG_MIN);
   double specials[] = {0.0, -0.0, 0x1p-1074, -0x1p-1074, 0x1p-1022, 0x1.fffffffffffffp-1023,
                        1.0, -1.0, DBL_MAX, -DBL_MAX, INFINITY, -INFINITY, NAN};
   for (size_t i = 0; i < sizeof specials / sizeof specials[0]; i++) {
