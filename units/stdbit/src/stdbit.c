@@ -2,7 +2,6 @@
  * Part of Klisson's C23 compatibility module, unit "stdbit".
  *
  * SPDX-License-Identifier: MIT-0 */
-#include <limits.h>
 #include <stdbit.h>
 
 #if !__has_builtin(__builtin_clzg) || !__has_builtin(__builtin_ctzg) || !__has_builtin(__builtin_popcountg)
@@ -63,8 +62,11 @@
     return (type)((type)1 << shift);                                           \
   }
 
-KLISSON_STDBIT_DEFINE(uc, unsigned char, UCHAR_WIDTH)
-KLISSON_STDBIT_DEFINE(us, unsigned short, USHRT_WIDTH)
-KLISSON_STDBIT_DEFINE(ui, unsigned int, UINT_WIDTH)
-KLISSON_STDBIT_DEFINE(ul, unsigned long, ULONG_WIDTH)
-KLISSON_STDBIT_DEFINE(ull, unsigned long long, ULLONG_WIDTH)
+/* The widths, from the compiler's own macros, as Clang's <limits.h> defines
+ * UCHAR_WIDTH and the others: musl's <limits.h>, which Clang reads first on
+ * musl targets, lacks these C23 macros. */
+KLISSON_STDBIT_DEFINE(uc, unsigned char, __CHAR_BIT__)
+KLISSON_STDBIT_DEFINE(us, unsigned short, __SHRT_WIDTH__)
+KLISSON_STDBIT_DEFINE(ui, unsigned int, __INT_WIDTH__)
+KLISSON_STDBIT_DEFINE(ul, unsigned long, __LONG_WIDTH__)
+KLISSON_STDBIT_DEFINE(ull, unsigned long long, __LLONG_WIDTH__)
