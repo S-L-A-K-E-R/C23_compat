@@ -1,0 +1,16 @@
+{
+  "faults": [
+    {
+      "fault": "strtol: 0B (capital) prefix not recognised",
+      "file": "src/binary_prefix.h",
+      "replace": "(s[1] != LITERAL('b') && s[1] != LITERAL('B'))",
+      "with": "s[1] != LITERAL('b')"
+    },
+    {
+      "fault": "strtol: the most negative value reported as overflow",
+      "file": "src/binary_prefix.h",
+      "replace": "magnitude > (uintmax_t)(MAX) + negative",
+      "with": "magnitude > (uintmax_t)(MAX)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "fault": "timegm takes a const struct tm *",
+      "file": "extends/time.h",
+      "replace": "time_t timegm(struct tm *);",
+      "with": "time_t timegm(const struct tm *);"
+    }
+  ]
+}

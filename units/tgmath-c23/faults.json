@@ -1,0 +1,100 @@
+{
+  "faults": [
+    {
+      "fault": "fromfpx calls fromfp",
+      "file": "extends/tgmath.h",
+      "replace": "#define fromfpx(__x, __r, __w) __klisson_tg_1(fromfpx, __x, (__r), (__w))",
+      "with": "#define fromfpx(__x, __r, __w) __klisson_tg_1(fromfp, __x, (__r), (__w))"
+    },
+    {
+      "fault": "ufromfpx calls ufromfp",
+      "file": "extends/tgmath.h",
+      "replace": "#define ufromfpx(__x, __r, __w) __klisson_tg_1(ufromfpx, __x, (__r), (__w))",
+      "with": "#define ufromfpx(__x, __r, __w) __klisson_tg_1(ufromfp, __x, (__r), (__w))"
+    },
+    {
+      "fault": "integer arguments count as float",
+      "file": "extends/tgmath.h",
+      "replace": "      default: (double)0)",
+      "with": "      default: (float)0)"
+    },
+    {
+      "fault": "the type of two generic arguments from the first only",
+      "file": "extends/tgmath.h",
+      "replace": "__klisson_tg_function(__f, __klisson_tg(__x) + __klisson_tg(__y))(__klisson_tg_arg(__x),",
+      "with": "__klisson_tg_function(__f, __klisson_tg(__x))(__klisson_tg_arg(__x),"
+    },
+    {
+      "fault": "two generic arguments passed in the wrong order",
+      "file": "extends/tgmath.h",
+      "replace": "  __klisson_tg_function(__f, __klisson_tg(__x) + __klisson_tg(__y))(__klisson_tg_arg(__x),         \\\n                                                                    __klisson_tg_arg(__y))",
+      "with": "  __klisson_tg_function(__f, __klisson_tg(__x) + __klisson_tg(__y))(__klisson_tg_arg(__y),         \\\n                                                                    __klisson_tg_arg(__x))"
+    },
+    {
+      "fault": "long double selects the double function",
+      "file": "extends/tgmath.h",
+      "replace": "  _Generic((__t), float: __f##f, double: __f, long double: __f##l)",
+      "with": "  _Generic((__t), float: __f##f, double: __f, long double: __f)"
+    },
+    {
+      "fault": "the f narrowing macros never call the l function",
+      "file": "extends/tgmath.h",
+      "replace": "#define __klisson_tg_f(__f, __t) _Generic((__t), float: __f, double: __f, long double: __f##l)",
+      "with": "#define __klisson_tg_f(__f, __t) _Generic((__t), float: __f, double: __f, long double: __f)"
+    },
+    {
+      "fault": "dadd converts its arguments to double first",
+      "file": "extends/tgmath.h",
+      "replace": "#define dadd(__x, __y) __klisson_tg_n2(__klisson_tg_d, dadd, __x, __y)",
+      "with": "#define dadd(__x, __y) __klisson_tg_n2(__klisson_tg_d, dadd, (double)(__x), (double)(__y))"
+    },
+    {
+      "fault": "arguments passed without the explicit conversion",
+      "file": "extends/tgmath.h",
+      "replace": "#define __klisson_tg_arg(__x) ((typeof(__klisson_tg_real(__x)))(__x))",
+      "with": "#define __klisson_tg_arg(__x) (__x)"
+    },
+    {
+      "fault": "complex arguments accepted",
+      "file": "extends/tgmath.h",
+      "replace": "      _Complex float: (struct __klisson_tgmath_needs_real_arguments *)0,                           \\\n      _Complex double: (struct __klisson_tgmath_needs_real_arguments *)0,                          \\\n      _Complex long double: (struct __klisson_tgmath_needs_real_arguments *)0,                     \\\n",
+      "with": ""
+    },
+    {
+      "fault": "the d narrowing selection with a default association",
+      "file": "extends/tgmath.h",
+      "replace": "#define __klisson_tg_d(__f, __t) _Generic((__t), float: __f##l, double: __f##l, long double: __f##l)",
+      "with": "#define __klisson_tg_d(__f, __t) _Generic((__t), default: __f##l)"
+    },
+    {
+      "fault": "fromfp passes width and direction swapped",
+      "file": "extends/tgmath.h",
+      "replace": "#define fromfp(__x, __r, __w) __klisson_tg_1(fromfp, __x, (__r), (__w))",
+      "with": "#define fromfp(__x, __r, __w) __klisson_tg_1(fromfp, __x, (__w), (__r))"
+    },
+    {
+      "fault": "fmaximum_mag calls fmaximum_mag_num",
+      "file": "extends/tgmath.h",
+      "replace": "#define fmaximum_mag(__x, __y) __klisson_tg_2(fmaximum_mag, __x, __y)",
+      "with": "#define fmaximum_mag(__x, __y) __klisson_tg_2(fmaximum_mag_num, __x, __y)"
+    },
+    {
+      "fault": "sinpi calls cospi",
+      "file": "extends/tgmath.h",
+      "replace": "#define sinpi(__x) __klisson_tg_1(sinpi, __x)",
+      "with": "#define sinpi(__x) __klisson_tg_1(cospi, __x)"
+    },
+    {
+      "fault": "one generic argument evaluated twice",
+      "file": "extends/tgmath.h",
+      "replace": "  __klisson_tg_function(__f, __klisson_tg(__x))(__klisson_tg_arg(__x) __VA_OPT__(, ) __VA_ARGS__)",
+      "with": "  ((void)(__x), __klisson_tg_function(__f, __klisson_tg(__x))(__klisson_tg_arg(__x) __VA_OPT__(, ) __VA_ARGS__))"
+    },
+    {
+      "fault": "rsqrt type-generic macro not defined",
+      "file": "extends/tgmath.h",
+      "replace": "#define rsqrt(__x) __klisson_tg_1(rsqrt, __x)\n",
+      "with": ""
+    }
+  ]
+}

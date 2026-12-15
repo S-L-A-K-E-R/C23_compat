@@ -1,0 +1,47 @@
+{
+  "faults": [
+    {
+      "fault": "nextup stops at the largest finite value",
+      "file": "src/ieee_bits.h",
+      "replace": "return F(nextafter)(x, (FLOAT)INFINITY);",
+      "with": "return F(nextafter)(x, F(nextafter)((FLOAT)INFINITY, 0));"
+    },
+    {
+      "fault": "canonicalize keeps a signaling NaN",
+      "file": "src/ieee_bits.h",
+      "replace": "bytes[QUIET_BIT / 8] |= (unsigned char)(1u << (QUIET_BIT % 8));",
+      "with": "bytes[QUIET_BIT / 8] |= 0;"
+    },
+    {
+      "fault": "issubnormal misses positive subnormals",
+      "file": "extends/math.h",
+      "replace": "#define issubnormal(__x) __builtin_isfpclass((__x), 0x090)",
+      "with": "#define issubnormal(__x) __builtin_isfpclass((__x), 0x010)"
+    },
+    {
+      "fault": "iscanonical evaluates its argument twice",
+      "file": "extends/math.h",
+      "replace": "#define iscanonical(__x) __builtin_isfpclass((__x), 0x3ff)",
+      "with": "#define iscanonical(__x) ((void)(__x), __builtin_isfpclass((__x), 0x3ff))"
+    },
+    {
+      "fault": "FP_LLOGBNAN is LONG_MAX",
+      "file": "extends/math.h",
+      "replace": "#define FP_LLOGBNAN (-__LONG_MAX__ - 1L)",
+      "with": "#define FP_LLOGBNAN __LONG_MAX__"
+    },
+    {
+      "fault": "llogb(±inf) not special-cased, so it returns ilogb's INT_MAX",
+      "file": "src/ieee_bits.h",
+      "replace": "  if (isinf(x)) return LONG_MAX;\n",
+      "with": "",
+      "missed": "Cannot change any result on wasm32: ilogb(±inf) is INT_MAX, and long is as wide as int, so LONG_MAX is the same value. REL-13 tracks it."
+    },
+    {
+      "fault": "iszero not defined",
+      "file": "extends/math.h",
+      "replace": "#define iszero(__x) __builtin_isfpclass((__x), 0x060)\n",
+      "with": ""
+    }
+  ]
+}

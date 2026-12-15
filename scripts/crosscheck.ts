@@ -12,17 +12,12 @@
  * Needs a native compiler that accepts -std=c23 (Clang 18 or later; set
  * KLISSON_NATIVE_CC to choose another). Exits with status 1 on any failure.
  */
-import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { STANDARDS, buildOverlay } from "./overlay.ts";
-import { buildProgram } from "./probe.ts";
-import { runProgram } from "./toolchain.ts";
+import { checkCrossCheck, firstLine, nativeCompiler, nativeOutput } from "./native.ts";
+import { buildOverlay } from "./overlay.ts";
 import { loadUnits } from "./units.ts";
-
-const STRICT = ["-pedantic-errors", "-Wall", "-Wextra", "-Werror"];
-const nativeCompiler = process.env.KLISSON_NATIVE_CC ?? "clang";
 
 const failures: string[] = [];
 const fail = (message: string): void => {
@@ -30,13 +25,6 @@ const fail = (message: string): void => {
   console.error(`FAIL ${message}`);
 };
 
-const firstLine = (command: string, args: string[]): string => {
-  try {
-    return execFileSync(command, args, { encoding: "utf8" }).split("\n")[0]?.trim() ?? "";
-  } catch {
-    return "";
-  }
-};
 const compilerVersion = firstLine(nativeCompiler, ["--version"]);
 if (compilerVersion === "") {
   console.error(
@@ -47,17 +35,6 @@ if (compilerVersion === "") {
 const libcVersion = firstLine("getconf", ["GNU_LIBC_VERSION"]) || "unknown C library";
 console.error(`Native reference: ${compilerVersion}, ${libcVersion}`);
 
-/** First line that differs, for a short failure message. */
-function firstDifference(expected: string, actual: string): string {
-  const a = expected.split("\n");
-  const b = actual.split("\n");
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    if (a[i] !== b[i])
-      return `line ${String(i + 1)}:\n  native: ${a[i] ?? "(none)"}\n  wasm:   ${b[i] ?? "(none)"}`;
-  }
-  return "(no difference)";
-}
-
 const units = loadUnits();
 const overlay = await buildOverlay(units);
 const work = mkdtempSync(join(tmpdir(), "c23-crosscheck-"));
@@ -67,58 +44,20 @@ try {
       console.error(`skip ${unit.id}: ${unit.crossCheckSkipped ?? ""}`);
       continue;
     }
-    const source = join(work, `${unit.id}.c`);
-    const binary = join(work, unit.id);
-    writeFileSync(source, unit.crossCheck);
-    const compile = spawnSync(
-      nativeCompiler,
-      ["-std=c23", ...STRICT, "-O2", source, "-o", binary, "-lm"],
-      { encoding: "utf8" },
+    const native = nativeOutput(unit, unit.crossCheck, work);
+    if ("problem" in native) {
+      fail(native.problem);
+      continue;
+    }
+    const { problems, identical } = await checkCrossCheck(
+      unit,
+      unit.crossCheck,
+      overlay,
+      native.stdout,
     );
-    if (compile.status !== 0) {
-      fail(`units/${unit.id}/crosscheck.c does not build natively:\n${compile.stderr}`);
-      continue;
-    }
-    // Same environment as the WebAssembly run: no arguments, UTC time zone.
-    // A large buffer: some units compare thousands of lines (Node's default is 1 MiB).
-    const native = spawnSync(binary, [], {
-      encoding: "utf8",
-      env: { TZ: "UTC" },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    if (native.status !== 0) {
-      fail(
-        `units/${unit.id}/crosscheck.c fails natively (exit ${String(native.status)}${native.error ? `, ${native.error.message}` : ""}):\n${native.stderr}`,
-      );
-      continue;
-    }
-    for (const standard of STANDARDS) {
-      const build = await buildProgram(unit.crossCheck, {
-        standard,
-        overlay,
-        flags: STRICT.slice(1),
-        linkFlags: unit.testLinkFlags ?? [],
-      });
-      if (build.wasm === null || build.output.trim() !== "") {
-        fail(
-          `units/${unit.id}/crosscheck.c (${standard}) does not build for WebAssembly:\n${build.output}`,
-        );
-        continue;
-      }
-      const run = await runProgram(build.wasm);
-      if (run.exitCode !== 0) {
-        fail(
-          `units/${unit.id}/crosscheck.c (${standard}) fails: exit ${String(run.exitCode)} ${run.trap ?? ""}\n${run.stderr}`,
-        );
-      } else if (run.stdout !== native.stdout) {
-        fail(
-          `units/${unit.id}/crosscheck.c (${standard}) differs from the native C library, ${firstDifference(native.stdout, run.stdout)}`,
-        );
-      } else {
-        const lines = run.stdout.split("\n").length - 1;
-        console.error(`ok ${unit.id} (${standard}): ${String(lines)} identical lines`);
-      }
-    }
+    for (const problem of problems) fail(problem);
+    for (const { standard, lines } of identical)
+      console.error(`ok ${unit.id} (${standard}): ${String(lines)} identical lines`);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

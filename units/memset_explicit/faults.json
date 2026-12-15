@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "fault": "memset_explicit declared __attribute__((pure)), so a call can vanish",
+      "file": "extends/string.h",
+      "replace": "void *memset_explicit(void *, int, size_t);",
+      "with": "__attribute__((pure)) void *memset_explicit(void *, int, size_t);"
+    }
+  ]
+}

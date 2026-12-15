@@ -1,0 +1,256 @@
+{
+  "faults": [
+    {
+      "fault": "the logarithm series with 1/6 for 1/5 (double)",
+      "file": "src/explog.c",
+      "replace": "static const double LOG_TAIL[] = {1.0 / 3, -1.0 / 4, 1.0 / 5,",
+      "with": "static const double LOG_TAIL[] = {1.0 / 3, -1.0 / 4, 1.0 / 6,"
+    },
+    {
+      "fault": "the double exponential series stops at z^5/5! instead of z^6/6!",
+      "file": "src/explog.c",
+      "replace": "static const double EXP_TAIL[] = {1.0 / 6, 1.0 / 24, 1.0 / 120, 1.0 / 720};",
+      "with": "static const double EXP_TAIL[] = {1.0 / 6, 1.0 / 24, 1.0 / 120};",
+      "missed": "The dropped term is below 2^-90 of the result, so it can change a double result only within 2^-37 ulp of halfway. REL-13 tracks it."
+    },
+    {
+      "fault": "subnormal results rounded from the high part alone",
+      "file": "src/pair.h",
+      "replace": "  if (d == half && a.lo > 0) return r + PAIR_TRUE_MIN;\n  if (d == -half && a.lo < 0) return r - PAIR_TRUE_MIN;\n",
+      "with": "  (void)d, (void)half;\n"
+    },
+    {
+      "fault": "the x.hi x.lo term dropped from the logarithm series",
+      "file": "src/kernel.h",
+      "replace": "PAIR half_square = P(fast_sum)(-square.hi / 2, (-square.lo / 2 - x.hi * x.lo) + tail);",
+      "with": "PAIR half_square = P(fast_sum)(-square.hi / 2, (-square.lo / 2) + tail);",
+      "missed": "The dropped part is below 2^-66 of the result, so it can change a double result only within 2^-13 ulp of halfway. REL-13 tracks it."
+    },
+    {
+      "fault": "a table entry of 2^(i/64) with one wrong hex digit (in the 20th place)",
+      "file": "src/tables.h",
+      "replace": "X(0x1.0b5586cf9890f6298b92b71842aap+0L,",
+      "with": "X(0x1.0b5586cf9890f6298b93b71842aap+0L,"
+    },
+    {
+      "fault": "a table entry of 2^(j/4096) with its low part's sign flipped",
+      "file": "src/tables.h",
+      "replace": ", 0x1.3782deecae109fd939e4f337786ap-114L)",
+      "with": ", -0x1.3782deecae109fd939e4f337786ap-114L)"
+    },
+    {
+      "fault": "exp10 takes the exact path only up to 10^22",
+      "file": "src/explog.h",
+      "replace": "x >= 0 && x <= 55) return P(power_of_10)((int)x, s);",
+      "with": "x >= 0 && x <= 22) return P(power_of_10)((int)x, s);"
+    },
+    {
+      "fault": "exp10m1 subtracts 1 from 5^n instead of 2^-n",
+      "file": "src/explog.h",
+      "replace": "return P(add)(v, (PAIR){-KERNEL_LDEXP(1, -*s), 0});",
+      "with": "return P(add)(v, (PAIR){-1, 0});"
+    },
+    {
+      "fault": "the long double exponential series stops at z^6/6! instead of z^9/9!",
+      "file": "src/explogl.c",
+      "replace": "1.0L / 6, 1.0L / 24, 1.0L / 120, 1.0L / 720, 1.0L / 5040, 1.0L / 40320, 1.0L / 362880,",
+      "with": "1.0L / 6, 1.0L / 24, 1.0L / 120, 1.0L / 720,"
+    },
+    {
+      "fault": "no scaled path for tiny arguments",
+      "file": "src/explog.h",
+      "replace": "  *s = -SCALE;\n  return P(mul)((PAIR){KERNEL_LDEXP(x, SCALE), 0}, c);",
+      "with": "  *s = 0;\n  return P(mul)((PAIR){x, 0}, c);"
+    },
+    {
+      "fault": "exp2m1 rounds to -1 from 2^-(p-3) instead of 2^-(p+3)",
+      "file": "src/explog.h",
+      "replace": "if (t.hi < -(MANT_DIG + 3)) return (PAIR){-1, 0};",
+      "with": "if (t.hi < -(MANT_DIG - 3)) return (PAIR){-1, 0};"
+    },
+    {
+      "fault": "log2p1(-1) computed instead of returning -infinity",
+      "file": "src/explog.h",
+      "replace": "if (x <= -1) return",
+      "with": "if (x < -1) return"
+    },
+    {
+      "fault": "exp2m1(-0) returns +0",
+      "file": "src/explog.h",
+      "replace": "  if (isnan(x) || x == 0) return (PAIR){x + x, 0};\n  if (KERNEL_FABS(x) < TINY) return P(tiny)(x, P(ln2), s);",
+      "with": "  if (isnan(x) || x == 0) return (PAIR){x == 0 ? 0 : x + x, 0};\n  if (KERNEL_FABS(x) < TINY) return P(tiny)(x, P(ln2), s);"
+    },
+    {
+      "fault": "exp10 overflows from 10^307.6 instead of 10^308.25",
+      "file": "src/explog.h",
+      "replace": "if (x > (T)(MAX_EXP + 2) * (T)0.30103)",
+      "with": "if (x > (T)(MAX_EXP - 2) * (T)0.30103)"
+    },
+    {
+      "fault": "logp1l calls the C library's log1pl",
+      "file": "src/explogl.c",
+      "replace": "DEFINE(logp1l, pair_log2p1_pair(x, pair_ln2, (pair){1, 0}, &s))",
+      "with": "long double logp1l(long double x) { return log1pl(x); }"
+    },
+    {
+      "fault": "the table index skips the second table when j is 1 instead of 0",
+      "file": "src/kernel.h",
+      "replace": "return (index & 63) == 0 ? u : P(mul)(u, P(exp2_4096)[index & 63]);",
+      "with": "return (index & 63) == 1 ? u : P(mul)(u, P(exp2_4096)[index & 63]);"
+    },
+    {
+      "fault": "log10p1 multiplies by log10(e) instead of log10(2)",
+      "file": "src/explog.c",
+      "replace": "DEFINE(log10p1, pair_log2p1_pair(x, pair_log10_2, pair_log10e, &s))",
+      "with": "DEFINE(log10p1, pair_log2p1_pair(x, pair_log10e, pair_log10e, &s))"
+    },
+    {
+      "fault": "the error bound of the double computation is 0, so its results are always taken",
+      "file": "src/power.h",
+      "replace": "#define POWER_ERROR(t) (KERNEL_FABS(t) * 0x1p-76 + 0x1p-89)",
+      "with": "#define POWER_ERROR(t) ((void)(t), 0x1p-1000)"
+    },
+    {
+      "fault": "the long double logarithm's x^3/3 with 1/3 rounded to long double (LOG_THIRD without its low part)",
+      "file": "src/powerl.c",
+      "replace": "  ((pair){0x1.5555555555555555555555555555p-2L, 0x1.5555555555555555555555555555p-116L})",
+      "with": "  ((pair){0x1.5555555555555555555555555555p-2L, 0})",
+      "missed": "The logarithm is then about 2^-142 accurate instead of 2^-153, which can change a long double result only within about 2^-15 ulp of halfway: pnpm accuracy counts one pownl result not correctly rounded, within the 0.501-ulp bound. REL-13 tracks it."
+    },
+    {
+      "fault": "rsqrt without its Newton step: 1/sqrt(m) rounded twice",
+      "file": "src/power.h",
+      "replace": "  return (P(result)){P(fast_sum)(y0, y0 * (d / 2 + d * d * (T)0.375)), -e / 2, 0};",
+      "with": "  (void)d;\n  return (P(result)){{y0, 0}, -e / 2, 0};"
+    },
+    {
+      "fault": "rootn's y0/n through 1/n, which is not exact when y0/n is an integer",
+      "file": "src/power.h",
+      "replace": "  return P(general)(P(div)((PAIR){y0, 0}, N), P(div)(s, N), x < 0 ? -1 : 1);",
+      "with": "  return P(general)(P(mul)((PAIR){y0, 0}, P(div)((PAIR){1, 0}, N)), P(div)(s, N), x < 0 ? -1 : 1);",
+      "missed": "Changes t by about 2^-2p |t| at most, which moved no tested result across a rounding boundary (1 320 rootnl cases next to powers of 2 were tried). REL-13 tracks it."
+    },
+    {
+      "fault": "powr's exact path without square roots, for every type (k stays 0)",
+      "file": "src/power.h",
+      "replace": "  for (int k = 0; k <= POWER_ROOTS; k++) {",
+      "with": "  for (int k = 0; k <= 0; k++) {"
+    },
+    {
+      "fault": "rootn's t computed as before the split: (1/n) log2(|x|), one pair",
+      "file": "src/power.h",
+      "replace": "  return P(general)(P(div)((PAIR){y0, 0}, N), P(div)(s, N), x < 0 ? -1 : 1);",
+      "with": "  (void)s;\n  PAIR whole = P(mul)(P(div)((PAIR){1, 0}, N), P(log2)((PAIR){KERNEL_FABS(x), 0}));\n  return P(general)(whole, (PAIR){0, 0}, x < 0 ? -1 : 1);"
+    },
+    {
+      "fault": "the long double result's last addition rounds its low part to nearest, not to odd (P(add) for P(add_odd))",
+      "file": "src/power.h",
+      "replace": "  PAIR v = P(add_odd)(u, P(mul)(u, P(expm1)(P(mul)(r, P(ln2)))));",
+      "with": "  PAIR v = P(add)(u, P(mul)(u, P(expm1)(P(mul)(r, P(ln2)))));"
+    },
+    {
+      "fault": "no fallback: double and float results rounded from the double computation even when its error bounds round differently",
+      "file": "src/power.c",
+      "replace": "    return ROUNDS(to_double, r, &out) ? out : (double)__klisson_c23_##name##_odd(x, n);",
+      "with": "    return ROUNDS(to_double, r, &out) ? out : out;"
+    },
+    {
+      "fault": "no exact path: representable and halfway results computed like the others",
+      "file": "src/power.h",
+      "replace": "  if (M == 1 || c < 1 || c > 120) return false; /* see the top of this file */",
+      "with": "  if (M == 1 || c < 1 || c > 0) return false; /* see the top of this file */"
+    },
+    {
+      "fault": "pown gives a negative result for a negative x whatever the parity of n",
+      "file": "src/power.h",
+      "replace": "  T sign = (n & 1) != 0 && signbit(x) ? -1 : 1;",
+      "with": "  T sign = signbit(x) ? -1 : 1;"
+    },
+    {
+      "fault": "rootn of a negative x and an even n is not a NaN",
+      "file": "src/power.h",
+      "replace": "  if (x < 0 && (n & 1) == 0) return P(exact)((T)NAN);\n  if (x == 0 || isinf(x)) return P(zero_or_infinity)(x, n);\n  if (n == 1) return P(exact)(x);\n  if (n == -1) return P(exact)(1 / x);\n  if (n == 2)",
+      "with": "  if (x == 0 || isinf(x)) return P(zero_or_infinity)(x, n);\n  if (n == 1) return P(exact)(x);\n  if (n == -1) return P(exact)(1 / x);\n  if (n == 2)"
+    },
+    {
+      "fault": "powr of a negative x computed from |x| instead of a NaN",
+      "file": "src/power.h",
+      "replace": "  if (x < 0) return P(exact)((T)NAN);\n  if (x == 0 || isinf(x)) {",
+      "with": "  if (x < 0) x = -x;\n  if (x == 0 || isinf(x)) {"
+    },
+    {
+      "fault": "compoundn's domain ends at -2 instead of -1",
+      "file": "src/power.h",
+      "replace": "  if (x < -1) return P(exact)((T)NAN);\n  if (n == 0) return P(exact)(1);",
+      "with": "  if (x < -2) return P(exact)((T)NAN);\n  if (n == 0) return P(exact)(1);"
+    },
+    {
+      "fault": "no guard for the largest y in powr (t is computed and overflows in the pair product)",
+      "file": "src/power.h",
+      "replace": "  if (KERNEL_FABS(y) > POWER_HUGE) return P(exact)((x < 1) == (y > 0) ? 0 : (T)INFINITY);",
+      "with": "  if (0 && KERNEL_FABS(y) > POWER_HUGE) return P(exact)((x < 1) == (y > 0) ? 0 : (T)INFINITY);"
+    },
+    {
+      "fault": "an integer exponent converted to T in one piece (rounded beyond 2^53 for double)",
+      "file": "src/power.h",
+      "replace": "  long long low = n % 0x100000000;",
+      "with": "  long long low = 0;"
+    },
+    {
+      "fault": "powr's exact path without square roots (POWER_ROOTS 0 for double and float)",
+      "file": "src/power.h",
+      "replace": "#define POWER_ROOTS 5",
+      "with": "#define POWER_ROOTS 0",
+      "missed": "Cannot change any result: the double and float results it gets wrong are the exact and halfway ones, which fail Ziv's test and fall back to the long double computation, whose exact path is complete. REL-13 tracks it."
+    },
+    {
+      "fault": "overflow from 2^(MAX_EXP - 1) instead of 2^(MAX_EXP + 1)",
+      "file": "src/power.h",
+      "replace": "  if (t > POWER_MAX_EXP + 1) return P(exact)(sign * (T)INFINITY);",
+      "with": "  if (t > POWER_MAX_EXP - 1) return P(exact)(sign * (T)INFINITY);"
+    },
+    {
+      "fault": "underflow to 0 from 2^(MIN_EXP - MANT_DIG + 1) instead of 2^(MIN_EXP - MANT_DIG - 3)",
+      "file": "src/power.h",
+      "replace": "  if (t < POWER_MIN_EXP - POWER_MANT_DIG - 3) return P(exact)(sign * 0);",
+      "with": "  if (t < POWER_MIN_EXP - POWER_MANT_DIG + 1) return P(exact)(sign * 0);"
+    },
+    {
+      "fault": "compoundn's 1 + x rounded instead of an exact pair",
+      "file": "src/power.h",
+      "replace": "  PAIR a = P(sum)(1, x);",
+      "with": "  PAIR a = {1 + x, 0};"
+    },
+    {
+      "fault": "rsqrtl not declared",
+      "file": "extends/math.h",
+      "replace": "long double rsqrtl(long double);\n",
+      "with": ""
+    },
+    {
+      "fault": "log2 adds n/4095 instead of n/4096",
+      "file": "src/kernel.h",
+      "replace": "*y0 = (T)k + n / 4096;",
+      "with": "*y0 = (T)k + n / 4095;"
+    },
+    {
+      "fault": "the low parts of t dropped from the reduced argument r",
+      "file": "src/power.h",
+      "replace": "  PAIR r = P(sum)(d.hi, d.lo + ((a.lo + A.lo) + B.lo));",
+      "with": "  PAIR r = P(sum)(d.hi, d.lo + a.lo);"
+    },
+    {
+      "fault": "A.hi - n/4096 rounded to the type instead of kept as an exact pair (the code before its fix)",
+      "file": "src/power.h",
+      "replace": "  PAIR a = P(sum)(A.hi, -n / 4096), d = P(sum)(a.hi, B.hi);\n  PAIR r = P(sum)(d.hi, d.lo + ((a.lo + A.lo) + B.lo));",
+      "with": "  PAIR d = P(sum)(A.hi - n / 4096, B.hi);\n  PAIR r = P(sum)(d.hi, d.lo + (A.lo + B.lo));"
+    },
+    {
+      "fault": "the integer part of t not kept apart: A = y y0 added to B before the reduction (the method before the split)",
+      "file": "src/power.h",
+      "replace": "  PAIR a = P(sum)(A.hi, -n / 4096), d = P(sum)(a.hi, B.hi);\n  PAIR r = P(sum)(d.hi, d.lo + ((a.lo + A.lo) + B.lo));",
+      "with": "  PAIR whole = P(add)(A, B);\n  PAIR r = P(sum)(whole.hi - n / 4096, whole.lo);",
+      "missed": "Changes t by about 2^-2p |t| at most, like rootn's y0/n through 1/n, which moved no tested result across a rounding boundary. REL-13 tracks it."
+    }
+  ]
+}

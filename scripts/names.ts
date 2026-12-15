@@ -116,10 +116,13 @@ export async function checkNames(
   units: readonly Unit[],
   overlay: Overlay,
   standards: readonly string[],
+  /** Check only these headers (all by default); the other units still count. */
+  only?: ReadonlySet<string>,
 ): Promise<string[]> {
   const problems: string[] = [];
   const byHeader = headersByUnit(units);
   for (const [header, owners] of byHeader) {
+    if (only !== undefined && !only.has(header)) continue;
     const isNew = owners.some((unit) => unit.headers.has(header));
     // Before C23: nothing changes, and a new header refuses to compile.
     const before = await namesAfterInclude(header, "c17", null);
@@ -193,10 +196,16 @@ export function identifiersIn(source: string): Set<string> {
  * macro with one of those names either, since the header that declares it
  * is then included (C23 7.1.3).
  */
-export async function checkHeaderText(units: readonly Unit[], standard: string): Promise<string[]> {
+export async function checkHeaderText(
+  units: readonly Unit[],
+  standard: string,
+  /** Check only these units' headers (all by default); the other units still count. */
+  only?: ReadonlySet<string>,
+): Promise<string[]> {
   const problems: string[] = [];
   const known = new Map<string, ReadonlySet<string>>();
   for (const unit of units) {
+    if (only !== undefined && !only.has(unit.id)) continue;
     const texts: [string, string, string][] = [
       ...[...unit.headers].map(([name, text]): [string, string, string] => [
         `include/${name}`,
@@ -265,6 +274,8 @@ export async function checkIncludeOrder(
   units: readonly Unit[],
   overlay: Overlay,
   standards: readonly string[],
+  /** Check only these headers (all by default). */
+  only?: ReadonlySet<string>,
 ): Promise<{ problems: string[]; skipped: string[] }> {
   const problems: string[] = [];
   const compiles = async (source: string, standard: string) =>
@@ -283,6 +294,7 @@ export async function checkIncludeOrder(
   }
   const includeAll = available.map((header) => `#include <${header}>\n`).join("");
   for (const header of headersByUnit(units).keys()) {
+    if (only !== undefined && !only.has(header)) continue;
     const twiceFirst = `#include <${header}>\n#include <${header}>\n${includeAll}`;
     const last = `${includeAll}#include <${header}>\n`;
     for (const standard of standards) {

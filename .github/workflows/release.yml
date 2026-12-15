@@ -1,0 +1,72 @@
+name: Release
+
+# Run by hand from the Actions tab, on main, once package.json and
+# CHANGELOG.md give the new version (README.md, "Making a release").
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, as package.json gives it (for example 0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Every check of the CI workflow, on the commit being released.
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Package and publish
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      # To create the tag and the release.
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Release from main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases are made from main, not from $GITHUB_REF."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Checks the version against package.json and CHANGELOG.md, builds the
+      # overlay, packs it, reads the package back and writes SHA256SUMS.
+      - run: pnpm pack:release "$VERSION"
+      - name: Refuse a version that already has a tag
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > /dev/null 2>&1; then
+            echo "::error::Tag v$VERSION already exists: a release is never made twice."
+            exit 1
+          fi
+      - name: Publish the release
+        run: |
+          gh release create "v$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "c23-compat $VERSION" \
+            --notes-file release/NOTES.md \
+            "release/c23-compat-$VERSION.tgz" \
+            "release/c23-compat-$VERSION.manifest.json" \
+            release/SHA256SUMS
+      - name: Show the checksums
+        run: cat release/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"

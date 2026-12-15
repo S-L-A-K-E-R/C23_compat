@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "fault": "LDBL_SNAN is a quiet NaN",
+      "file": "extends/float.h",
+      "replace": "#define LDBL_SNAN (__builtin_nansl(\"\"))",
+      "with": "#define LDBL_SNAN (__builtin_nanl(\"\"))"
+    }
+  ]
+}

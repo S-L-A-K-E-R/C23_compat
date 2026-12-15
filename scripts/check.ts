@@ -25,6 +25,9 @@
  *    same output with and without the overlay: a unit that replaces functions
  *    or changes the C library's own macros changes nothing else.
  *
+ * Steps 5 to 7, 11 and 12 are in unit-checks.ts, and steps 8 to 10 in
+ * names.ts: `pnpm faults` runs the same checks on each planted fault.
+ *
  * `pnpm check --markdown` also prints the inventory as a Markdown table.
  * Exits with status 1 on any failure.
  */
@@ -39,8 +42,15 @@ import {
 import { markdownText } from "./markdown.ts";
 import { checkHeaderText, checkIncludeOrder, checkNames } from "./names.ts";
 import { STANDARDS, buildOverlay, type Overlay } from "./overlay.ts";
-import { buildProgram, runProbe } from "./probe.ts";
-import { TARGET_FLAGS, clang, runProgram } from "./toolchain.ts";
+import { runProbe } from "./probe.ts";
+import {
+  checkAsmTests,
+  checkFailTests,
+  checkNoSideEffects,
+  checkReplacements,
+  checkSameTests,
+  checkUnitTest,
+} from "./unit-checks.ts";
 import { loadUnits, type Unit } from "./units.ts";
 
 const failures: string[] = [];
@@ -125,87 +135,14 @@ for (const { item, unit } of rows) {
 }
 
 // 5. Unit tests.
-const STRICT = ["-Wall", "-Wextra", "-Werror"];
 for (const unit of units) {
-  for (const standard of STANDARDS) {
-    const build = await buildProgram(unit.test.source, {
-      standard,
-      overlay,
-      flags: STRICT,
-      linkFlags: unit.testLinkFlags ?? [],
-    });
-    if (build.wasm === null || build.output.trim() !== "") {
-      fail(`units/${unit.id}/test.c (${standard}) does not build cleanly:\n${build.output}`);
-      continue;
-    }
-    const run = await runProgram(build.wasm);
-    if (run.exitCode !== 0 || run.stdout !== unit.test.expected) {
-      fail(
-        `units/${unit.id}/test.c (${standard}): exit ${String(run.exitCode)}${run.trap === null ? "" : ` (${run.trap})`}\n` +
-          `--- expected\n${unit.test.expected}--- printed\n${run.stdout}${run.stderr}`,
-      );
-    }
-  }
-  for (const [name, test] of unit.failTests) {
-    const build = await buildProgram(test.source, { standard: "c23", overlay, flags: STRICT });
-    if (build.compiled || !build.output.includes(test.expect)) {
-      fail(
-        `units/${unit.id}/${name} must fail with "${test.expect}", got:\n${build.output || "(no diagnostic)"}`,
-      );
-    }
-  }
-  for (const [name, test] of unit.asmTests) {
-    const result = await clang(
-      [
-        ...TARGET_FLAGS,
-        "-std=c23",
-        "-O2",
-        "-S",
-        ...overlay.manifest.compileFlags,
-        "main.c",
-        "-o",
-        "main.s",
-      ],
-      { ...overlay.tree, "main.c": test.source },
-    );
-    const assembly = result.files["main.s"];
-    const text = assembly instanceof Uint8Array ? Buffer.from(assembly).toString("utf8") : "";
-    if (!result.ok || !test.expect.test(text)) {
-      fail(
-        `units/${unit.id}/${name}: the -O2 assembly does not match ${String(test.expect)}\n${result.output}`,
-      );
-    }
-  }
+  for (const problem of await checkUnitTest(unit, overlay)) fail(problem);
+  for (const problem of await checkFailTests(unit, overlay)) fail(problem);
+  for (const problem of await checkAsmTests(unit, overlay)) fail(problem);
 }
 
-// 6. Unused additions cost nothing.
-const hello =
-  '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\nint main(void) { puts("hello"); return EXIT_SUCCESS; }\n';
-const plain = await buildProgram(hello, { standard: "c23", flags: STRICT });
-const overlaid = await buildProgram(hello, { standard: "c23", overlay, flags: STRICT });
-if (
-  plain.wasm === null ||
-  overlaid.wasm === null ||
-  Buffer.compare(plain.wasm, overlaid.wasm) !== 0
-) {
-  fail("a program that uses no addition must link to the same bytes with and without the overlay");
-}
-
-// 7. Older standards see nothing, even if the overlay were applied by mistake:
-// a C17 program may use the new names for its own functions.
-const older =
-  "#include <stdint.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n" +
-  "static int memalignment(int x) { return x; }\nstatic int timespec_getres(int x) { return x; }\n" +
-  "int main(void) { return memalignment(0) + timespec_getres(0); }\n";
-const c17 = await buildProgram(older, { standard: "c17", flags: STRICT });
-const c17Overlaid = await buildProgram(older, { standard: "c17", overlay, flags: STRICT });
-if (
-  c17.wasm === null ||
-  c17Overlaid.wasm === null ||
-  Buffer.compare(c17.wasm, c17Overlaid.wasm) !== 0
-) {
-  fail(`the overlay must not change a C17 program:\n${c17Overlaid.output}`);
-}
+// 6 and 7. Unused additions cost nothing, and older standards see nothing.
+for (const problem of await checkNoSideEffects(overlay)) fail(problem);
 
 // 8 and 9. Names.
 for (const problem of await checkNames(units, overlay, STANDARDS)) fail(problem);
@@ -220,78 +157,13 @@ console.error(
 
 // 11. Replaced functions: redirected in C23 and later only, and defined by the
 // archive.
-for (const unit of units.filter((candidate) => candidate.replaces.length > 0)) {
-  // _GNU_SOURCE: before C23, the C library declares some of the functions a
-  // unit replaces, such as exp10, only for GNU programs.
-  const includes = `#define _GNU_SOURCE\n${[...unit.extends.keys()]
-    .map((header) => `#include <${header}>\n`)
-    .join("")}`;
-  const keep = unit.replaces
-    .map(
-      (name, index) => `static __typeof__(&${name}) volatile keep_${String(index)} = &${name};\n`,
-    )
-    .join("");
-  const uses = `${includes}${keep}int main(void) {${unit.replaces
-    .map((_, index) => ` (void)keep_${String(index)};`)
-    .join("")} return 0; }\n`;
-  const assembly = async (standard: string): Promise<string | null> => {
-    const result = await clang(
-      [
-        ...TARGET_FLAGS,
-        `-std=${standard}`,
-        "-S",
-        ...overlay.manifest.compileFlags,
-        "main.c",
-        "-o",
-        "main.s",
-      ],
-      { ...overlay.tree, "main.c": uses },
-    );
-    const text = result.files["main.s"];
-    return result.ok && text instanceof Uint8Array ? Buffer.from(text).toString("utf8") : null;
-  };
-  for (const standard of STANDARDS) {
-    const text = await assembly(standard);
-    for (const name of unit.replaces) {
-      if (
-        text === null ||
-        !text.includes(`__klisson_c23_${name}`) ||
-        new RegExp(`\\.functype\\s+${name}\\s`).test(text)
-      )
-        fail(`units/${unit.id}: ${name} is not redirected to __klisson_c23_${name} in ${standard}`);
-    }
-  }
-  const older = await assembly("c17");
-  if (older === null || older.includes("__klisson_c23_"))
-    fail(`units/${unit.id}: the replacements must not be used before C23`);
-  const linked = await buildProgram(uses, { standard: "c23", overlay, flags: STRICT });
-  if (linked.wasm === null)
-    fail(`units/${unit.id}: the archive lacks a replacement:\n${linked.output}`);
+for (const unit of units) {
+  for (const problem of await checkReplacements(unit, overlay)) fail(problem);
 }
 
 // 12. Unchanged behaviour: what C17 already had prints the same with the overlay.
 for (const unit of units) {
-  for (const [name, source] of unit.sameTests) {
-    const outputs: string[] = [];
-    for (const withOverlay of [false, true]) {
-      const build = await buildProgram(source, {
-        standard: "c23",
-        ...(withOverlay ? { overlay } : {}),
-        flags: STRICT,
-        linkFlags: unit.testLinkFlags ?? [],
-      });
-      const run = build.wasm === null ? null : await runProgram(build.wasm);
-      if (run === null || run.exitCode !== 0) {
-        fail(
-          `units/${unit.id}/${name} does not build and run cleanly:\n${build.output}${run?.stderr ?? ""}`,
-        );
-        break;
-      }
-      outputs.push(run.stdout);
-    }
-    if (outputs.length === 2 && outputs[0] !== outputs[1])
-      fail(`units/${unit.id}/${name} prints differently with the overlay`);
-  }
+  for (const problem of await checkSameTests(unit, overlay)) fail(problem);
 }
 
 // Report.
@@ -310,7 +182,7 @@ if (process.argv.includes("--markdown")) {
   const lines = [
     "# C23 library inventory",
     "",
-    "Generated by `pnpm check --markdown > INVENTORY.md` in `packages/c23-compat`. Do not edit by hand.",
+    "Generated by `pnpm check --markdown > INVENTORY.md`. Do not edit by hand.",
     "",
     `Toolchain: ${overlay.manifest.toolchain} (${overlay.manifest.clang}), target wasm32-wasip1, \`-std=c23\`.`,
     "",

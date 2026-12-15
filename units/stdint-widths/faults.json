@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "fault": "INT_FAST16_WIDTH is 32",
+      "file": "extends/stdint.h",
+      "replace": "#define INT_FAST16_WIDTH 16",
+      "with": "#define INT_FAST16_WIDTH 32"
+    }
+  ]
+}

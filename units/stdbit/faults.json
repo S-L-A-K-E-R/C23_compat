@@ -1,0 +1,22 @@
+{
+  "faults": [
+    {
+      "fault": "stdc_bit_ceil(0) returns 0",
+      "file": "src/stdbit.c",
+      "replace": "if (value <= 1) return 1;",
+      "with": "if (value == 1) return 1;"
+    },
+    {
+      "fault": "the stdc_* type-generic forms drop unsigned _BitInt(64)",
+      "file": "include/stdbit.h",
+      "replace": "unsigned _BitInt(32): __name##_ui,                                       \\\n      unsigned _BitInt(64): __name##_ull)(__value)",
+      "with": "unsigned _BitInt(32): __name##_ui)(__value)"
+    },
+    {
+      "fault": "<stdbit.h> includes all of <stdint.h>",
+      "file": "include/stdbit.h",
+      "replace": "#define __STDC_VERSION_STDBIT_H__ 202311L\n",
+      "with": "#include <stdint.h>\n#define __STDC_VERSION_STDBIT_H__ 202311L\n"
+    }
+  ]
+}
