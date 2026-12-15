@@ -1,10 +1,25 @@
 {
   "faults": [
     {
-      "fault": "INT_FAST16_WIDTH is 32",
+      "fault": "INT_FAST16_WIDTH's 16-bit case compares with INT32_MAX",
       "file": "extends/stdint.h",
-      "replace": "#define INT_FAST16_WIDTH 16",
-      "with": "#define INT_FAST16_WIDTH 32"
+      "replace": "#if INT_FAST16_MAX == INT16_MAX",
+      "with": "#if INT_FAST16_MAX == INT32_MAX"
+    },
+    {
+      "fault": "INT_FAST32_WIDTH's 32-bit case compares with INT64_MAX",
+      "file": "extends/stdint.h",
+      "replace": "#if INT_FAST32_MAX == INT32_MAX",
+      "with": "#if INT_FAST32_MAX == INT64_MAX"
+    },
+    {
+      "fault": "INT_FAST16_WIDTH is 16 where int_fast16_t has 32 bits",
+      "file": "extends/stdint.h",
+      "replace": "#define INT_FAST16_WIDTH 32",
+      "with": "#define INT_FAST16_WIDTH 16",
+      "missed": {
+        "wasm32-wasip1": "wasi-libc's int_fast16_t has 16 bits, so this case is not compiled there; musl's has 32."
+      }
     }
   ]
 }

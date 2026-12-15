@@ -1,8 +1,7 @@
 /* Width macros for the <stdint.h> types (C23). Unit "stdint-widths" of
  * Klisson's C23 compatibility module: remove it once the C library defines
- * them. The values are for wasm32-wasip1; the unit's test checks each one
- * against the type's size and maximum value.
- * SPDX-License-Identifier: MIT-0 */
+ * them. The unit's test checks each one against the type's size and maximum
+ * value. SPDX-License-Identifier: MIT-0 */
 #ifndef __KLISSON_C23COMPAT_STDINT_WIDTHS
 #define __KLISSON_C23COMPAT_STDINT_WIDTHS
 
@@ -26,12 +25,29 @@
 
 #define INT_FAST8_WIDTH 8
 #define UINT_FAST8_WIDTH 8
-#define INT_FAST16_WIDTH 16
-#define UINT_FAST16_WIDTH 16
-#define INT_FAST32_WIDTH 32
-#define UINT_FAST32_WIDTH 32
 #define INT_FAST64_WIDTH 64
 #define UINT_FAST64_WIDTH 64
+
+/* int_fast16_t and int_fast32_t are the C library's choice: int_fast16_t has
+ * 16 bits in wasi-libc, 32 in musl and 64 in glibc on 64-bit targets. Their
+ * maximum values tell which. */
+#if INT_FAST16_MAX == INT16_MAX
+#define INT_FAST16_WIDTH 16
+#define UINT_FAST16_WIDTH 16
+#elif INT_FAST16_MAX == INT32_MAX
+#define INT_FAST16_WIDTH 32
+#define UINT_FAST16_WIDTH 32
+#elif INT_FAST16_MAX == INT64_MAX
+#define INT_FAST16_WIDTH 64
+#define UINT_FAST16_WIDTH 64
+#endif
+#if INT_FAST32_MAX == INT32_MAX
+#define INT_FAST32_WIDTH 32
+#define UINT_FAST32_WIDTH 32
+#elif INT_FAST32_MAX == INT64_MAX
+#define INT_FAST32_WIDTH 64
+#define UINT_FAST32_WIDTH 64
+#endif
 
 #define INTPTR_WIDTH __INTPTR_WIDTH__
 #define UINTPTR_WIDTH __UINTPTR_WIDTH__
