@@ -25,6 +25,7 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -78,6 +79,12 @@ static const char *const inputs[] = {
     "9223372036854775808", "18446744073709551615", "18446744073709551616",
     "-18446744073709551616", "99999999999999999999999", "1e5", "12abc", "  \t\n 77", "0b101",
     "077777777777777777777777", "-0", "0x8000000000000000", "fF", "z9"};
+
+/* The classic length modifier of an integer type of `size` bytes: int_fast16_t
+ * has 2 bytes in wasi-libc and 4 in musl, for example. */
+static const char *classic_for(size_t size) {
+  return size == 1 ? "hh" : size == 2 ? "h" : size == sizeof(int) ? "" : "ll";
+}
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat"
@@ -239,10 +246,10 @@ int main(void) {
   compared += compare_with_classic("w16", "h", 2);
   compared += compare_with_classic("w32", "", 4);
   compared += compare_with_classic("w64", "ll", 8);
-  compared += compare_with_classic("wf8", "hh", 1);
-  compared += compare_with_classic("wf16", "h", 2);
-  compared += compare_with_classic("wf32", "", 4);
-  compared += compare_with_classic("wf64", "ll", 8);
+  compared += compare_with_classic("wf8", classic_for(sizeof(int_fast8_t)), sizeof(int_fast8_t));
+  compared += compare_with_classic("wf16", classic_for(sizeof(int_fast16_t)), sizeof(int_fast16_t));
+  compared += compare_with_classic("wf32", classic_for(sizeof(int_fast32_t)), sizeof(int_fast32_t));
+  compared += compare_with_classic("wf64", classic_for(sizeof(int_fast64_t)), sizeof(int_fast64_t));
   printf("wN and wfN against hh, h, none and ll: %d conversions compared\n", compared);
 #pragma GCC diagnostic pop
 

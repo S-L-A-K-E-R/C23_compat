@@ -19,6 +19,12 @@
 #include <stdio.h>
 #include <string.h>
 
+/* The width of unsigned int and int, its size in bits, as it has no padding
+ * bits (UINT_MAX shows it): not C23's UINT_WIDTH and INT_WIDTH, which musl's
+ * <limits.h> lacks. */
+#define INT_BITS ((unsigned)(sizeof(int) * CHAR_BIT))
+static_assert(UINT_MAX >> (INT_BITS - 1) == 1);
+
 static_assert(_Generic(&roundeven, double (*)(double): 1, default: 0));
 static_assert(_Generic(&roundevenf, float (*)(float): 1, default: 0));
 static_assert(_Generic(&roundevenl, long double (*)(long double): 1, default: 0));
@@ -215,13 +221,13 @@ int main(void) {
   show(fromfp(-1e300, FP_INT_DOWNWARD, 998));
   show(fromfpl(0x1p200L, FP_INT_UPWARD, 202));
   show(fromfpf(-0x1p100f, FP_INT_UPWARD, 101));
-  show(ufromfp(-3.0, FP_INT_UPWARD, UINT_WIDTH));
+  show(ufromfp(-3.0, FP_INT_UPWARD, INT_BITS));
   show(ufromfp(-0.5, FP_INT_UPWARD, 1));
   show(fromfp(2.5, 99, 8));
   printf("\n");
   /* C23 7.12.9.10 EXAMPLE 1. */
-  printf("example: %d %d\n", (int)fromfp(-2.5, FP_INT_UPWARD, INT_WIDTH),
-         (int)fromfp(2.000001, FP_INT_UPWARD, INT_WIDTH));
+  printf("example: %d %d\n", (int)fromfp(-2.5, FP_INT_UPWARD, INT_BITS),
+         (int)fromfp(2.000001, FP_INT_UPWARD, INT_BITS));
 
   AGREE(float, f, floatf, random_float(), 24u);
   AGREE(double, , double, random_double(), 53u);

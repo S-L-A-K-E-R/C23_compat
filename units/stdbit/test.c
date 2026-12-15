@@ -7,6 +7,16 @@
 #include <limits.h>
 #include <stdio.h>
 
+/* Each type's width, its size in bits, as none of the types has padding bits
+ * (its maximum shows it): not C23's UCHAR_WIDTH to ULLONG_WIDTH, which musl's
+ * <limits.h> lacks. */
+#define WIDTH(type) ((unsigned)(sizeof(type) * CHAR_BIT))
+static_assert(UCHAR_MAX >> (WIDTH(unsigned char) - 1) == 1);
+static_assert(USHRT_MAX >> (WIDTH(unsigned short) - 1) == 1);
+static_assert(UINT_MAX >> (WIDTH(unsigned int) - 1) == 1);
+static_assert(ULONG_MAX >> (WIDTH(unsigned long) - 1) == 1);
+static_assert(ULLONG_MAX >> (WIDTH(unsigned long long) - 1) == 1);
+
 /* 7.18.1: these type names are available from <stdbit.h> alone (it is
  * included first). */
 static_assert(sizeof(size_t) == sizeof(void *));
@@ -171,12 +181,12 @@ static unsigned long long sample(unsigned index) {
 
 int main(void) {
   unsigned long checked = 0;
-  for (unsigned n = 0; n <= UCHAR_MAX; n++) CHECK_TYPE(uc, unsigned char, UCHAR_WIDTH, n);
-  for (unsigned n = 0; n <= USHRT_MAX; n++) CHECK_TYPE(us, unsigned short, USHRT_WIDTH, n);
+  for (unsigned n = 0; n <= UCHAR_MAX; n++) CHECK_TYPE(uc, unsigned char, WIDTH(unsigned char), n);
+  for (unsigned n = 0; n <= USHRT_MAX; n++) CHECK_TYPE(us, unsigned short, WIDTH(unsigned short), n);
   for (unsigned i = 0; i < 4096; i++) {
-    CHECK_TYPE(ui, unsigned int, UINT_WIDTH, sample(i));
-    CHECK_TYPE(ul, unsigned long, ULONG_WIDTH, sample(i));
-    CHECK_TYPE(ull, unsigned long long, ULLONG_WIDTH, sample(i));
+    CHECK_TYPE(ui, unsigned int, WIDTH(unsigned int), sample(i));
+    CHECK_TYPE(ul, unsigned long, WIDTH(unsigned long), sample(i));
+    CHECK_TYPE(ull, unsigned long long, WIDTH(unsigned long long), sample(i));
   }
   printf("typed and generic functions: %lu values, %lu failures\n", checked, failures);
 
