@@ -20,12 +20,21 @@ export interface Fault {
   readonly with: string;
   /**
    * Set when no check catches the fault, with the reason: a difference no
-   * program can observe on this target, or one that REL-13 still has to find.
+   * program can observe, or one that REL-13 still has to find. A string holds
+   * on every target; an object gives the reason for each target where the
+   * fault is missed, by its name (toolchain.ts, TARGET_NAME), as in
+   * { "wasm32-wasip1": "long and int have the same width there" }.
    */
-  readonly missed?: string;
+  readonly missed?: string | Readonly<Record<string, string>>;
 }
 
+/** Why no check catches the fault on the target, if it is recorded as missed there. */
+export const missedOn = (fault: Fault, target: string): string | undefined =>
+  typeof fault.missed === "string" ? fault.missed : fault.missed?.[target];
+
 const FILE = /^(src\/[a-z0-9_]+\.[ch]|include\/[a-z0-9_]+\.h|extends\/[a-z0-9_]+\.h)$/;
+/** A target as Clang names it without the vendor, such as aarch64-linux-musl. */
+const TARGET = /^[a-z0-9_]+(-[a-z0-9_]+)+$/;
 const KEYS = new Set(["fault", "file", "replace", "with", "missed"]);
 
 /** The text of one file of the unit, as loadUnits read it. */
@@ -62,8 +71,17 @@ export function loadFaults(unit: Unit): Fault[] {
     if (typeof replace !== "string" || replace === "" || typeof replacement !== "string")
       throw new Error(`${at}: "replace" and "with" must be strings, "replace" not empty`);
     if (replace === replacement) throw new Error(`${at}: "with" must differ from "replace"`);
-    if (missed !== undefined && (typeof missed !== "string" || missed.trim() === ""))
-      throw new Error(`${at}: "missed" must say why no check catches the fault`);
+    const reason = (text: unknown): boolean => typeof text === "string" && text.trim() !== "";
+    const byTarget =
+      typeof missed === "object" &&
+      missed !== null &&
+      !Array.isArray(missed) &&
+      Object.keys(missed).length > 0 &&
+      Object.entries(missed).every(([target, text]) => TARGET.test(target) && reason(text));
+    if (missed !== undefined && !reason(missed) && !byTarget)
+      throw new Error(
+        `${at}: "missed" must say why no check catches the fault, on every target or by target ({ "wasm32-wasip1": "why" })`,
+      );
     const text = unitFile(unit, file);
     if (text === undefined) throw new Error(`${at}: units/${unit.id}/${file} does not exist`);
     const count = text.split(replace).length - 1;
@@ -77,7 +95,7 @@ export function loadFaults(unit: Unit): Fault[] {
       file,
       replace,
       with: replacement,
-      ...(missed === undefined ? {} : { missed }),
+      ...(missed === undefined ? {} : { missed: missed as string | Record<string, string> }),
     };
   });
 }

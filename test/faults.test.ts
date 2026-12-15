@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { loadFaults, plantFault, unitFile, type Fault } from "../scripts/plant.ts";
+import { loadFaults, missedOn, plantFault, unitFile, type Fault } from "../scripts/plant.ts";
 import { loadUnits, type Unit } from "../scripts/units.ts";
 
 const units = loadUnits();
@@ -76,6 +76,16 @@ describe("loadFaults", () => {
     expect(planted.sources).toBe(unit.sources);
   });
 
+  it("reads a fault missed on some targets only, and tells for which", () => {
+    const missed = { "wasm32-wasip1": "long and int have the same width there." };
+    const [some] = load([{ ...fault, missed }]);
+    expect(some).toEqual({ ...fault, missed });
+    expect(missedOn(some as Fault, "wasm32-wasip1")).toBe(missed["wasm32-wasip1"]);
+    expect(missedOn(some as Fault, "aarch64-linux-musl")).toBeUndefined();
+    expect(missedOn({ ...fault, missed: "Unused." }, "aarch64-linux-musl")).toBe("Unused.");
+    expect(missedOn(fault, "wasm32-wasip1")).toBeUndefined();
+  });
+
   it("plants text with $ signs as written", () => {
     const [dollar] = load([{ ...fault, with: "A $& $1" }]);
     expect(plantFault(unit, dollar as Fault).extends.get("math.h")).toMatch(/^#define A \$& \$1\n/);
@@ -91,6 +101,14 @@ describe("loadFaults", () => {
     expect(() => load([{ ...fault, reason: "x" }])).toThrow(/unknown keys reason/);
     expect(() => load([{ ...fault, fault: " " }])).toThrow(/what the mistake is/);
     expect(() => load([{ ...fault, missed: "" }])).toThrow(/why no check catches/);
+    expect(() => load([{ ...fault, missed: {} }])).toThrow(/why no check catches/);
+    expect(() => load([{ ...fault, missed: ["x"] }])).toThrow(/why no check catches/);
+    expect(() => load([{ ...fault, missed: { "wasm32-wasip1": " " } }])).toThrow(
+      /why no check catches/,
+    );
+    expect(() => load([{ ...fault, missed: { "Not a target": "x" } }])).toThrow(
+      /why no check catches/,
+    );
   });
 
   it("refuses a file outside the unit's sources and headers, or absent", () => {

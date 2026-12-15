@@ -34,7 +34,10 @@
       "fault": "ffma trusts the C library's fma when the product underflows",
       "file": "src/narrowing.h",
       "replace": "    return (RESULT)LIBM(copysign)(0, r);",
-      "with": "    (void)r;\n    return (RESULT)LIBM(fma)(x, y, z);"
+      "with": "    (void)r;\n    return (RESULT)LIBM(fma)(x, y, z);",
+      "missed": {
+        "aarch64-linux-musl": "musl's fma on 64-bit Arm is the processor's fused multiply-add, which keeps the sign of a zero result when the product underflows, so trusting it changes no result there. wasi-libc's fma, done in software, loses that sign (README.md, known limits)."
+      }
     },
     {
       "fault": "ffma without the rule for an infinite addend",

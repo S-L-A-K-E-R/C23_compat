@@ -35,7 +35,9 @@
       "file": "src/ieee_bits.h",
       "replace": "  if (isinf(x)) return LONG_MAX;\n",
       "with": "",
-      "missed": "Cannot change any result on wasm32: ilogb(±inf) is INT_MAX, and long is as wide as int, so LONG_MAX is the same value. REL-13 tracks it."
+      "missed": {
+        "wasm32-wasip1": "Cannot change any result on wasm32: ilogb(±inf) is INT_MAX, and long is as wide as int, so LONG_MAX is the same value. The musl run catches it, as long has 64 bits there."
+      }
     },
     {
       "fault": "iszero not defined",
