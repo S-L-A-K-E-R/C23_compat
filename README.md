@@ -237,6 +237,28 @@ When the last unit is gone, or the runtime no longer needs any of it:
 
 The overlay is 42 files, 270 KB uncompressed (the archive is 212 KB).
 
+## Releases
+
+Each release is a Git tag, `v<version>`, and a [GitHub release](https://github.com/S-L-A-K-E-R/C23_compat/releases) with three files:
+
+| File                                 | What it is                                                                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `c23-compat-<version>.tgz`           | The package: the overlay in `dist/c23-compat/`, built with the pinned toolchain, its `dist/manifest.json`, and this README, the licence and the changelog. |
+| `c23-compat-<version>.manifest.json` | The package's `dist/manifest.json`: the toolchain it was built with, the standards and flags it is for, its units, and the SHA-256 of every overlay file.  |
+| `SHA256SUMS`                         | The SHA-256 of the two files above.                                                                                                                        |
+
+To check a download, put the files in one folder and run `sha256sum -c SHA256SUMS` (on macOS, `shasum -a 256 -c SHA256SUMS`). A package manager that installs the package from its address records a hash of its own, such as `integrity` in `pnpm-lock.yaml`, and refuses a file that has changed. The package is reproducible: `pnpm pack:release` on the same commit, with the pinned Node.js and pnpm, writes the same bytes, so anyone can build it again and compare. [CHANGELOG.md](CHANGELOG.md) says what each release changed.
+
+**Version numbers** follow [Semantic Versioning](https://semver.org/). The major version changes when a release needs another compiler or C library (a toolchain upgrade) or changes the manifest's format; the minor version when a unit, an item it provides or a lab is added or removed; the patch version for fixes that change no unit's interface. Before 1.0.0, the minor version plays the major version's role. 1.0.0 comes once the native musl target and the planted-fault suite run in CI.
+
+### Making a release
+
+1. In a pull request, set `version` in `package.json` and add a `## <version>` section at the top of [CHANGELOG.md](CHANGELOG.md) that says what changed. Merge it once CI passes.
+2. In the repository's **Actions** tab, choose **Release**, then **Run workflow** on `main`, and type the version, such as `0.1.0`.
+3. The workflow runs every CI check again on that commit, then `pnpm pack:release <version>`, which refuses a version that `package.json` and `CHANGELOG.md` do not both give, builds the overlay, packs it and checks the package against its manifest. Then it creates the tag and the release with its three files, and the changelog section as notes. It refuses a version whose tag already exists.
+
+A published release is never changed: a fix gets a new version. A project that uses the package updates by pinning the new release's address and hash.
+
 ## Known limits
 
 - **`strfroml` formats like `printf("%Lf")`:** in this toolchain both need the program to be linked with `-lc-printscan-long-double`, or the C library stops the program with a message. Linking it by default is a profile decision (CORE-02).

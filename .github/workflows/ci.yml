@@ -4,12 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release workflow runs every check again on the commit it releases.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The event keeps a release's checks apart from the push run on the same commit.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -56,6 +59,9 @@ jobs:
       # Builds every C23 lab as strict C23 with the overlay and compares what it
       # prints with its expected output: the C23 example suite (labs/README.md).
       - run: pnpm labs
+      # Builds and packs the package that a release would publish, and checks
+      # that it holds exactly the overlay that its manifest describes.
+      - run: pnpm pack:release
 
   glibc:
     name: Cross-check with glibc and accuracy with MPFR

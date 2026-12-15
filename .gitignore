@@ -9,3 +9,6 @@ dist/
 # Logs and local files
 *.log
 .DS_Store
+
+# Release files (pnpm pack:release)
+release/
