@@ -22,9 +22,12 @@
  *   K       a function leaves its accuracy bound against GNU MPFR
  *
  * (the letters of CONFORMANCE.md, "The checks"). A fault must be caught,
- * unless its "missed" note says why no check can see it; a fault that is
- * caught despite that note fails too, so that the note and CONFORMANCE.md
- * are updated.
+ * unless its "missed" note says why no check can see it on this target; a
+ * fault that is caught despite that note fails too, so that the note and
+ * CONFORMANCE.md are updated.
+ *
+ * With C23_COMPAT_TARGET=native, the faults of the units that musl needs run
+ * against musl (toolchain.ts, units.ts `unitsFor`).
  *
  *   pnpm faults                   every fault of every unit
  *   pnpm faults stdbit math-pi    the faults of the units named
@@ -33,6 +36,9 @@
  *                                 that catch it
  *   pnpm faults --no-native       without C and K, where no native compiler
  *                                 or MPFR is installed
+ *   pnpm faults --native-outputs <dir>
+ *                                 C compares with the outputs that
+ *                                 `pnpm crosscheck --save-native <dir>` wrote
  *
  * C and K need a native C compiler (`clang`, or KLISSON_NATIVE_CC) and MPFR,
  * as `pnpm crosscheck` and `pnpm accuracy` do. Exits with status 1 if a fault
@@ -43,9 +49,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { measureUnit, tallyProblems, buildReference } from "./mpfr.ts";
 import { checkHeaderText, checkIncludeOrder, checkNames } from "./names.ts";
-import { checkCrossCheck, firstLine, nativeCompiler, nativeOutput } from "./native.ts";
+import {
+  checkCrossCheck,
+  firstLine,
+  nativeCompiler,
+  nativeOutput,
+  savedNativeOutput,
+} from "./native.ts";
 import { STANDARDS, buildOverlay, type ObjectCache, type Overlay } from "./overlay.ts";
-import { loadFaults, plantFault, type Fault } from "./plant.ts";
+import { loadFaults, missedOn, plantFault, type Fault } from "./plant.ts";
+import { LIBRARY, TARGET_NAME } from "./toolchain.ts";
 import {
   checkAsmTests,
   checkFailTests,
@@ -55,7 +68,7 @@ import {
   checkSameTests,
   checkUnitTest,
 } from "./unit-checks.ts";
-import { loadUnits, type Unit } from "./units.ts";
+import { loadUnits, unitsFor, type Unit } from "./units.ts";
 
 const started = performance.now();
 const args = process.argv.slice(2);
@@ -71,14 +84,29 @@ if (
   console.error("--shard takes <i>/<n>, with 1 <= i <= n, such as --shard 2/4.");
   process.exit(2);
 }
+const outputsArgument = args[args.indexOf("--native-outputs") + 1];
+const savedOutputs = args.includes("--native-outputs") ? (outputsArgument ?? "") : null;
+if (savedOutputs === "" || savedOutputs?.startsWith("--") === true) {
+  console.error("--native-outputs takes the folder that `pnpm crosscheck --save-native` wrote.");
+  process.exit(2);
+}
 const named = args.filter(
-  (argument, index) => !argument.startsWith("--") && args[index - 1] !== "--shard",
+  (argument, index) =>
+    !argument.startsWith("--") && !["--shard", "--native-outputs"].includes(args[index - 1] ?? ""),
 );
 
-const units = loadUnits();
+// The units that this target's C library needs: on musl, not those whose
+// items musl already has.
+const allUnits = loadUnits();
+const selection = unitsFor(allUnits, LIBRARY);
+const units = selection.units;
 for (const id of named) {
-  if (!units.some((unit) => unit.id === id)) {
+  if (!allUnits.some((unit) => unit.id === id)) {
     console.error(`No unit "${id}".`);
+    process.exit(2);
+  }
+  if (!units.some((unit) => unit.id === id)) {
+    console.error(`${LIBRARY} does not need unit "${id}": it has what the unit adds.`);
     process.exit(2);
   }
 }
@@ -106,7 +134,10 @@ if (native) {
     process.exit(2);
   }
   reference = built.reference;
-  console.error(`Native reference: ${compiler}`);
+  console.error(
+    `Target: ${TARGET_NAME} (${LIBRARY}). Native reference: ${compiler}` +
+      (savedOutputs === null ? "" : `, crosscheck outputs from ${savedOutputs}`),
+  );
 }
 
 /** What each unit's crosscheck.c prints natively: faults do not change it. */
@@ -169,7 +200,10 @@ const CHECKS: readonly Check[] = [
       if (!native || unit.crossCheck === null) return [];
       let output = nativeOutputs.get(unit.id);
       if (output === undefined) {
-        output = nativeOutput(unit, unit.crossCheck, work);
+        output =
+          savedOutputs === null
+            ? nativeOutput(unit, unit.crossCheck, work)
+            : savedNativeOutput(unit, savedOutputs);
         nativeOutputs.set(unit.id, output);
       }
       if ("problem" in output) return [output.problem];
@@ -222,17 +256,18 @@ try {
     const by = await catches(unit, fault, cache);
     const label = `${unit.id}: ${fault.fault}`;
     const time = `${((performance.now() - start) / 1000).toFixed(0)} s`;
-    if (by.length > 0 && fault.missed === undefined) {
+    const missed = missedOn(fault, TARGET_NAME);
+    if (by.length > 0 && missed === undefined) {
       caught++;
       console.error(`caught  ${label} (${by.join(", ")}; ${time})`);
-    } else if (by.length === 0 && fault.missed !== undefined) {
+    } else if (by.length === 0 && missed !== undefined) {
       missedAsRecorded++;
-      console.error(`missed  ${label} (${time}), as recorded: ${fault.missed}`);
+      console.error(`missed  ${label} (${time}), as recorded: ${missed}`);
     } else if (by.length > 0) {
       failures.push(label);
       console.error(
-        `FAIL    ${label} (${time}): caught (${by.join(", ")}), but faults.json says no check sees it. ` +
-          `Remove its "missed" note and update CONFORMANCE.md.`,
+        `FAIL    ${label} (${time}): caught (${by.join(", ")}), but faults.json says no check sees it on ${TARGET_NAME}. ` +
+          `Remove its "missed" note for this target and update CONFORMANCE.md.`,
       );
     } else if (!native) {
       unseen++;
@@ -240,7 +275,7 @@ try {
     } else {
       failures.push(label);
       console.error(
-        `FAIL    ${label} (${time}): no check catches it. Add a test that does, or say in its ` +
+        `FAIL    ${label} (${time}): no check catches it on ${TARGET_NAME}. Add a test that does, or say in its ` +
           `"missed" note why no program can observe it.`,
       );
     }
