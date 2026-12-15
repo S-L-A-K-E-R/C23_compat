@@ -4,7 +4,7 @@ C23 library functions that wasi-libc does not have yet, packaged as an overlay o
 
 The overlay sits beside the C library of a Clang toolchain for WebAssembly (`wasm32-wasip1`): extra headers, and a small static library linked before the C library. A program compiled as C23 or C2y then gets `<stdbit.h>`, `printf("%b")`, `memset_explicit`, the new `<math.h>` functions and the other additions that [INVENTORY.md](INVENTORY.md) lists, while a program compiled as C17 or earlier builds to the same bytes as without it. Every unit is tested in C23 and C2y, and 71 [C23 labs](labs/README.md) show, and test, what C23 added.
 
-**Status:** version 0.1.0 ([CHANGELOG.md](CHANGELOG.md)), built and checked for the C library of `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`). Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)) compiles C23 programs with it. A native musl target, such as Alpine Linux, comes before 1.0.0: until then the overlay is checked for WebAssembly only.
+**Status:** version 0.1.0 ([CHANGELOG.md](CHANGELOG.md)), built and checked for the C library of `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`). Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)) compiles C23 programs with it. Its checks also run with musl, natively on 64-bit Arm Linux ([Other C libraries](#other-c-libraries)).
 
 **Tasks:** the module was built as REL-01a, REL-01b and REL-01c, its labs as REL-12, and it moved here as REL-11, all in [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md), which also plans what comes next.
 
@@ -125,7 +125,7 @@ pnpm install --frozen-lockfile
 pnpm build        # writes dist/manifest.json and dist/c23-compat/
 ```
 
-`pnpm build` uses the pinned toolchain, and its output is reproducible: on the commit of a release, it writes the files of that release's package, byte for byte.
+`pnpm build` uses the pinned toolchain, and its output is reproducible: on the commit of a release, it writes the files of that release's package, byte for byte. With `C23_COMPAT_TARGET=native`, it builds the overlay for the computer's musl instead, with the units that musl needs, and the manifest names that target as its `toolchain` ([Other C libraries](#other-c-libraries)).
 
 ### The manifest
 
@@ -224,9 +224,9 @@ Run them at the root of this repository, after `pnpm install --frozen-lockfile` 
 
 1. loads every unit and checks that it only provides items listed in [inventory.ts](inventory.ts), each by one unit;
 2. builds the overlay twice and compares the results;
-3. probes every inventory item **without** the overlay and compares the result with the `upstream` status recorded in `inventory.ts`;
+3. probes every inventory item **without** the overlay and compares the result with the `upstream` status recorded in `inventory.ts` (with musl, its `musl` status where it has one);
 4. probes every item **with** the overlay: items a unit provides must pass, and nothing else may change;
-5. compiles, runs and compares every unit's `test.c` with `test.expected.txt`, in C23 and C2y, checks that each `fail-*.c` is rejected with its expected message, and that the `-O2` assembly of each `asm-*.c` matches its `expect-asm` line;
+5. compiles, runs and compares every unit's `test.c` with `test.expected.txt` (or the target's `test.expected.<target>.txt`), in C23 and C2y, checks that each `fail-*.c` is rejected with its expected message, and that the `-O2` assembly of each `asm-*.c` matches its `expect-asm` line;
 6. checks that a program using none of it is byte-identical with and without the overlay;
 7. checks that a C17 program is byte-identical with and without the overlay, even when it uses the new names for its own functions;
 8. checks that each header the overlay adds or extends declares exactly the `identifiers` its units list, plus reserved names, and nothing below C23;
@@ -235,7 +235,7 @@ Run them at the root of this repository, after `pnpm install --frozen-lockfile` 
 11. for a unit that `replaces` functions: checks that C23 and C2y programs call the replacements and C17 programs never do, and that the archive defines them;
 12. checks that each unit's `same-*.c` prints the same with and without the overlay.
 
-`pnpm crosscheck` compiles each unit's `crosscheck.c` with the native compiler (`clang`, or `KLISSON_NATIVE_CC`) and C library, runs it in UTC, then builds it for WebAssembly with the overlay in C23 and C2y, and requires identical output. CI runs it on Ubuntu 24.04 (Clang 18, glibc 2.39).
+`pnpm crosscheck` compiles each unit's `crosscheck.c` with the native compiler (`clang`, or `KLISSON_NATIVE_CC`) and C library, runs it in UTC, then builds it for WebAssembly with the overlay in C23 and C2y, and requires identical output. CI runs it on Ubuntu 24.04 (Clang 18, glibc 2.39). `--save-native <folder>` only saves the native outputs there, and `--native-outputs <folder>` compares with saved outputs instead of building natively, as the musl run does ([Other C libraries](#other-c-libraries)).
 
 `pnpm accuracy` checks the functions that approximate a mathematical result, such as `fadd` or `sinpi`. Each such unit has an `accuracy.c` that prints one line per case, `function arguments = result`, in C's hexadecimal notation. The script runs it for WebAssembly with the overlay and passes the lines to [`scripts/mpfr-reference.c`](scripts/mpfr-reference.c), a native program built against [GNU MPFR](https://www.mpfr.org/), which computes each exact value and the error of the result in units in the last place (ulps) of its type. Each function's largest error must stay within its bound in `unit.json` (`"accuracy"`); a bound of 0.5 means correctly rounded, so every result must then be the exact value rounded to nearest. NaNs, infinities and signed zeros must match exactly. `pnpm accuracy <unit>` checks only that unit. It needs a native C compiler and MPFR 4.2 or later with its headers (`apt-get install libmpfr-dev` on Debian and Ubuntu, `brew install mpfr` on macOS); CI installs MPFR 4.2.1 on Ubuntu 24.04. MPFR is only a test tool: nothing of it goes into the overlay or into programs.
 
@@ -258,9 +258,34 @@ A check that passes on code with a known mistake proves nothing. So each unit li
 }
 ```
 
-`fault` says what the mistake is, `file` is one of the unit's `src/*.c`, `src/*.h`, `include/*.h` or `extends/*.h` files, and `replace` must occur in it exactly once. A fault that no check can catch says why in `missed`: a difference that no program can observe on this target, or one that a test still has to be found for ([REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks those of the math units). `pnpm faults` fails when a fault is not caught, and also when a fault with a `missed` note is caught, so that the note and CONFORMANCE.md are kept true. `pnpm test` checks that every unit lists at least one fault its checks catch, and that each fault's text is still in its file.
+`fault` says what the mistake is, `file` is one of the unit's `src/*.c`, `src/*.h`, `include/*.h` or `extends/*.h` files, and `replace` must occur in it exactly once. A fault that no check can catch says why in `missed`: a difference that no program can observe on this target, or one that a test still has to be found for ([REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks those of the math units). A fault missed on some targets only gives a note for each of them instead, as in `"missed": {"wasm32-wasip1": "why"}` ([Other C libraries](#other-c-libraries)). `pnpm faults` fails when a fault is not caught, and also when a fault with a `missed` note is caught, so that the note and CONFORMANCE.md are kept true. `pnpm test` checks that every unit lists at least one fault its checks catch, and that each fault's text is still in its file.
 
-`pnpm faults <unit>...` plants only the faults of the units named, `--all` runs every check on each fault to list all that catch it, `--shard 2/4` takes every fourth fault, from the second (CI runs four shards on every pull request), and `--no-native` leaves out C and K where no native compiler or MPFR is installed: a fault that only they would catch then shows as unseen instead of failing.
+`pnpm faults <unit>...` plants only the faults of the units named, `--all` runs every check on each fault to list all that catch it, `--shard 2/4` takes every fourth fault, from the second (CI runs four shards on every pull request), `--no-native` leaves out C and K where no native compiler or MPFR is installed: a fault that only they would catch then shows as unseen instead of failing, and `--native-outputs <folder>` makes C compare with saved outputs, as `pnpm crosscheck` does.
+
+## Other C libraries
+
+The overlay is made for wasi-libc, but its units are portable C, and wasi-libc is built from musl. So the checks also run with musl itself, natively: another compiler build, other headers and other type sizes show where a unit or a test depends on wasm32 by accident. CI does this on every pull request, with Clang 21 and musl 1.2.6 on Alpine Linux 3.25, on GitHub's runner for 64-bit Arm (`aarch64-linux-musl`), in the container that [.github/musl.Dockerfile](.github/musl.Dockerfile) describes. To do the same with Docker:
+
+```sh
+pnpm install --frozen-lockfile
+docker build --platform linux/arm64 --tag c23-musl - < .github/musl.Dockerfile
+docker run --rm --platform linux/arm64 --volume "$PWD:/src" --workdir /src \
+  --env C23_COMPAT_TARGET=native --env C23_COMPAT_CC=clang-21 \
+  c23-musl node scripts/check.ts
+```
+
+On an x86-64 computer, Docker runs the Arm container in an emulator ([QEMU](https://www.qemu.org/); Docker Desktop has it, and on Linux the `qemu-user-static` package installs it), about 20 times slower: the whole `check` then takes 20 to 30 minutes. The emulator also ignores the memory ceiling that native programs get (512 MiB, so that a test catches a leak as in WebAssembly's 64 MiB), so there `faults` reports the planted fault of `free_sized` as not caught; CI's Arm runner catches it.
+
+`C23_COMPAT_TARGET=native` makes the scripts use the computer's own compiler, `C23_COMPAT_CC` (`clang` by default), with its C library, instead of the pinned toolchain: they build the overlay for it, build every program as a native executable and run it. The container has Node.js but not pnpm, so it runs the scripts in `scripts/` directly: those of `pnpm check`, `pnpm crosscheck`, `pnpm accuracy`, `pnpm faults` and `pnpm build` accept the variable, while `pnpm labs`, `pnpm pack:release` and `pnpm check --markdown` refuse it, because the labs, the releases and INVENTORY.md are for the pinned toolchain. The native C library must be musl, and its `long double` IEEE binary128.
+
+- **Why binary128.** The math units compute their `long double` functions for IEEE binary128, the `long double` of wasm32. 64-bit Arm Linux has the same format. x86-64 Linux has the 80-bit x87 format, for which those units would need other code, so the scripts refuse it.
+- **What musl has that wasi-libc lacks, and the reverse.** On a musl target, Clang reads musl's own `<stddef.h>`, `<stdarg.h>`, `<limits.h>`, `<float.h>` and `<tgmath.h>` before its own, so some C23 items differ from wasi-libc, where Clang's headers come first. `inventory.ts` records the status of each such item with musl (`musl`), `pnpm check` verifies it there, and [INVENTORY.md](INVENTORY.md#with-musl) lists them. musl lacks `nullptr_t`, `unreachable`, `va_start` with one argument, the `*_WIDTH` macros of `<limits.h>`, `FLT_NORM_MAX` and its relatives, and `INFINITY` and `NAN` in `<float.h>`, and it declares `strdup` for POSIX and GNU programs only. No unit adds them for musl yet.
+- **Units that musl does not need are left out.** musl's own `<tgmath.h>` already accepts bit-precise integers and gives `conj` of a real argument, so the overlay for musl leaves out `tgmath-bit-precise` and `tgmath-conj-real`. A unit is left out when the C library provides all its items; a unit that provides some items the C library has and some it lacks would have to be split, and `pnpm check` says so.
+- **A test's output can depend on the target.** Where a unit's test prints a size or a limit that differs, such as `size_t: 64 bits`, the unit has a `test.expected.<target>.txt` for that target beside `test.expected.txt`, as [`units/stdint-widths`](units/stdint-widths) has.
+- **The cross-check compares with outputs saved from glibc.** Alpine has no glibc, so CI first runs `pnpm crosscheck --save-native glibc-outputs` on its Ubuntu runner, also a 64-bit Arm computer: each `crosscheck.c`, built against glibc, writes its output to that folder. The musl run then compares with those files, `node scripts/crosscheck.ts --native-outputs glibc-outputs`, and so does `pnpm faults` with the same option. `pnpm accuracy` needs MPFR in the container, and the compiler for its reference program in `KLISSON_NATIVE_CC`, as CI's musl job gives them.
+- **A planted fault can be missed on one target only.** Its `missed` note then names the targets, as in `"missed": {"aarch64-linux-musl": "why"}`. The fault planted in `call_once` is such a fault: the unit defines `call_once` for wasm32-wasip1 only, since musl defines its own, safe for threads. So is the `math-narrowing` fault that trusts the C library's `fma`, which is the processor's own on 64-bit Arm. The reverse also happens: a `math-ieee-bits` fault is missed on wasm32-wasip1 only, where `long` is as wide as `int`.
+
+The container installs the packages that Alpine Linux 3.25 has on the day, so an update of its musl or Clang can change a result without any change here. `pnpm check` then says what changed, as after a [toolchain upgrade](#when-the-toolchain-is-upgraded): record the new status, or fix the unit, in a pull request of its own. The results with musl are in [CONFORMANCE.md](CONFORMANCE.md#with-musl).
 
 ## Layout of a unit
 
@@ -277,6 +302,9 @@ units/memset_explicit/
   src/*.h              private headers that only this unit's src/*.c include (optional)
   test.c               a program that exercises everything the unit adds
   test.expected.txt    its exact standard output
+  test.expected.<target>.txt
+                       its output on a target where it differs (optional), such as
+                       test.expected.aarch64-linux-musl.txt (Other C libraries)
   fail-*.c             programs that must not compile (optional); the first line
                        says what the error must contain: // expect-error: ...
   asm-*.c              programs whose -O2 assembly must match a regular expression
@@ -311,7 +339,7 @@ units/memset_explicit/
 
 ## Updating a unit
 
-Edit its files and run `pnpm check`. If the output changes on purpose, update `test.expected.txt` and explain why in the commit. Then run `pnpm test` and `pnpm faults <id>`: a fault whose text the change removed must be written again for the new code, keeping the same mistake; new code gets faults of its own; and a fault recorded as `missed` that a new test now catches loses its note, and CONFORMANCE.md its line. Any change to a unit changes the overlay, which reaches a project with the next [release](#releases), when the project moves to it. Klisson's browser IDE moves by changing the package's address and hash, then re-pinning its toolchain bundle, as its toolchain README says.
+Edit its files and run `pnpm check`. If the output changes on purpose, update `test.expected.txt`, and any `test.expected.<target>.txt`, and explain why in the commit. Then run `pnpm test` and `pnpm faults <id>`: a fault whose text the change removed must be written again for the new code, keeping the same mistake; new code gets faults of its own; and a fault recorded as `missed` that a new test now catches loses its note, and CONFORMANCE.md its line. Any change to a unit changes the overlay, which reaches a project with the next [release](#releases), when the project moves to it. Klisson's browser IDE moves by changing the package's address and hash, then re-pinning its toolchain bundle, as its toolchain README says.
 
 ## When the toolchain is upgraded
 
@@ -381,13 +409,12 @@ A published release is never changed: a fix gets a new version. A project that u
 - **`long double` powers are correctly rounded except, in theory, within about 2⁻²⁷ ulp of halfway.** Their error before the last rounding is measured, not proven, and is far too small to be seen otherwise: no such result is known. The `double` and `float` powers check their error bound on every call and compute again in `long double` when it is not small enough (Ziv's strategy). The measurements are in [CONFORMANCE.md](CONFORMANCE.md).
 - **`asinpil`, `acospil`, `atanpil` and `atan2pil` are within 2 ulps, not correctly rounded.** They divide the C library's `asinl`, `acosl`, `atanl` and `atan2l` by π, and keep those functions' error: up to 1.75 ulps in the tests. Every other π function, including the `float` and `double` forms of these four, is within 0.501 ulp and correctly rounded in almost every case. Correctly rounded `long double` forms would need their own approximations of the arc functions; they can come later if a course needs them.
 - **The C library's `fma` loses the sign of a zero when the product underflows.** `fma(-0x1p-600, 0x1p-600, 0.0)` returns +0, where the exact result is negative and rounds to −0 (glibc gives −0). C23 did not change `fma`, so this module leaves it as it is; the narrowing `ffma`, `ffmal` and `dfmal` do not depend on it. Not reported upstream yet.
-- **Single thread.** `call_once` assumes the single-threaded `wasm32-wasip1` target. A threaded target would need the C library's implementation.
-- **Checked under Node.js.** The checks run the programs with Node.js's WebAssembly engine and `@bjorn3/browser_wasi_shim`, the WASI host of Klisson's browser IDE. Klisson's own browser tests build and run a strict C23 `<stdbit.h>` program with the overlay in Chromium, Firefox and WebKit.
+- **`call_once` for one thread.** The unit defines `call_once` for `wasm32-wasip1` only, where wasi-libc lacks it and programs have one thread, so it is not safe for threads. With musl, which defines its own, safe for threads, the unit only declares it in `<stdlib.h>`.
+- **Checked under Node.js.** The checks run the programs with Node.js's WebAssembly engine and `@bjorn3/browser_wasi_shim`, the WASI host of Klisson's browser IDE (with musl, as native programs). Klisson's own browser tests build and run a strict C23 `<stdbit.h>` program with the overlay in Chromium, Firefox and WebKit.
 - **Not everything can be checked automatically.** [CONFORMANCE.md](CONFORMANCE.md#what-the-checks-cannot-prove) lists what the checks cannot prove, such as `restrict` qualifiers (reviewed by hand) and undefined behaviour.
 - **Clang 21 does not know `%wN` and `%wfN` yet.** With `-Wformat` (part of `-Wall`) it warns about every `%w32d`, and `-Werror` turns the warning into an error, although the program is valid C23 and runs correctly. Support is pending upstream (llvm-project pull request 199991); until a Clang with it is pinned, the IDE should explain this warning rather than hide it. `%b`, `%B` and the `PRIb`/`SCNb` macros are already checked correctly.
 - **Formats with a C23 conversion are slower.** The replacements format each conversion of such a format through the C library separately, so a `printf` with `%b` costs a few C library calls; formats without one cost a single extra check.
 - **Numbered arguments (`%1$d`) stop at 9 in `printf` formats with a C23 conversion**, as in musl (its `NL_ARGMAX`), and must not leave gaps or mix with unnumbered ones, as POSIX requires.
-- **`stdint-widths` values are for wasm32.** Its test checks each width against the type's size and maximum, so a different target fails the check instead of compiling with wrong values.
 
 ## Contributing
 

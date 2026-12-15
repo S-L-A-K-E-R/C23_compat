@@ -2,7 +2,7 @@
 
 How each unit is checked against ISO/IEC 9899:2024 (C23), what the checks found, and what they cannot prove. The goal is that a learner's C23 program behaves exactly as the standard says, whether a function comes from this module or, later, from the C library.
 
-**Last full run:** 2026-12-15, `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`), native reference Clang 18.1.3 with glibc 2.39 and MPFR 4.2.1 (Ubuntu 24.04, as on the GitHub `ubuntu-24.04` runner). `pnpm check`, `pnpm crosscheck`, `pnpm accuracy` and `pnpm faults` pass. Of the 155 [planted faults](#fault-injection) that the units list, 144 are caught and 11 are missed as recorded: `memccpy` declared without `restrict`, which no C program can observe, and ten faults of the REL-01c math units, which change results rarely or not at all on this target, as their tables explain.
+**Last full run:** 2026-12-15, `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`), native reference Clang 18.1.3 with glibc 2.39 and MPFR 4.2.1 (Ubuntu 24.04, as on the GitHub `ubuntu-24.04` runner). `pnpm check`, `pnpm crosscheck`, `pnpm accuracy` and `pnpm faults` pass. Of the 157 [planted faults](#fault-injection) that the units list, 145 are caught and 12 are missed as recorded: `memccpy` declared without `restrict`, which no C program can observe, a `stdint-widths` fault in code that only musl compiles, and ten faults of the REL-01c math units, which change results rarely or not at all on this target, as their tables explain. The same checks pass [with musl](#with-musl) too, as native programs for 64-bit Arm, but for one planted fault that the emulator of that run cannot show.
 
 ## The checks
 
@@ -71,6 +71,7 @@ Clause numbers follow ISO/IEC 9899:2024 (N3220 numbering). The letters refer to 
 - Available from `<stdlib.h>` alone, and still compatible when `<threads.h>` is included too. A, D, F.
 - `ONCE_FLAG_INIT` initializes static and automatic flags, arrays of flags and structure members. B.
 - Each function runs exactly once per flag, with nested calls on other flags. B, C.
+- The unit defines `call_once` for wasm32-wasip1 only, where wasi-libc declares it without defining it. With musl, it only declares it in `<stdlib.h>`, and B and C test musl's own, which is safe for threads.
 
 ### time-posix-names — `gmtime_r`, `localtime_r`, `timegm` in `<time.h>` (7.29)
 
@@ -85,6 +86,7 @@ Clause numbers follow ISO/IEC 9899:2024 (N3220 numbering). The letters refer to 
 ### stdint-widths — `*_WIDTH` macros in `<stdint.h>` (7.22.2, 7.22.3)
 
 - All 33 macros exist, are integer constant expressions usable in `#if`, equal the width of their type (checked against `sizeof` and the type's maximum) and meet the 7.22.3 minimums. B. Exact-width and minimum-width values equal glibc's, and the others keep the same relation to their types. C.
+- `int_fast16_t` and `int_fast32_t` are the C library's choice, so their widths come from its `INT_FAST16_MAX` and `INT_FAST32_MAX`: 16 and 32 bits in wasi-libc, 32 and 32 in musl on 64-bit Arm. B on both targets.
 
 ### strtol-binary — `0b` in the `strtol` and `wcstol` families (7.24.1.7, 7.8.2.3, 7.31.4.1.2)
 
@@ -209,13 +211,14 @@ The power functions `compoundn`, `pown`, `powr`, `rootn` and `rsqrt` share the u
 
 To check that the checks catch real mistakes, each unit lists small, plausible mistakes in its own code in its `faults.json`, and `pnpm faults` plants each one alone, in memory, and runs that unit's checks until one catches it ([README](README.md#planted-faults)). CI runs every fault on every pull request. A fault that no check catches fails the run, unless its `missed` note says why no program can see it; a fault with such a note that a check now catches fails it too, so that this page is updated.
 
-Last run, 2026-12-15: 155 faults in the 27 units, 144 caught and 11 missed as recorded. These are `memccpy` without `restrict` (below) and the ten faults of the REL-01c units that [REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks until each is caught or shown to be unobservable. `pnpm faults` stops at the first check that catches a fault, in the order build, A, B, G, H, J, L, I, E, D, F, C, K, so it can name another check than the tables; `pnpm faults --all` lists every check that catches it.
+Last run with the pinned toolchain, 2026-12-15: 157 faults in the 27 units, 145 caught and 12 missed as recorded. These are `memccpy` without `restrict` (below), `INT_FAST16_WIDTH` wrong in the case of a 32-bit `int_fast16_t`, which only musl has, and the ten faults of the REL-01c units that [REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks until each is caught or shown to be unobservable. One of those ten, `llogb(±∞)` falling through to `ilogb`, is caught [with musl](#with-musl), where `long` has 64 bits. `pnpm faults` stops at the first check that catches a fault, in the order build, A, B, G, H, J, L, I, E, D, F, C, K, so it can name another check than the tables; `pnpm faults --all` lists every check that catches it.
 
 The tables record the first run of each unit's faults, when the unit was written, with the checks then run by hand. They became the units' `faults.json` on 2026-12-15, with these changes:
 
 - The REL-01a faults were planted by hand, and their text was not kept: each one is written again from its line in the first table, for the code as it is now. The `memalignment` fault is now 1 − address instead of −address in its mask, which is wrong at odd addresses, and `strfromf`, which now calls `strfromd`, gets a copy that ignores the precision. `string-posix-names` also gained a fault that its checks catch, `memccpy` declared with a `char` for its `int` argument (A).
 - Four faults of `math-exp-log-pow` are written again for code that has changed since: the logarithm adding n/4095, the low parts of t dropped from the reduced argument, A − n/4096 rounded to the type, and A added to B before the reduction.
 - Faults that change nothing are left out: `vswprintf` returning the count after a failed write, and `exp2m1` without its exact path for integers, which has since been removed. So is the first form of the `errno` fault of `math-iseqsig`, which broke the build of every source.
+- `stdint-widths`' fault, `INT_FAST16_WIDTH` is 32, is written again for the code that has chosen the widths of `int_fast16_t` and `int_fast32_t` from the C library's limits since the musl run: two faults that break each choice, caught by A everywhere, and one in the case that only musl compiles.
 - A fault that removes something from another unit, such as `math-iseqsig` losing `iseqsig`, belongs to the unit whose file it changes, and that unit's own checks catch it, where the first run named the version-macro unit's B.
 
 The REL-01a units, planted by hand on 2026-12-07:
@@ -454,13 +457,37 @@ The rule that a version macro needs a complete header, planted in `inventory.ts`
 | `isVersionMacro` misses the trailing underscores     | `pnpm test` (1 test)                                                        |
 | the five Annex F functions no longer marked optional | `pnpm test` (1 test), `pnpm check` (`<math.h> still lacks "totalorder", …`) |
 
+## With musl
+
+Every pull request also runs `check`, `crosscheck`, `accuracy` and `faults` natively with musl, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as the [README](README.md#other-c-libraries) explains: checks A to L, with musl 1.2.6 as the C library and Clang 21 as the compiler. The overlay for musl has 25 units, since musl's own `<tgmath.h>` already does what `tgmath-bit-precise` and `tgmath-conj-real` add, and [INVENTORY.md](INVENTORY.md#with-musl) lists the 9 items whose status differs from wasi-libc's.
+
+Last run, 2026-12-15, with the Alpine 3.25 packages of that day (musl 1.2.6-r7, clang21 21.1.8-r3, GCC 15.2.0's runtime, MPFR 4.2.2), in Docker under QEMU's emulation of 64-bit Arm on an x86-64 computer, and with glibc 2.39's outputs saved on Ubuntu 24.04 for 64-bit Arm (Clang 18.1.3):
+
+| Command      | Result                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check`      | Passes: 25 units, each in C23 and C2y. With the overlay, 103 of the 145 items are provided; without it, 6.                                                                                                                                                                                                                                                                                                                                   |
+| `crosscheck` | Passes: 16 units print the same as glibc, in C23 and C2y; the other 9 have no second library, as with the pinned toolchain.                                                                                                                                                                                                                                                                                                                  |
+| `accuracy`   | Passes: 255 684 cases, with the same largest error and the same number of correctly rounded results, function by function, as with the pinned toolchain.                                                                                                                                                                                                                                                                                     |
+| `faults`     | 143 faults in the 25 units: 130 caught, 12 missed as recorded, and 1 not caught under emulation. The missed ones are `memccpy` without `restrict`, nine of the ten REL-13 faults, `call_once`'s, whose code musl does not use, and the `math-narrowing` fault that trusts `fma` (below). The one not caught is `free_sized`'s, which only the memory ceiling catches, and QEMU ignores that ceiling: natively, on x86-64 musl, B catches it. |
+
+What the first runs found, and what changed for it:
+
+- **`stdint-widths` gave `int_fast16_t` and `int_fast32_t` wasm32's widths.** musl's `int_fast16_t` has 32 bits, so `INT_FAST16_WIDTH` was 16 where it must be 32. The unit's test caught it, as it checks every width against its type, and the unit now takes both widths from the C library's limits.
+- **`call_once` replaced musl's.** The unit's definition, for a single thread, took the place of musl's, which is safe for threads. It is now compiled for wasm32-wasip1 only.
+- **`stdbit` needed the C23 macros of `<limits.h>`**, which musl's `<limits.h>` lacks. It now takes the widths from the compiler.
+- **Tests relied on wasm32:** on `ptrdiff_t` without `<stddef.h>`, on the `<limits.h>` widths, on the sizes of the fast types, on `strdup` being declared, and on WebAssembly's `call` in the `asm-*.c` checks. Four tests print sizes that differ on 64-bit Arm, and have a `test.expected.aarch64-linux-musl.txt`.
+- **glibc's `FP_LLOGB0` differs on 64-bit Arm.** It is `-LONG_MAX` there, and `LONG_MIN` on x86-64 and with musl. Both are allowed, since each follows its library's `FP_ILOGB0`, so the cross-check now compares that rule, and shows `llogb`'s special results by name.
+- **A leak in `free_sized` could not be seen natively**, since nothing limited a native program's memory. Native programs now get a 512 MiB ceiling, so the test runs out of memory as it does in WebAssembly's 64 MiB. QEMU's emulation ignores that ceiling, so the emulated run above cannot see this fault; natively, on x86-64 musl, B catches it, as it will on CI's 64-bit Arm runner.
+- **musl's `fma` keeps the sign of an underflowing product.** On 64-bit Arm it is the processor's fused multiply-add, so the planted fault of `math-narrowing` that trusts the C library's `fma` there changes no result with musl, while wasi-libc's software `fma` loses the sign. That fault is recorded as missed on `aarch64-linux-musl` only, as is `call_once`'s, whose code musl does not use.
+- **x86-64 cannot be checked.** Its `long double` is the 80-bit x87 format, and the math units, written for binary128, fail there, as a first run on x86-64 musl showed. The scripts refuse that target.
+
 ## What the checks cannot prove
 
 - **`restrict` and other parameter qualifiers.** C ignores them when comparing function types (6.7.6.3), so check A cannot see them, and no program can tell the difference. They were reviewed by hand against the C23 synopses on 2026-12-07 (Clang's view of every declaration: `memccpy`, `strfromd/f/l`, `gmtime_r` and `localtime_r` have them where C23 does). Repeat this review when a declaration changes.
 - **Undefined behaviour is not diagnosed.** `free_sized` with a wrong size, `call_once` called from inside its own function, or an invalid `strfrom*` format are undefined in C23. The module does something safe (releases the block, returns, stores an empty string and returns −1 with `errno` set to `EINVAL`) but cannot detect every misuse.
 - **Unspecified output is not compared.** C23 leaves the digit before the point unspecified for `%a` of subnormal numbers (7.23.6.1): glibc prints `0x0.0000000000001p-1022`, musl `0x1p-1074`. Those cases, and `%a` for `long double` (whose format differs between the two targets), are left out of the cross-check.
 - **Some units have no second library.** Each one's `unit.json` says why in `crossCheckSkipped`. glibc 2.39, the CI runner's C library, lacks the functions of `memset_explicit`, `free_sized`, `memalignment`, `math-pi` and `math-exp-log-pow` (`pnpm accuracy` compares the last two with GNU MPFR instead). The macros of `float-snan` come from the compiler's `<float.h>`, and Clang 18's has none of them. Natively, Clang compiles with its own `<tgmath.h>`, which lacks what `tgmath-c23` and `tgmath-bit-precise` add and has the fault that `tgmath-conj-real` fixes; one-off comparisons with GCC 13 and glibc 2.39's `<tgmath.h>`, where GCC has the macros, are kept with the task's evidence. Nor does glibc 2.39 define the version macros of `math-version` and `tgmath-version`. Add a `crosscheck.c` when the CI runner gains them.
-- **Single thread.** `call_once` assumes the single-threaded `wasm32-wasip1` target.
+- **Single thread.** The unit's `call_once`, for `wasm32-wasip1` only, assumes a single thread. With musl, musl's own is used.
 - **Exact standard wording.** The ISO text itself was not available here. Clause numbers come from the N3220 draft's contents; behaviour from the C23 proposals (N3022 for `<stdbit.h>`, N2840 for `call_once`), glibc's manual and FreeBSD's manual pages, which agree with each other.
 - **Clang's format checking.** Clang 21 does not know `%wN` and `%wfN`, so `-Wformat` cannot check them; the tests switch it off around those lines, and B checks the stored and printed types instead. See the README's known limits.
 - **Values out of range in `scanf`.** C23 leaves them undefined. This module does what musl does (the largest value, `ERANGE`); glibc differs, so the cross-check skips them.
@@ -469,6 +496,6 @@ The rule that a version macro needs a complete header, planted in `inventory.ts`
 
 ## Keeping it true
 
-- Every pull request runs checks A to L in CI, and plants every fault that the units list (`pnpm faults`).
+- Every pull request runs checks A to L in CI, with the pinned toolchain and with musl on 64-bit Arm ([With musl](#with-musl)), and plants every fault that the units list (`pnpm faults`) on both.
 - Every three months, [UPSTREAM.md](UPSTREAM.md) records whether musl or wasi-libc now provide any of these functions, so units can be removed when the C library catches up.
 - When a unit changes, add a test or cross-check line for the change, update this page, and run `pnpm faults` for that unit: write its faults again for code that changed, and add faults for new code.
