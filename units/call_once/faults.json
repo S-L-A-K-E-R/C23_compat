@@ -10,7 +10,10 @@
       "fault": "call_once runs the function on every call",
       "file": "src/call_once.c",
       "replace": "  if (*flag != ONCE_FLAG_INIT) return;\n",
-      "with": ""
+      "with": "",
+      "missed": {
+        "aarch64-linux-musl": "musl defines call_once itself, so the unit's definition, for wasm32-wasip1 only, is not compiled there."
+      }
     }
   ]
 }

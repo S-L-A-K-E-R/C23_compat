@@ -18,7 +18,11 @@ static int setups;
 static once_flag setup_flag = ONCE_FLAG_INIT;
 static void setup(void) {
   setups++;
-  call_once(&setup_flag, setup); /* undefined in C23; must not recurse */
+#if defined(__wasi__) && !defined(__wasm_atomics__)
+  /* Undefined in C23. The unit's own call_once, which only wasm32-wasip1
+   * uses, returns instead of recursing; musl's waits for ever. */
+  call_once(&setup_flag, setup);
+#endif
 }
 
 static int others;
