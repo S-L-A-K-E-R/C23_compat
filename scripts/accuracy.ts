@@ -2,8 +2,9 @@
  * `pnpm accuracy`: compares the results of each unit's functions with GNU
  * MPFR, an independent implementation that rounds every result correctly.
  *
- * Every unit with an accuracy.c is built for WebAssembly with the overlay
- * (pinned toolchain, run under the IDE's WASI host). The program prints one
+ * Every unit with an accuracy.c is built with the overlay for the target: for
+ * WebAssembly with the pinned toolchain, run under the IDE's WASI host, or
+ * natively against musl with C23_COMPAT_TARGET=native. The program prints one
  * line per case, "function arguments = result", in C's hexadecimal notation.
  * scripts/mpfr-reference.c, built natively against MPFR, computes the exact
  * value of each case and the error of the result in units in the last place
@@ -35,7 +36,8 @@ import {
 } from "./mpfr.ts";
 import { firstLine, nativeCompiler } from "./native.ts";
 import { buildOverlay } from "./overlay.ts";
-import { loadUnits } from "./units.ts";
+import { LIBRARY, TARGET_NAME } from "./toolchain.ts";
+import { loadUnits, unitsFor } from "./units.ts";
 
 const verbose = process.argv.includes("--verbose");
 const started = performance.now();
@@ -47,7 +49,9 @@ const fail = (message: string): void => {
 };
 
 const selected = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
-const units = loadUnits().filter(
+// The units that the target's C library needs (all of them for wasi-libc).
+const needed = unitsFor(loadUnits(), LIBRARY).units;
+const units = needed.filter(
   (unit) => unit.accuracyTest !== null && (selected.length === 0 || selected.includes(unit.id)),
 );
 for (const id of selected) {
@@ -69,10 +73,10 @@ try {
     process.exit(1);
   }
   console.error(
-    `Reference: MPFR ${mpfrVersion(nativeCompiler) ?? "unknown"}, built with ${firstLine(nativeCompiler, ["--version"]) || "unknown"}`,
+    `Target: ${TARGET_NAME} (${LIBRARY}). Reference: MPFR ${mpfrVersion(nativeCompiler) ?? "unknown"}, built with ${firstLine(nativeCompiler, ["--version"]) || "unknown"}`,
   );
 
-  const overlay = await buildOverlay(loadUnits());
+  const overlay = await buildOverlay(needed);
   const tallies: Tally[] = [];
   for (const unit of units) {
     const measured = await measureUnit(

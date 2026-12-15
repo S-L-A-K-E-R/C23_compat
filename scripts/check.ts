@@ -1,10 +1,13 @@
 /**
- * `pnpm check`: verifies the module against the pinned toolchain.
+ * `pnpm check`: verifies the module against the pinned toolchain, or with
+ * C23_COMPAT_TARGET=native against the machine's compiler and musl
+ * (toolchain.ts), with the units that musl needs (units.ts, `unitsFor`).
  *
  * 1. Every unit is well formed and provides only inventory items.
  * 2. The overlay builds, twice, to the same bytes.
  * 3. Without the overlay, every inventory probe gives its recorded `upstream`
- *    status. A change means the C library moved: the message says what to do.
+ *    status (or its `musl` status, on musl). A change means the C library
+ *    moved: the message says what to do.
  * 4. With the overlay, every item a unit provides passes, and nothing else changes.
  *    A unit defines a header's version macro (__STDC_VERSION_MATH_H__) only
  *    when every other item of that header that C23 requires is provided.
@@ -36,6 +39,7 @@ import {
   isOptional,
   isVersionMacro,
   requiredGaps,
+  statusWith,
   type InventoryItem,
   type Status,
 } from "../inventory.ts";
@@ -51,7 +55,8 @@ import {
   checkSameTests,
   checkUnitTest,
 } from "./unit-checks.ts";
-import { loadUnits, type Unit } from "./units.ts";
+import { LIBRARY, NATIVE, TARGET_NAME } from "./toolchain.ts";
+import { loadUnits, unitsFor, type Unit } from "./units.ts";
 
 const failures: string[] = [];
 const fail = (message: string): void => {
@@ -60,12 +65,24 @@ const fail = (message: string): void => {
 };
 const started = performance.now();
 
+if (NATIVE && process.argv.includes("--markdown")) {
+  console.error(
+    "INVENTORY.md describes the pinned toolchain: run --markdown without C23_COMPAT_TARGET.",
+  );
+  process.exit(2);
+}
+
 // 1. Units and inventory agree.
-const units = loadUnits();
+const allUnits = loadUnits();
 const items = new Map(INVENTORY.map((item) => [item.id, item]));
 if (items.size !== INVENTORY.length) fail("inventory.ts has duplicate item IDs");
+const selection = unitsFor(allUnits, LIBRARY);
+for (const problem of selection.problems) fail(problem);
+for (const { unit, has } of selection.skipped)
+  console.error(`skip ${unit.id}: ${LIBRARY} has ${has.map((id) => `"${id}"`).join(", ")}`);
+const units = selection.units;
 const providers = new Map<string, Unit>();
-for (const unit of units) {
+for (const unit of allUnits) {
   for (const id of unit.provides) {
     if (!items.has(id))
       fail(`units/${unit.id}/unit.json provides "${id}", which is not in inventory.ts`);
@@ -74,6 +91,8 @@ for (const unit of units) {
     providers.set(id, unit);
   }
 }
+// A unit that this C library does not need provides nothing here.
+for (const { unit } of selection.skipped) for (const id of unit.provides) providers.delete(id);
 
 // 2. The overlay builds reproducibly.
 const overlay: Overlay = await buildOverlay(units);
@@ -82,7 +101,7 @@ if (JSON.stringify(again.manifest.files) !== JSON.stringify(overlay.manifest.fil
   fail("two builds of the overlay differ: the build is not reproducible");
 }
 console.error(
-  `Overlay: ${String(overlay.files.size)} files, ${overlay.manifest.clang}, ${overlay.manifest.toolchain}`,
+  `Overlay: ${String(overlay.files.size)} files, ${overlay.manifest.clang}, ${overlay.manifest.toolchain}, target ${TARGET_NAME} (${LIBRARY})`,
 );
 
 // 3 and 4. Inventory probes without and with the overlay.
@@ -93,17 +112,23 @@ interface Row {
   readonly unit: Unit | undefined;
 }
 const rows: Row[] = [];
+// The recorded status: `upstream` for wasi-libc, `musl` (or else `upstream`) for musl.
+const field = LIBRARY === "wasi-libc" ? "upstream" : LIBRARY;
 for (const item of INVENTORY) {
   const unit = providers.get(item.id);
   const upstream = await runProbe(item, { standard: "c23" });
+  const recorded = statusWith(item, LIBRARY);
   if (unit !== undefined && upstream.status === "provided") {
     fail(
-      `"${item.id}": the C library now provides it, so units/${unit.id} must not. Remove it from the unit ` +
-        `(delete the unit if it provides nothing else) and set upstream to "provided" in inventory.ts. See README.md.`,
+      LIBRARY === "wasi-libc"
+        ? `"${item.id}": the C library now provides it, so units/${unit.id} must not. Remove it from the unit ` +
+            `(delete the unit if it provides nothing else) and set upstream to "provided" in inventory.ts. See README.md.`
+        : `"${item.id}": ${LIBRARY} now provides it, so units/${unit.id} must not be used with ${LIBRARY}. ` +
+            `Record ${field}: { status: "provided" } in inventory.ts. See README.md, "Other C libraries".`,
     );
-  } else if (upstream.status !== item.upstream) {
+  } else if (upstream.status !== recorded) {
     fail(
-      `inventory.ts "${item.id}": expected upstream "${item.upstream}", found "${upstream.status}" ` +
+      `inventory.ts "${item.id}": expected ${field} "${recorded}", found "${upstream.status}" ` +
         `(${upstream.detail}). Record the new status in inventory.ts.`,
     );
   }
@@ -152,7 +177,7 @@ for (const problem of await checkHeaderText(units, "c23")) fail(problem);
 const order = await checkIncludeOrder(units, overlay, STANDARDS);
 for (const problem of order.problems) fail(problem);
 console.error(
-  `Include order: checked with every other standard header except ${order.skipped.join(", ")}.`,
+  `Include order: checked with every other standard header${order.skipped.length === 0 ? "" : ` except ${order.skipped.join(", ")}`}.`,
 );
 
 // 11. Replaced functions: redirected in C23 and later only, and defined by the
@@ -170,7 +195,7 @@ for (const unit of units) {
 const counts = (status: Status, key: "upstream" | "overlay"): number =>
   rows.filter((row) => row[key] === status).length;
 console.error(
-  `Inventory: ${String(rows.length)} items. Pinned C library: ${String(counts("provided", "upstream"))} provided, ` +
+  `Inventory: ${String(rows.length)} items. ${LIBRARY === "wasi-libc" ? "Pinned C library" : LIBRARY}: ${String(counts("provided", "upstream"))} provided, ` +
     `${String(counts("hidden", "upstream"))} hidden, ${String(counts("missing", "upstream") + counts("unlinked", "upstream"))} missing. ` +
     `With the overlay: ${String(counts("provided", "overlay"))} provided.`,
 );
@@ -197,8 +222,39 @@ if (process.argv.includes("--markdown")) {
       const unitCell = unit === undefined ? "" : `[${unit.id}](units/${unit.id})`;
       return `| \`<${item.header}>\` | ${markdownText(item.id)} | ${upstream} | ${status} | ${unitCell} | ${planned} |`;
     }),
+    ...muslMarkdown(),
   ];
   console.log(lines.join("\n"));
+}
+
+/**
+ * INVENTORY.md's section for musl: the items whose recorded status differs
+ * from wasi-libc's, which the musl job of CI verifies (steps 3 and 4).
+ */
+function muslMarkdown(): string[] {
+  const musl = unitsFor(allUnits, "musl");
+  const provider = new Map(musl.units.flatMap((unit) => unit.provides.map((id) => [id, unit])));
+  const leftOut = musl.skipped.map(({ unit }) => `[${unit.id}](units/${unit.id})`);
+  return [
+    "",
+    "## With musl",
+    "",
+    "The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](README.md#other-c-libraries) says. " +
+      "These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. " +
+      (leftOut.length === 0
+        ? "musl needs every unit."
+        : `The overlay for musl leaves out ${leftOut.join(" and ")}, whose items musl provides.`),
+    "",
+    "| Header | Item | musl | With overlay | Unit | Why |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...INVENTORY.filter((item) => item.musl !== undefined).map((item) => {
+      const status = statusWith(item, "musl");
+      const unit = provider.get(item.id);
+      const unitCell =
+        unit === undefined ? (item.musl?.plan ?? "") : `[${unit.id}](units/${unit.id})`;
+      return `| \`<${item.header}>\` | ${markdownText(item.id)} | ${status} | ${unit === undefined ? status : "provided"} | ${unitCell} | ${markdownText(item.musl?.note ?? "")} |`;
+    }),
+  ];
 }
 
 if (failures.length > 0) {

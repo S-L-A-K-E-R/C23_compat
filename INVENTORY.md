@@ -155,3 +155,19 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<stdatomic.h>` | atomic\_char8\_t, ATOMIC\_CHAR8\_T\_LOCK\_FREE | provided | provided |  |  |
 | `<stdckdint.h>` | ckd\_add, ckd\_sub, ckd\_mul | provided | provided |  |  |
 | `<stdckdint.h>` | \_\_STDC\_VERSION\_STDCKDINT\_H\_\_ | provided | provided |  |  |
+
+## With musl
+
+The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](README.md#other-c-libraries) says. These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. The overlay for musl leaves out [tgmath-bit-precise](units/tgmath-bit-precise) and [tgmath-conj-real](units/tgmath-conj-real), whose items musl provides.
+
+| Header | Item | musl | With overlay | Unit | Why |
+| --- | --- | --- | --- | --- | --- |
+| `<string.h>` | strdup | hidden | hidden |  | musl 1.2.6 declares strdup for POSIX and GNU programs only, not in strict C23 mode. |
+| `<tgmath.h>` | bit-precise integer arguments to the type-generic macros | provided | provided |  | musl 1.2.6's own \<tgmath.h\>, which Clang reads before its own on musl targets, selects the function with \_\_typeof\_\_ arithmetic, which accepts them. |
+| `<tgmath.h>` | conj of a real argument | provided | provided |  | musl 1.2.6's own \<tgmath.h\>, which Clang reads before its own on musl targets, calls the complex function, as C23 says. |
+| `<stddef.h>` | nullptr\_t | missing | missing |  | musl 1.2.6's own \<stddef.h\>, which Clang reads before its own on musl targets, lacks it. |
+| `<stddef.h>` | unreachable | missing | missing |  | musl 1.2.6's own \<stddef.h\>, which Clang reads before its own on musl targets, lacks it. |
+| `<stdarg.h>` | va\_start with one argument | missing | missing |  | musl 1.2.6's own \<stdarg.h\>, which Clang reads before its own on musl targets, lacks it. |
+| `<limits.h>` | BITINT\_MAXWIDTH and \*\_WIDTH in \<limits.h\> | missing | missing |  | musl 1.2.6's own \<limits.h\>, which Clang reads before its own on musl targets, lacks it. |
+| `<float.h>` | FLT\_NORM\_MAX, DBL\_NORM\_MAX, LDBL\_NORM\_MAX | missing | missing |  | musl 1.2.6's own \<float.h\>, which Clang reads before its own on musl targets, lacks it. |
+| `<float.h>` | INFINITY and NAN in \<float.h\> | missing | missing |  | musl 1.2.6's own \<float.h\>, which Clang reads before its own on musl targets, lacks it. |

@@ -81,17 +81,17 @@ export async function measureUnit(
   const problems: string[] = [];
   const tallies: Tally[] = [];
   const bounds = unit.accuracy ?? {};
-  const program = await buildProgram(source, {
+  const build = await buildProgram(source, {
     standard: "c23",
     overlay,
     flags: STRICT,
     linkFlags: unit.testLinkFlags ?? [],
   });
-  if (program.wasm === null || program.output.trim() !== "") {
-    problems.push(`units/${unit.id}/accuracy.c does not build cleanly:\n${program.output}`);
+  if (build.program === null || build.output.trim() !== "") {
+    problems.push(`units/${unit.id}/accuracy.c does not build cleanly:\n${build.output}`);
     return { tallies, problems };
   }
-  const run = await runProgram(program.wasm);
+  const run = await runProgram(build.program);
   if (run.exitCode !== 0) {
     problems.push(
       `units/${unit.id}/accuracy.c fails: exit ${String(run.exitCode)} ${run.trap ?? ""}\n${run.stderr}`,

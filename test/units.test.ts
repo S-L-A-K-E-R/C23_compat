@@ -1,10 +1,16 @@
 // Fast checks that need no compiler: units, inventory and generated headers
 // agree. `pnpm check` runs the toolchain checks.
 import { describe, expect, it } from "vitest";
-import { INVENTORY, isVersionMacro, requiredGaps, type InventoryItem } from "../inventory.ts";
+import {
+  INVENTORY,
+  isVersionMacro,
+  requiredGaps,
+  statusWith,
+  type InventoryItem,
+} from "../inventory.ts";
 import { identifiersIn, isReserved } from "../scripts/names.ts";
 import { overlayHeaders } from "../scripts/overlay.ts";
-import { expandBraces, loadUnits, type Unit } from "../scripts/units.ts";
+import { expandBraces, expectedOutput, loadUnits, unitsFor, type Unit } from "../scripts/units.ts";
 
 const units = loadUnits();
 const items = new Map(INVENTORY.map((item) => [item.id, item]));
@@ -22,7 +28,7 @@ const fakeUnit = (id: string, parts: Partial<Unit>): Unit => ({
   extends: new Map(),
   sources: new Map(),
   privateHeaders: new Map(),
-  test: { source: "", expected: "" },
+  test: { source: "", expected: "", expectedFor: new Map() },
   failTests: new Map(),
   asmTests: new Map(),
   sameTests: new Map(),
@@ -44,6 +50,27 @@ describe("inventory", () => {
         !provided.has(item.id) &&
         item.plan === undefined &&
         item.note === undefined,
+    );
+    expect(unplanned.map((item) => item.id)).toEqual([]);
+  });
+
+  it("records a status for musl only where it differs from wasi-libc's", () => {
+    for (const item of INVENTORY) {
+      if (item.musl === undefined) continue;
+      expect(item.musl.status, item.id).not.toBe(item.upstream);
+      expect(statusWith(item, "musl"), item.id).toBe(item.musl.status);
+      expect(statusWith(item, "wasi-libc"), item.id).toBe(item.upstream);
+    }
+  });
+
+  it("gives every gap of musl a unit, a planned task or a note", () => {
+    const provided = new Set(unitsFor(units, "musl").units.flatMap((unit) => unit.provides));
+    const unplanned = INVENTORY.filter(
+      (item) =>
+        statusWith(item, "musl") !== "provided" &&
+        !provided.has(item.id) &&
+        (item.musl ?? item).plan === undefined &&
+        (item.musl ?? item).note === undefined,
     );
     expect(unplanned.map((item) => item.id)).toEqual([]);
   });
@@ -101,6 +128,52 @@ describe("units", () => {
         ).toEqual([]);
       }
     }
+  });
+
+  it("are all needed by wasi-libc, and by musl unless musl has what they add", () => {
+    const wasi = unitsFor(units, "wasi-libc");
+    expect(wasi.units).toEqual(units);
+    expect(wasi.skipped).toEqual([]);
+    expect(wasi.problems).toEqual([]);
+    const musl = unitsFor(units, "musl");
+    expect(musl.problems).toEqual([]);
+    for (const { unit, has } of musl.skipped) {
+      expect(has, unit.id).toEqual(unit.provides);
+    }
+    expect([...musl.units, ...musl.skipped.map(({ unit }) => unit)].length).toBe(units.length);
+  });
+
+  it("leave out a unit for a C library that has its items, and refuse a unit that mixes both", () => {
+    // musl's own <tgmath.h> already handles conj of a real argument (inventory.ts).
+    const conj = fakeUnit("conj", { provides: ["conj of a real argument"] });
+    const mixed = fakeUnit("mixed", {
+      provides: ["conj of a real argument", "stdc_leading_zeros"],
+    });
+    expect(unitsFor([conj], "wasi-libc").units).toEqual([conj]);
+    expect(unitsFor([conj], "musl")).toEqual({
+      units: [],
+      skipped: [{ unit: conj, has: ["conj of a real argument"] }],
+      problems: [],
+    });
+    const selection = unitsFor([mixed], "musl");
+    expect(selection.units).toEqual([mixed]);
+    expect(selection.problems).toHaveLength(1);
+    expect(selection.problems[0]).toMatch(
+      /units\/mixed provides "conj of a real argument", which musl has/,
+    );
+  });
+
+  it("expect a target's own output where they have one", () => {
+    const unit = fakeUnit("widths", {
+      test: {
+        source: "",
+        expected: "long: 32 bits\n",
+        expectedFor: new Map([["aarch64-linux-musl", "long: 64 bits\n"]]),
+      },
+    });
+    expect(expectedOutput(unit, "wasm32-wasip1")).toBe("long: 32 bits\n");
+    expect(expectedOutput(unit, "aarch64-linux-musl")).toBe("long: 64 bits\n");
+    expect(expectedOutput(unit, "x86_64-linux-musl")).toBe("long: 32 bits\n");
   });
 
   it("each have a test and something to add", () => {

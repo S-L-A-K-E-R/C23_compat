@@ -25,8 +25,16 @@ import { LANGUAGE_FEATURES } from "../language.ts";
 import { coverageMarkdown, labCoverage } from "./coverage.ts";
 import { buildOverlay, type Overlay } from "./overlay.ts";
 import { loadLabs, type Lab } from "./load-labs.ts";
-import { LINK_FLAGS, TARGET_FLAGS, clang, runProgram, type Tree } from "./toolchain.ts";
+import { LINK_FLAGS, NATIVE, TARGET_FLAGS, clang, runProgram, type Tree } from "./toolchain.ts";
 import { loadUnits } from "./units.ts";
+
+if (NATIVE) {
+  // Their expected outputs are those of wasm32-wasip1, such as BITINT_MAXWIDTH.
+  console.error(
+    "The labs run with the pinned toolchain only: run pnpm labs without C23_COMPAT_TARGET.",
+  );
+  process.exit(2);
+}
 
 /** How every lab is built: strict C23, where any warning stops the build. */
 export const LAB_FLAGS = ["-std=c23", "-pedantic-errors", "-Wall", "-Wextra", "-Werror"] as const;

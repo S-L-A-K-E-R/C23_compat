@@ -18,6 +18,21 @@
  */
 export type Status = "provided" | "hidden" | "unlinked" | "missing";
 
+/**
+ * The C libraries that the checks run against: wasi-libc, through the pinned
+ * toolchain, and musl, natively on Alpine Linux (C23_COMPAT_TARGET=native;
+ * README.md, "Other C libraries").
+ */
+export type Library = "wasi-libc" | "musl";
+
+/** An item's status with musl, where it differs from wasi-libc's. */
+export interface OtherLibrary {
+  readonly status: Status;
+  /** Backlog task expected to cover it, when no unit does yet. */
+  readonly plan?: string;
+  readonly note?: string;
+}
+
 export type Probe =
   /** The header exists. */
   | { readonly kind: "header" }
@@ -53,12 +68,23 @@ export interface InventoryItem {
   readonly header: string;
   readonly clause: string;
   readonly probe: Probe;
-  /** Probe result for the pinned toolchain without this package. */
+  /** Probe result for the pinned toolchain (wasi-libc) without this package. */
   readonly upstream: Status;
+  /**
+   * Probe result for musl 1.2.6 (Alpine Linux 3.25, Clang 21) without this
+   * package, where it differs from `upstream`. On musl targets, Clang puts
+   * musl's own <stddef.h>, <stdarg.h>, <limits.h>, <float.h> and <tgmath.h>
+   * before its own, so their C23 items differ.
+   */
+  readonly musl?: OtherLibrary;
   /** Backlog task expected to cover it, when no unit does yet. */
   readonly plan?: string;
   readonly note?: string;
 }
+
+/** The item's status with a C library, without this package. */
+export const statusWith = (item: InventoryItem, library: Library): Status =>
+  library === "musl" ? (item.musl?.status ?? item.upstream) : item.upstream;
 
 /** C23 lets an implementation leave the item out: its note starts with "Optional". */
 export const isOptional = (item: InventoryItem): boolean =>
@@ -228,6 +254,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.26",
     probe: { kind: "functions", names: ["strdup"] },
     upstream: "provided",
+    musl: {
+      status: "hidden",
+      note: "musl 1.2.6 declares strdup for POSIX and GNU programs only, not in strict C23 mode.",
+    },
   },
   {
     id: "strndup",
@@ -706,6 +736,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     },
     upstream: "missing",
     plan: "REL-01c",
+    musl: {
+      status: "provided",
+      note: "musl 1.2.6's own <tgmath.h>, which Clang reads before its own on musl targets, selects the function with __typeof__ arithmetic, which accepts them.",
+    },
   },
   {
     id: "conj of a real argument",
@@ -721,6 +755,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     },
     upstream: "missing",
     plan: "REL-01c",
+    musl: {
+      status: "provided",
+      note: "musl 1.2.6's own <tgmath.h>, which Clang reads before its own on musl targets, calls the complex function, as C23 says.",
+    },
   },
   versionMacro("math.h", "7.12", "missing", "REL-01c"),
   versionMacro("tgmath.h", "7.27", "missing", "REL-01c"),
@@ -765,6 +803,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.21",
     probe: { kind: "types", names: ["nullptr_t"] },
     upstream: "provided",
+    musl: {
+      status: "missing",
+      note: "musl 1.2.6's own <stddef.h>, which Clang reads before its own on musl targets, lacks it.",
+    },
   },
   {
     id: "unreachable",
@@ -772,6 +814,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.21",
     probe: { kind: "macros", names: ["unreachable"] },
     upstream: "provided",
+    musl: {
+      status: "missing",
+      note: "musl 1.2.6's own <stddef.h>, which Clang reads before its own on musl targets, lacks it.",
+    },
   },
   versionMacro("stddef.h", "7.21", "missing", "REL-01d"),
   {
@@ -784,6 +830,10 @@ export const INVENTORY: readonly InventoryItem[] = [
       code: "(void)first(1);",
     },
     upstream: "provided",
+    musl: {
+      status: "missing",
+      note: "musl 1.2.6's own <stdarg.h>, which Clang reads before its own on musl targets, lacks it.",
+    },
   },
   versionMacro("stdarg.h", "7.16", "missing", "REL-01d"),
   {
@@ -795,6 +845,10 @@ export const INVENTORY: readonly InventoryItem[] = [
       names: ["BITINT_MAXWIDTH", "BOOL_WIDTH", "CHAR_WIDTH", "INT_WIDTH", "LLONG_WIDTH"],
     },
     upstream: "provided",
+    musl: {
+      status: "missing",
+      note: "musl 1.2.6's own <limits.h>, which Clang reads before its own on musl targets, lacks it.",
+    },
   },
   versionMacro("limits.h", "7.10", "missing", "REL-01d"),
   {
@@ -842,6 +896,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.7",
     probe: { kind: "macros", names: ["FLT_NORM_MAX", "DBL_NORM_MAX", "LDBL_NORM_MAX"] },
     upstream: "provided",
+    musl: {
+      status: "missing",
+      note: "musl 1.2.6's own <float.h>, which Clang reads before its own on musl targets, lacks it.",
+    },
   },
   {
     id: "INFINITY and NAN in <float.h>",
@@ -849,6 +907,10 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.7",
     probe: { kind: "macros", names: ["INFINITY", "NAN"] },
     upstream: "provided",
+    musl: {
+      status: "missing",
+      note: "musl 1.2.6's own <float.h>, which Clang reads before its own on musl targets, lacks it.",
+    },
   },
   versionMacro("float.h", "7.7", "missing", "REL-01d"),
   {

@@ -12,9 +12,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  NATIVE,
   OVERLAY_ARCHIVE,
   OVERLAY_INCLUDE,
   TARGET_FLAGS,
+  TARGET_NAME,
   ar,
   clang,
   clangVersion,
@@ -194,7 +196,11 @@ async function buildArchive(
   if (objects.size === 0) throw new Error("No unit has sources: there is nothing to archive.");
   const names = [...objects.keys()].sort();
   // llvm-ar writes deterministic archives: zero timestamps, owners and modes.
-  const result = await ar(["rcs", "libc23compat.a", ...names], Object.fromEntries(objects));
+  // A native ar is asked for them (D).
+  const result = await ar(
+    [NATIVE ? "rcsD" : "rcs", "libc23compat.a", ...names],
+    Object.fromEntries(objects),
+  );
   const archive = result.files["libc23compat.a"];
   if (!result.ok || !(archive instanceof Uint8Array))
     throw new Error(`ar failed:\n${result.output}`);
@@ -202,8 +208,9 @@ async function buildArchive(
 }
 
 /**
- * Builds the overlay for the given units with the pinned toolchain. With a
- * cache, objects whose inputs did not change are not compiled again.
+ * Builds the overlay for the given units with the pinned toolchain, or the
+ * native one (toolchain.ts). With a cache, objects whose inputs did not
+ * change are not compiled again.
  */
 export async function buildOverlay(
   units: readonly Unit[],
@@ -215,7 +222,7 @@ export async function buildOverlay(
   const manifest: OverlayManifest = {
     format: "klisson-c23-compat",
     formatVersion: 0,
-    toolchain: toolchainPackage(),
+    toolchain: NATIVE ? `native ${TARGET_NAME}` : toolchainPackage(),
     clang: await clangVersion(),
     standards: STANDARDS,
     compileFlags: ["-isystem", OVERLAY_INCLUDE],

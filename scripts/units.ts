@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { INVENTORY, statusWith, type Library } from "../inventory.ts";
 
 export const PACKAGE_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const UNITS_DIR = join(PACKAGE_ROOT, "units");
@@ -62,8 +63,16 @@ export interface Unit extends UnitMetadata {
   readonly sources: ReadonlyMap<string, string>;
   /** Private headers in `src/` that only the unit's own sources include. */
   readonly privateHeaders: ReadonlyMap<string, string>;
-  /** `test.c` and its expected standard output. */
-  readonly test: { readonly source: string; readonly expected: string };
+  /**
+   * `test.c` and its expected standard output, test.expected.txt. A target
+   * whose types differ, such as `long` with 64 bits on aarch64-linux-musl,
+   * may have its own test.expected.<target>.txt.
+   */
+  readonly test: {
+    readonly source: string;
+    readonly expected: string;
+    readonly expectedFor: ReadonlyMap<string, string>;
+  };
   /** `fail-*.c` programs that must not compile, with the diagnostic they must show. */
   readonly failTests: ReadonlyMap<string, { readonly source: string; readonly expect: string }>;
   /** `asm-*.c` programs whose -O2 assembly must match a regular expression. */
@@ -89,6 +98,8 @@ export interface Unit extends UnitMetadata {
 
 const UNIT_ID = /^[a-z0-9][a-z0-9_-]*$/;
 const HEADER_NAME = /^[a-z0-9_]+\.h$/;
+/** test.expected.<target>.txt, with the target as Clang names it without the vendor. */
+const TARGET_EXPECTED = /^test\.expected\.([a-z0-9_]+(?:-[a-z0-9_]+)+)\.txt$/;
 
 /** Expands one "{a,b}" group per call, recursively: "x{,_y}" is "x" and "x_y". */
 export function expandBraces(pattern: string): string[] {
@@ -255,6 +266,15 @@ export function loadUnits(dir: string = UNITS_DIR): Unit[] {
         `units/${id}: add crosscheck.c, or explain in unit.json "crossCheckSkipped" why there is none (not both)`,
       );
     }
+    const expectedFor = new Map<string, string>();
+    for (const name of readdirSync(unitDir).sort()) {
+      const target = TARGET_EXPECTED.exec(name)?.[1];
+      if (target !== undefined) expectedFor.set(target, readFileSync(join(unitDir, name), "utf8"));
+      else if (/^test\.expected\..+\.txt$/.test(name))
+        throw new Error(
+          `units/${id}/${name}: name a target's expected output test.expected.<target>.txt, as in test.expected.aarch64-linux-musl.txt`,
+        );
+    }
     units.push({
       id,
       dir: unitDir,
@@ -266,6 +286,7 @@ export function loadUnits(dir: string = UNITS_DIR): Unit[] {
       test: {
         source: readFileSync(join(unitDir, "test.c"), "utf8"),
         expected: readFileSync(join(unitDir, "test.expected.txt"), "utf8"),
+        expectedFor,
       },
       failTests,
       asmTests,
@@ -275,4 +296,46 @@ export function loadUnits(dir: string = UNITS_DIR): Unit[] {
     });
   }
   return units;
+}
+
+/** What the unit's test.c must print on a target. */
+export const expectedOutput = (unit: Unit, target: string): string =>
+  unit.test.expectedFor.get(target) ?? unit.test.expected;
+
+export interface UnitSelection {
+  /** The units the C library needs. */
+  readonly units: Unit[];
+  /** The units it does not need, with the items it already has. */
+  readonly skipped: { readonly unit: Unit; readonly has: readonly string[] }[];
+  /** Units that add both items the library has and items it lacks. */
+  readonly problems: string[];
+}
+
+/**
+ * The units that a C library needs: each unit that provides inventory items
+ * the library lacks, by the statuses recorded in inventory.ts, which
+ * `pnpm check` verifies. A unit whose items the library already has is left
+ * out for that library: musl's own <tgmath.h> already does what
+ * tgmath-conj-real adds. A unit must not add both kinds, since its
+ * declarations would then clash with the library's: split it instead.
+ */
+export function unitsFor(units: readonly Unit[], library: Library): UnitSelection {
+  const items = new Map(INVENTORY.map((item) => [item.id, item]));
+  const selection: UnitSelection = { units: [], skipped: [], problems: [] };
+  for (const unit of units) {
+    const has = unit.provides.filter((id) => {
+      const item = items.get(id);
+      return item !== undefined && statusWith(item, library) === "provided";
+    });
+    if (has.length === 0) selection.units.push(unit);
+    else if (has.length === unit.provides.length) selection.skipped.push({ unit, has });
+    else {
+      selection.problems.push(
+        `units/${unit.id} provides ${has.map((id) => `"${id}"`).join(", ")}, which ${library} has, ` +
+          `with items it lacks: split the unit, so that ${library} can leave out what it has (README.md, "Other C libraries")`,
+      );
+      selection.units.push(unit);
+    }
+  }
+  return selection;
 }
