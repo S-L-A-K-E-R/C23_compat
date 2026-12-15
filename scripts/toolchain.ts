@@ -89,7 +89,7 @@ export const TARGET_FLAGS: readonly string[] = NATIVE
 /**
  * Same limits as the browser experiment's link step: a 64 MiB memory ceiling
  * and a 1 MiB stack placed first, so a stack overflow traps. A native program
- * gets the machine's defaults.
+ * gets the machine's stack, and NATIVE_ADDRESS_SPACE_KIB.
  */
 export const LINK_FLAGS: readonly string[] = NATIVE
   ? []
@@ -202,6 +202,15 @@ export interface RunResult {
 }
 
 /**
+ * A native program's address space is limited to 512 MiB (`ulimit -v`), as a
+ * WebAssembly program's memory is to 64 MiB (LINK_FLAGS), so that a test
+ * which runs out of memory when a function leaks, such as free_sized's, fails
+ * natively too. The larger limit leaves room for the code, the C library and
+ * the stack, which are outside a WebAssembly program's memory.
+ */
+const NATIVE_ADDRESS_SPACE_KIB = 512 * 1024;
+
+/**
  * Runs a native program with no arguments, an empty stdin and an environment
  * that holds only TZ=UTC, as the WebAssembly programs have no time zone.
  */
@@ -211,7 +220,9 @@ function runNativeProgram(program: Uint8Array): RunResult {
     const path = join(dir, "program");
     writeFileSync(path, program);
     chmodSync(path, 0o755);
-    const result = spawnSync(path, [], {
+    // The shell sets the limit, then becomes the program.
+    const limited = `ulimit -v ${String(NATIVE_ADDRESS_SPACE_KIB)} && exec "$0"`;
+    const result = spawnSync("/bin/sh", ["-c", limited, path], {
       cwd: dir,
       env: { TZ: "UTC" },
       encoding: "utf8",
