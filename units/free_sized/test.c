@@ -1,6 +1,7 @@
 /* Test for unit "free_sized" (C23 7.24.3): the prototypes, null pointers,
  * and memory from malloc, calloc, realloc and aligned_alloc really released,
- * since a block that is not freed would exhaust the program's 64 MiB.
+ * since a block that is not freed would exhaust the program's memory: 64 MiB
+ * on wasm32, and the 512 MiB that the checks give a native program.
  * SPDX-License-Identifier: MIT-0 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,7 +12,7 @@ static_assert(_Generic(&free_aligned_sized, void (*)(void *, size_t, size_t): 1,
               "void free_aligned_sized(void *ptr, size_t alignment, size_t size)");
 
 int main(void) {
-  /* 1000 rounds of 1 MiB each: 1000 MiB in total, far above the 64 MiB limit. */
+  /* 1000 rounds of 2.5 MiB each: 2500 MiB in total, far above either limit. */
   const size_t big = 1024 * 1024;
   for (int round = 0; round < 1000; round++) {
     char *block = malloc(big);
