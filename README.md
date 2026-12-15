@@ -1,12 +1,16 @@
 # c23-compat
 
-C23 library functions that the browser C toolchain does not have yet, packaged so that each one can be removed on its own once the C library provides it.
+C23 library functions that wasi-libc does not have yet, packaged as an overlay of small units, each of which can be removed on its own once the C library provides it.
 
-**Tasks:** REL-01a (the module), REL-01b (formatted I/O and `0b` parsing), REL-01c (`<math.h>` and `<float.h>`) and REL-12 (the [C23 labs](labs/README.md)), proposed for the [implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md). **Status:** not yet used by the IDE. The C toolchain bundle ([`packages/toolchain`](../toolchain), WEB-02) ships it as `c23-compat.tar`; compiling from the IDE is WEB-05. [Using it from the runtime](#using-it-from-the-runtime) is the contract for them.
+The overlay sits beside the C library of a Clang toolchain for WebAssembly (`wasm32-wasip1`): extra headers, and a small static library linked before the C library. A program compiled as C23 or C2y then gets `<stdbit.h>`, `printf("%b")`, `memset_explicit`, the new `<math.h>` functions and the other additions that [INVENTORY.md](INVENTORY.md) lists, while a program compiled as C17 or earlier builds to the same bytes as without it. Every unit is tested in C23 and C2y, and 71 [C23 labs](labs/README.md) show, and test, what C23 added.
+
+**Status:** version 0.1.0 ([CHANGELOG.md](CHANGELOG.md)), built and checked for the C library of `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`). Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)) compiles C23 programs with it. A native musl target, such as Alpine Linux, comes before 1.0.0: until then the overlay is checked for WebAssembly only.
+
+**Tasks:** the module was built as REL-01a, REL-01b and REL-01c, its labs as REL-12, and it moved here as REL-11, all in [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md), which also plans what comes next.
 
 ## Why it exists
 
-Clang 21 accepts the whole C23 _language_, but the C library it compiles against, wasi-libc (based on musl), has almost none of the C23 _library_ additions: no `<stdbit.h>`, no `memset_explicit`, no `printf("%b")` (found by WEB-01b, see [C standards (C89 to C23)](../../experiments/web-01-clang-wasm/README.md#c-standards-c89-to-c23)). Neither musl 1.2.6 (March 2026) nor the wasi-libc in wasi-sdk 34 (August 2026) adds them. This module fills the gaps for programs compiled as C23 or later, until wasi-libc catches up.
+Clang 21 accepts the whole C23 _language_, but the C library it compiles against, wasi-libc (based on musl), has almost none of the C23 _library_ additions: no `<stdbit.h>`, no `memset_explicit`, no `printf("%b")` (found by Klisson's WEB-01b experiment, see [C standards (C89 to C23)](https://github.com/Klisson-net/website_ide/blob/main/experiments/web-01-clang-wasm/README.md#c-standards-c89-to-c23)). Neither musl 1.2.6 (March 2026) nor the wasi-libc in wasi-sdk 34 (August 2026) adds them. This module fills the gaps for programs compiled as C23 or later, until wasi-libc catches up.
 
 It is an **overlay**: extra headers and a small static library that sit beside the C library, never a modified copy of it. Removing it restores the toolchain exactly as shipped.
 
@@ -46,11 +50,106 @@ It is an **overlay**: extra headers and a small static library that sit beside t
 
 "Declarations only" means the C library already contains the function but declares it only for POSIX or GNU programs, so a strict `-std=c23` program cannot call it. "Changed macros" means the unit changes what macros of the C library's own header do, where C23 requires it, and nothing else. A "Version macro" unit defines a header's `__STDC_VERSION_*_H__` macro once the C library and the other units give the header everything C23 requires of it, which `pnpm check` verifies.
 
-Still missing, and planned as a separate task (proposed in the handbook checklist):
+Still missing, and planned as a separate task in Klisson's checklist:
 
 - **REL-01d** — `char8_t`, `mbrtoc8`, `c8rtomb`; `const`-preserving `strchr`, `bsearch`, `wcschr` and relatives; `assert(...)` with commas; the new `<fenv.h>` functions; and the `__STDC_VERSION_*_H__` macros of headers that become complete.
 
 `totalorder`, `totalordermag`, `getpayload`, `setpayload` and `setpayloadsig` are not planned. C23 declares them only for implementations that define `__STDC_IEC_60559_BFP__` and programs that define `__STDC_WANT_IEC_60559_EXT__` (Annex F). This target defines neither, because WebAssembly has no floating-point exceptions or rounding modes. Apart from them, and from the decimal and `_FloatN` functions, which C23 also makes optional, the overlay gives `<math.h>` everything C23 lists.
+
+## Using it
+
+The overlay is built for one toolchain: the Clang and the wasi-libc of `@yowasp/clang` 21.1.4-3, which each release's manifest names. Use it with a Clang of the same major version, 21, and that C library, and only for programs compiled with `-std=c23` or `-std=c2y`. For older standards, leave it out: it would add nothing.
+
+### As a package
+
+Each [release](#releases) publishes the package as a file that pnpm and npm install from its address, as they install a package from a registry:
+
+```sh
+pnpm add --save-dev https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v0.1.0/c23-compat-0.1.0.tgz
+```
+
+The lockfile records the file's hash (`integrity` in `pnpm-lock.yaml`), and `pnpm install --frozen-lockfile` refuses a download whose bytes differ, so the project always gets the release it pinned. Moving to another release means changing the address. No account is needed: the package is not on the npm registry.
+
+The package holds no JavaScript. Its `dist/c23-compat/` folder is the overlay, and `dist/manifest.json` describes it ([The manifest](#the-manifest)). A Node.js script finds them through the package's exports:
+
+```js
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const manifest = fileURLToPath(import.meta.resolve("c23-compat/manifest.json"));
+const dist = dirname(manifest); // holds c23-compat/, at the paths the manifest lists
+```
+
+Klisson's C toolchain bundle does this, and ships the overlay to the browser beside the compiler.
+
+### From a plain Clang command line
+
+1. Download the release's files, check them, and take the overlay out of the package. This writes `c23-compat/`, the overlay, and its `manifest.json`:
+
+   ```sh
+   base=https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v0.1.0
+   curl -L -O "$base/c23-compat-0.1.0.tgz" -O "$base/c23-compat-0.1.0.manifest.json" -O "$base/SHA256SUMS"
+   sha256sum -c SHA256SUMS      # on macOS: shasum -a 256 -c SHA256SUMS
+   tar -xzf c23-compat-0.1.0.tgz --strip-components=2 package/dist
+   ```
+
+2. Make a sysroot of the C library that the overlay was checked with. `@yowasp/clang` holds it in `gen/llvm-resources.tar`, and `npm pack @yowasp/clang@21.1.4-3` downloads that package. Keep only the archive's two `wasm32-wasip1` folders: its `include` folder also holds the pinned Clang's own headers, which would hide those of your Clang.
+
+   ```sh
+   npm pack @yowasp/clang@21.1.4-3
+   tar -xzf yowasp-clang-21.1.4-3.tgz --strip-components=2 package/gen/llvm-resources.tar
+   mkdir -p yowasp wasi-sysroot/include wasi-sysroot/lib
+   tar -xf llvm-resources.tar -C yowasp
+   cp -r yowasp/include/wasm32-wasip1 wasi-sysroot/include/
+   cp -r yowasp/lib/wasm32-wasip1 wasi-sysroot/lib/
+   ```
+
+3. Compile with the overlay's include directory, and give its library after the program's files, as the manifest's `compileFlags` and `linkInputs` say. Then run the program with a WASI runtime such as [Wasmtime](https://wasmtime.dev/):
+
+   ```sh
+   clang --target=wasm32-wasip1 --sysroot=wasi-sysroot -std=c23 -pedantic-errors \
+     -isystem c23-compat/include main.c c23-compat/lib/libc23compat.a -o main.wasm
+   wasmtime main.wasm
+   ```
+
+   The linker takes from the library only what the program calls: a program that uses none of the additions links to the same bytes as without the overlay. A program that formats `long double` values, with `strfroml` or `printf("%Lf")`, also needs `-lc-printscan-long-double`.
+
+Clang also needs its runtime library for WebAssembly, `libclang_rt.builtins`. Debian's and Ubuntu's package for it, `libclang-rt-21-dev-wasm32`, installs it as `lib/wasi/libclang_rt.builtins-wasm32.a` in Clang's resource folder, where Clang 21 does not look for `wasm32-wasip1`. Link it yourself by ending the command with `-nodefaultlibs -lc /usr/lib/llvm-21/lib/clang/21/lib/wasi/libclang_rt.builtins-wasm32.a` (with `-lc-printscan-long-double` before `-lc` when needed).
+
+Done this way with Clang 21.1.8 and Wasmtime 51, a program that uses `<stdbit.h>`, `%b`, `memset_explicit`, `strfromd`, `strfroml`, `sinpi` and `roundeven` prints what C23 says; without the overlay it does not compile (`'stdbit.h' file not found`); and a C17 program, or a C23 program that uses no addition, links to the same bytes with and without it. The [labs](labs/README.md#from-a-plain-command-line) build the same way.
+
+### Building it yourself
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build        # writes dist/manifest.json and dist/c23-compat/
+```
+
+`pnpm build` uses the pinned toolchain, and its output is reproducible: on the commit of a release, it writes the files of that release's package, byte for byte.
+
+### The manifest
+
+`dist/manifest.json` describes the overlay:
+
+| Field                     | What it gives                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `format`, `formatVersion` | `"klisson-c23-compat"` and `0`: the manifest format, which a runtime must know                                    |
+| `toolchain`               | The toolchain the overlay was built and checked with, such as `@yowasp/clang 21.1.4-3`                            |
+| `clang`                   | That compiler's `clang --version` line                                                                            |
+| `standards`               | The `-std` values that get the overlay: `c23` and `c2y`                                                           |
+| `compileFlags`            | Arguments for every compile step: `-isystem c23-compat/include`                                                   |
+| `linkInputs`              | Files for the link step, after the program's object files: `c23-compat/lib/libc23compat.a`                        |
+| `units`                   | Each unit, with the [inventory](INVENTORY.md) items it provides                                                   |
+| `files`                   | The SHA-256 of every overlay file, by path; paths, flags and inputs are relative to the folder above `c23-compat` |
+
+A runtime that uses the overlay:
+
+1. verifies each file against its SHA-256 in `files`, and refuses the overlay if one differs or is missing;
+2. checks that `toolchain` is the compiler it runs, and refuses the overlay otherwise;
+3. for a program whose standard is in `standards`, places `c23-compat/` in the compiler's working directory, adds `compileFlags` to every compile step and adds `linkInputs` after the program's object files on the link step;
+4. for every other standard, adds nothing.
+
+The overlay is 42 files, 270 KB uncompressed (the archive is 212 KB).
 
 ## C23 labs
 
@@ -105,19 +204,20 @@ The unit lists the functions in `replaces` in `unit.json`. `pnpm check` then ver
 
 Run them at the root of this repository, after `pnpm install --frozen-lockfile` with the Node.js and pnpm versions that `.nvmrc` and `packageManager` in `package.json` pin.
 
-| Command                                   | What it does                                                                                                          |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`                              | All checks below, with the pinned toolchain (about two minutes). CI runs it on every pull request.                    |
-| `pnpm crosscheck`                         | Builds each `crosscheck.c` natively and for WebAssembly and compares the output. CI runs it too.                      |
-| `pnpm check --markdown > INVENTORY.md`    | The same, then rewrites [INVENTORY.md](INVENTORY.md). Commit it whenever an item's status changes.                    |
-| `pnpm accuracy`                           | Compares the results of the math functions with GNU MPFR and checks each function's error bound. CI runs it too.      |
-| `pnpm labs`                               | Builds and runs every [C23 lab](labs/README.md) with the overlay and compares its output. CI runs it too.             |
-| `pnpm labs --markdown > labs/COVERAGE.md` | The same, then rewrites [labs/COVERAGE.md](labs/COVERAGE.md). Commit it whenever a lab, a feature or an item changes. |
-| `pnpm build`                              | Writes the overlay and `manifest.json` to `dist/` for the runtime to bundle.                                          |
-| `pnpm test`                               | Fast checks without the compiler: units, labs, inventory, generated headers and labs/COVERAGE.md agree.               |
-| `pnpm format:check`                       | Formatting with Prettier, Markdown included (`pnpm format` fixes it).                                                 |
-| `pnpm lint`                               | ESLint with type-aware rules on the scripts and tests; any warning fails.                                             |
-| `pnpm typecheck`                          | Strict TypeScript on the scripts and tests.                                                                           |
+| Command                                   | What it does                                                                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                              | All checks below, with the pinned toolchain (about two minutes). CI runs it on every pull request.                           |
+| `pnpm crosscheck`                         | Builds each `crosscheck.c` natively and for WebAssembly and compares the output. CI runs it too.                             |
+| `pnpm check --markdown > INVENTORY.md`    | The same, then rewrites [INVENTORY.md](INVENTORY.md). Commit it whenever an item's status changes.                           |
+| `pnpm accuracy`                           | Compares the results of the math functions with GNU MPFR and checks each function's error bound. CI runs it too.             |
+| `pnpm labs`                               | Builds and runs every [C23 lab](labs/README.md) with the overlay and compares its output. CI runs it too.                    |
+| `pnpm labs --markdown > labs/COVERAGE.md` | The same, then rewrites [labs/COVERAGE.md](labs/COVERAGE.md). Commit it whenever a lab, a feature or an item changes.        |
+| `pnpm build`                              | Writes the overlay and `manifest.json` to `dist/` for the runtime to bundle.                                                 |
+| `pnpm pack:release`                       | Builds and packs the package that a release publishes, in `release/`, and checks it ([Releases](#releases)). CI runs it too. |
+| `pnpm test`                               | Fast checks without the compiler: units, labs, inventory, generated headers and labs/COVERAGE.md agree.                      |
+| `pnpm format:check`                       | Formatting with Prettier, Markdown included (`pnpm format` fixes it).                                                        |
+| `pnpm lint`                               | ESLint with type-aware rules on the scripts and tests; any warning fails.                                                    |
+| `pnpm typecheck`                          | Strict TypeScript on the scripts and tests.                                                                                  |
 
 `pnpm check`:
 
@@ -182,17 +282,17 @@ units/memset_explicit/
    - Where C23 leaves behaviour undefined and the unit chooses something, write it in a comment and test it.
    - Mark every file that ends up in programs `SPDX-License-Identifier: MIT-0` (see [Licence](#licence)).
 4. Write a [lab](labs/README.md#adding-a-lab) for what the unit provides, or add its items to the `lab.json` of a lab that already shows them: `pnpm test` fails until every provided item has one.
-5. Run `pnpm check`, `pnpm crosscheck` and, for a unit with `accuracy.c`, `pnpm accuracy`, then `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, add the unit to [CONFORMANCE.md](CONFORMANCE.md) and its upstream patch to [UPSTREAM.md](UPSTREAM.md), re-pin the toolchain bundle (see [Updating a unit](#updating-a-unit)), and commit with the task ID.
+5. Run `pnpm check`, `pnpm crosscheck` and, for a unit with `accuracy.c`, `pnpm accuracy`, then `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, add the unit to [CONFORMANCE.md](CONFORMANCE.md) and its upstream patch to [UPSTREAM.md](UPSTREAM.md), and commit with the task ID. The next [release](#releases) carries the unit.
 
 ## Updating a unit
 
-Edit its files and run `pnpm check`. If the output changes on purpose, update `test.expected.txt` and explain why in the commit. Any change to a unit changes the overlay, and with it the [toolchain bundle](../toolchain/README.md) that ships it: run `pnpm build`, then `pnpm --filter @klisson/toolchain bundle --update-pin`, and commit `packages/toolchain/src/pinned.ts` with the change.
+Edit its files and run `pnpm check`. If the output changes on purpose, update `test.expected.txt` and explain why in the commit. Any change to a unit changes the overlay, which reaches a project with the next [release](#releases), when the project moves to it. Klisson's browser IDE moves by changing the package's address and hash, then re-pinning its toolchain bundle, as its toolchain README says.
 
 ## When the toolchain is upgraded
 
-This module must use the same `@yowasp/clang` version as the browser compiler (today 21.1.4-3, as in the WEB-01 experiment). To upgrade:
+This module must use the same `@yowasp/clang` version as the compiler it is for: Klisson's browser compiler, today 21.1.4-3, as in Klisson's WEB-01 experiment. The two are upgraded together, here first, with a release, then in Klisson, whose toolchain bundle refuses an overlay built for another compiler. To upgrade here:
 
-1. Change the version of `@yowasp/clang` in the workspace catalog (`pnpm-workspace.yaml`), which this package and the [toolchain bundle](../toolchain/README.md) share, and run `pnpm install`.
+1. Change the version of `@yowasp/clang` in `package.json` (`devDependencies`) and run `pnpm install`.
 2. Run `pnpm check`. Each difference from the recorded inventory is reported with what to do:
 
 | Message                                                                               | What it means                                   | What to do                                                                                                                                          |
@@ -203,7 +303,7 @@ This module must use the same `@yowasp/clang` version as the browser compiler (t
 | `units/U defines __STDC_VERSION_X_H__, but <x.h> still lacks "Y"`                     | Y, which C23 requires, is no longer provided.   | Provide Y again (an item was added to the inventory, or a unit was removed), or remove unit U until the header is complete.                         |
 
 3. Run `pnpm labs`. Read a lab that no longer builds cleanly, or prints something else, as a unit's test above. When the new compiler brings a C23 language feature that [language.ts](language.ts) marks unsupported, `pnpm labs` says `language.ts: "X" now compiles with the pinned toolchain`: mark X supported and [write its lab](labs/README.md#adding-a-lab). When only the compiler's message changed (`the probe of "X" is rejected, but not with ...`), check that X is still unsupported and update its `expect`.
-4. When `pnpm check` and `pnpm labs` pass, regenerate INVENTORY.md and labs/COVERAGE.md, run `pnpm test`, which asks for a lab for any item that the C library now provides, re-pin the toolchain bundle (see [Updating a unit](#updating-a-unit)) and commit everything together with the toolchain change.
+4. When `pnpm check` and `pnpm labs` pass, regenerate INVENTORY.md and labs/COVERAGE.md, run `pnpm test`, which asks for a lab for any item that the C library now provides, and commit everything together with the toolchain change. The release that follows changes the major version ([Releases](#releases)).
 
 ## Removing a unit
 
@@ -211,31 +311,16 @@ When wasi-libc provides what a unit adds, `pnpm check` says so. Then:
 
 1. Delete the unit's folder, `units/<id>/`. If only some of its items are now provided, remove just those declarations, sources and test lines instead, and remove them from `provides`.
 2. In `inventory.ts`, set those items to `upstream: "provided"`.
-3. Run `pnpm check`, `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, update the unit table above, remove the unit from [CONFORMANCE.md](CONFORMANCE.md), note the removal in the [check log](UPSTREAM.md#check-log), and re-pin the toolchain bundle (see [Updating a unit](#updating-a-unit)). The labs stay: they now show what the C library provides.
+3. Run `pnpm check`, `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, update the unit table above, remove the unit from [CONFORMANCE.md](CONFORMANCE.md), and note the removal in the [check log](UPSTREAM.md#check-log). The labs stay: they now show what the C library provides.
 4. Commit with the task ID of the toolchain upgrade.
 
 Programs need no change: they keep including the standard header and calling the standard function, which now comes from the C library.
 
 ## Removing the whole module
 
-When the last unit is gone, or the runtime no longer needs any of it:
+When the last unit is gone, because the C library provides everything, or when a project no longer needs any of it, the project stops using the overlay: it no longer adds `compileFlags` and `linkInputs`, and it drops the package. In Klisson's browser IDE, that is the overlay's entry in its toolchain bundle, as its toolchain README says. Programs need no change.
 
-1. Remove the overlay from the runtime: the `standards`, `compileFlags` and `linkInputs` from `dist/manifest.json`, and the bundled `c23-compat/` files (WEB-02, WEB-05).
-2. Remove the CI steps `pnpm --filter @klisson/c23-compat check`, `crosscheck`, `accuracy` and `labs`, and the MPFR installation before them, in `.github/workflows/ci.yml`, and their rows in the root `AGENTS.md`.
-3. Remove the `./packages/c23-compat` reference in the root `tsconfig.json`, the `packages/c23-compat/INVENTORY.md` and `packages/c23-compat/labs/COVERAGE.md` lines in `.prettierignore` and the row in the root README's workspace layout.
-4. Delete `packages/c23-compat/` and run `pnpm install` to drop its dependencies from `pnpm-lock.yaml`.
-5. Search the repository for `c23-compat` and `c23compat`; nothing should remain.
-
-## Using it from the runtime
-
-`pnpm build` writes `dist/manifest.json` and `dist/c23-compat/`. The runtime:
-
-1. bundles `dist/c23-compat/` with the toolchain and verifies each file against the SHA-256 in the manifest (WEB-02);
-2. checks that the manifest's `toolchain` equals the compiler it loads, and refuses to use the overlay otherwise;
-3. for a project whose standard is in `standards` (today `c23` and `c2y`), places `c23-compat/` in the compiler's working directory, adds `compileFlags` to every compile step and adds `linkInputs` after the program's object files on the link step;
-4. for every other standard, adds nothing.
-
-The overlay is 42 files, 270 KB uncompressed (the archive is 212 KB).
+Here, the last row of the [check log](UPSTREAM.md#check-log) then says "module removed", the quarterly check stops, and the repository can be archived. The labs keep showing C23 wherever they are useful.
 
 ## Releases
 
@@ -272,12 +357,16 @@ A published release is never changed: a fix gets a new version. A project that u
 - **`asinpil`, `acospil`, `atanpil` and `atan2pil` are within 2 ulps, not correctly rounded.** They divide the C library's `asinl`, `acosl`, `atanl` and `atan2l` by π, and keep those functions' error: up to 1.75 ulps in the tests. Every other π function, including the `float` and `double` forms of these four, is within 0.501 ulp and correctly rounded in almost every case. Correctly rounded `long double` forms would need their own approximations of the arc functions; they can come later if a course needs them.
 - **The C library's `fma` loses the sign of a zero when the product underflows.** `fma(-0x1p-600, 0x1p-600, 0.0)` returns +0, where the exact result is negative and rounds to −0 (glibc gives −0). C23 did not change `fma`, so this module leaves it as it is; the narrowing `ffma`, `ffmal` and `dfmal` do not depend on it. Not reported upstream yet.
 - **Single thread.** `call_once` assumes the single-threaded `wasm32-wasip1` target. A threaded target would need the C library's implementation.
-- **Tested in Chromium only** (headless Chromium 158, through the same compiler and WASI host), like WEB-01. Firefox and Safari follow with the runtime's browser matrix (F-03, WEB-05).
+- **Checked under Node.js.** The checks run the programs with Node.js's WebAssembly engine and `@bjorn3/browser_wasi_shim`, the WASI host of Klisson's browser IDE. Klisson's own browser tests build and run a strict C23 `<stdbit.h>` program with the overlay in Chromium, Firefox and WebKit.
 - **Not everything can be checked automatically.** [CONFORMANCE.md](CONFORMANCE.md#what-the-checks-cannot-prove) lists what the checks cannot prove, such as `restrict` qualifiers (reviewed by hand) and undefined behaviour.
 - **Clang 21 does not know `%wN` and `%wfN` yet.** With `-Wformat` (part of `-Wall`) it warns about every `%w32d`, and `-Werror` turns the warning into an error, although the program is valid C23 and runs correctly. Support is pending upstream (llvm-project pull request 199991); until a Clang with it is pinned, the IDE should explain this warning rather than hide it. `%b`, `%B` and the `PRIb`/`SCNb` macros are already checked correctly.
 - **Formats with a C23 conversion are slower.** The replacements format each conversion of such a format through the C library separately, so a `printf` with `%b` costs a few C library calls; formats without one cost a single extra check.
 - **Numbered arguments (`%1$d`) stop at 9 in `printf` formats with a C23 conversion**, as in musl (its `NL_ARGMAX`), and must not leave gaps or mix with unnumbered ones, as POSIX requires.
 - **`stdint-widths` values are for wasm32.** Its test checks each width against the type's size and maximum, so a different target fails the check instead of compiling with wrong values.
+
+## History
+
+Until version 0.1.0, the module lived in `packages/c23-compat` of Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)). It moved here on 2026-12-15 with its history: the first 34 commits of this repository are that folder's commits up to `dd9621f`, split out with `git subtree split`, with their authors, dates and messages. Their task IDs, paths and pull request numbers refer to Klisson's repositories.
 
 ## Licence
 

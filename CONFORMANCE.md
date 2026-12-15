@@ -453,7 +453,7 @@ The rule that a version macro needs a complete header, planted in `inventory.ts`
 - **Clang's format checking.** Clang 21 does not know `%wN` and `%wfN`, so `-Wformat` cannot check them; the tests switch it off around those lines, and B checks the stored and printed types instead. See the README's known limits.
 - **Values out of range in `scanf`.** C23 leaves them undefined. This module does what musl does (the largest value, `ERANGE`); glibc differs, so the cross-check skips them.
 - **Floating-point exceptions.** WebAssembly has none, so "invalid" and "inexact" cannot be tested; the REL-01c units' handling of them is reviewed by reading only.
-- **Browsers.** The checks run the programs in Node.js through the IDE's WASI host. A run in each supported browser comes with the runtime (WEB-05).
+- **Browsers.** The checks run the programs in Node.js, through `@bjorn3/browser_wasi_shim`, the WASI host of Klisson's browser IDE. Klisson's own browser tests build and run a strict C23 program with the overlay in Chromium, Firefox and WebKit.
 
 ## Keeping it true
 
