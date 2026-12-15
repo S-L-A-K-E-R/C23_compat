@@ -5,9 +5,13 @@
  * overlay for the target (toolchain.ts).
  *
  * C   crosscheck.c prints the same with the overlay as with the native C library
+ *
+ * A target whose machine has no such library, such as musl on Alpine Linux,
+ * compares with outputs saved on one that has (`pnpm crosscheck
+ * --save-native <dir>`): one file per unit, <dir>/<unit>.txt.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STANDARDS, type Overlay } from "./overlay.ts";
 import { buildProgram } from "./probe.ts";
@@ -72,6 +76,20 @@ export function nativeOutput(
     };
   }
   return { stdout: native.stdout };
+}
+
+/** The file in which `pnpm crosscheck --save-native <dir>` keeps a unit's native output. */
+export const savedOutputFile = (unit: Unit, dir: string): string => join(dir, `${unit.id}.txt`);
+
+/** What the unit's crosscheck.c printed natively, as saved in `dir`, or the problem. */
+export function savedNativeOutput(
+  unit: Unit,
+  dir: string,
+): { readonly stdout: string } | { readonly problem: string } {
+  const file = savedOutputFile(unit, dir);
+  return existsSync(file)
+    ? { stdout: readFileSync(file, "utf8") }
+    : { problem: `units/${unit.id}/crosscheck.c: no saved native output ${file}` };
 }
 
 export interface CrossCheck {
