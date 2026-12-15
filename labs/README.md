@@ -10,7 +10,7 @@ A lab shows how to use a feature, with typical cases and the mistakes the compil
 
 ### With the pinned toolchain
 
-Run these in `packages/c23-compat`, or from the repository root with `pnpm --filter @klisson/c23-compat labs`:
+Run these at the root of this repository:
 
 ```sh
 pnpm labs                                   # build, run and check every lab

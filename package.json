@@ -1,22 +1,52 @@
 {
-  "name": "@klisson/c23-compat",
+  "name": "c23-compat",
+  "version": "0.1.0",
   "private": true,
-  "description": "Removable C23 library additions for the browser C toolchain, until wasi-libc provides them",
+  "description": "C23 library additions that wasi-libc and musl lack, as an overlay of removable units beside the C library",
+  "keywords": [
+    "c23",
+    "c2y",
+    "wasi-libc",
+    "musl",
+    "webassembly",
+    "wasi",
+    "clang",
+    "libc"
+  ],
+  "homepage": "https://github.com/S-L-A-K-E-R/C23_compat#readme",
+  "bugs": "https://github.com/S-L-A-K-E-R/C23_compat/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/S-L-A-K-E-R/C23_compat.git"
+  },
   "license": "AGPL-3.0-or-later AND MIT-0",
   "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
   "scripts": {
     "accuracy": "node scripts/accuracy.ts",
     "build": "node scripts/build.ts",
     "check": "node scripts/check.ts",
     "crosscheck": "node scripts/crosscheck.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "labs": "node scripts/labs.ts",
-    "test": "vitest run"
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run",
+    "typecheck": "tsc --build"
   },
   "devDependencies": {
-    "@bjorn3/browser_wasi_shim": "catalog:",
-    "@types/node": "catalog:",
-    "@yowasp/clang": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "@yowasp/clang": "21.1.4-3",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }

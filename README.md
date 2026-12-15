@@ -1,4 +1,4 @@
-# @klisson/c23-compat
+# c23-compat
 
 C23 library functions that the browser C toolchain does not have yet, packaged so that each one can be removed on its own once the C library provides it.
 
@@ -103,7 +103,7 @@ The unit lists the functions in `replaces` in `unit.json`. `pnpm check` then ver
 
 ## Commands
 
-Run them in `packages/c23-compat`, or from the repository root with `pnpm --filter @klisson/c23-compat <command>`.
+Run them at the root of this repository, after `pnpm install --frozen-lockfile` with the Node.js and pnpm versions that `.nvmrc` and `packageManager` in `package.json` pin.
 
 | Command                                   | What it does                                                                                                          |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -115,6 +115,9 @@ Run them in `packages/c23-compat`, or from the repository root with `pnpm --filt
 | `pnpm labs --markdown > labs/COVERAGE.md` | The same, then rewrites [labs/COVERAGE.md](labs/COVERAGE.md). Commit it whenever a lab, a feature or an item changes. |
 | `pnpm build`                              | Writes the overlay and `manifest.json` to `dist/` for the runtime to bundle.                                          |
 | `pnpm test`                               | Fast checks without the compiler: units, labs, inventory, generated headers and labs/COVERAGE.md agree.               |
+| `pnpm format:check`                       | Formatting with Prettier, Markdown included (`pnpm format` fixes it).                                                 |
+| `pnpm lint`                               | ESLint with type-aware rules on the scripts and tests; any warning fails.                                             |
+| `pnpm typecheck`                          | Strict TypeScript on the scripts and tests.                                                                           |
 
 `pnpm check`:
 
