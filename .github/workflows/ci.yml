@@ -111,3 +111,38 @@ jobs:
       # catch it, or to miss it as its "missed" note records (README.md,
       # "Planted faults"). Each shard takes every fourth fault.
       - run: pnpm faults --shard ${{ matrix.shard }}/4
+
+  musl:
+    name: Units, cross-check, accuracy and planted faults with musl (Alpine, arm64)
+    # The math units' long double functions need IEEE binary128, as on wasm32:
+    # AArch64 has it, x86-64 does not (README.md, "Other C libraries").
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # The scripts' packages are JavaScript and WebAssembly only, so this
+      # node_modules also serves the Alpine container below.
+      - run: pnpm install --frozen-lockfile
+      # The cross-check's second C library is glibc, which Alpine does not have:
+      # run the native programs on this Ubuntu runner (glibc 2.39, Clang 18) and
+      # save what they print, for the musl run to compare with.
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends clang
+      - run: pnpm crosscheck --save-native glibc-outputs
+      - run: docker build --tag c23-musl - < .github/musl.Dockerfile
+      # Every check below builds the overlay and the programs natively, with
+      # Clang 21 and musl 1.2.6, and runs them as Linux processes.
+      - name: pnpm check with musl
+        run: docker run --rm --volume "$PWD:/src" --workdir /src --env C23_COMPAT_TARGET=native --env C23_COMPAT_CC=clang-21 c23-musl node scripts/check.ts
+      - name: pnpm crosscheck with musl, against glibc's saved outputs
+        run: docker run --rm --volume "$PWD:/src" --workdir /src --env C23_COMPAT_TARGET=native --env C23_COMPAT_CC=clang-21 c23-musl node scripts/crosscheck.ts --native-outputs glibc-outputs
+      - name: pnpm accuracy with musl
+        run: docker run --rm --volume "$PWD:/src" --workdir /src --env C23_COMPAT_TARGET=native --env C23_COMPAT_CC=clang-21 --env KLISSON_NATIVE_CC=clang-21 c23-musl node scripts/accuracy.ts
+      - name: pnpm faults with musl
+        run: docker run --rm --volume "$PWD:/src" --workdir /src --env C23_COMPAT_TARGET=native --env C23_COMPAT_CC=clang-21 --env KLISSON_NATIVE_CC=clang-21 c23-musl node scripts/faults.ts --native-outputs glibc-outputs
