@@ -23,7 +23,7 @@
  *
  * Built and run by scripts/accuracy.ts. Needs MPFR 4.2 or later (the version
  * that added sinpi, exp2m1, compound and the other C23 functions).
- * SPDX-License-Identifier: AGPL-3.0-or-later */
+ * SPDX-License-Identifier: MIT-0 */
 #include <errno.h>
 #include <math.h>
 #include <mpfr.h>

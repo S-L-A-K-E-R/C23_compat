@@ -259,6 +259,8 @@ The overlay is 42 files, 270 KB uncompressed (the archive is 212 KB).
 
 ## Licence
 
-The files that end up inside compiled programs (everything in `units/`) are licensed under [MIT-0](units/LICENSE), so programs that learners build and share carry no conditions from Klisson. The [labs](labs/README.md) are MIT-0 too ([licence](labs/LICENSE)), so that anyone can copy them. The scripts that build and check the module are part of the Klisson platform and follow the repository's licence, AGPL-3.0-or-later. GNU MPFR (LGPL-3.0-or-later), which `pnpm accuracy` uses as its reference, is only linked into that native test program and never distributed. The package's `license` field, `AGPL-3.0-or-later AND MIT-0`, records both.
+Everything in this repository is licensed under [MIT-0](LICENSE), the MIT No Attribution licence: the units, whose code ends up inside compiled programs, the [labs](labs/README.md), and the scripts and tests that build and check them. Anyone may use, copy, change and share any of it, in any project, without conditions and without keeping the notice, so programs built with the overlay carry no conditions from it. `units/` and `labs/` hold copies of the same licence, so that a unit or a lab copied on its own keeps it.
+
+GNU MPFR (LGPL-3.0-or-later), which `pnpm accuracy` uses as its reference, is only linked into that native test program and never distributed. The other tools that the scripts use, such as `@yowasp/clang`, are development dependencies: none of them is part of the overlay.
 
 C23 references are to ISO/IEC 9899:2024. The implementation is original; no code was copied from other C libraries.

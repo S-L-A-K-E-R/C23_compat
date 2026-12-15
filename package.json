@@ -19,7 +19,7 @@
     "type": "git",
     "url": "git+https://github.com/S-L-A-K-E-R/C23_compat.git"
   },
-  "license": "AGPL-3.0-or-later AND MIT-0",
+  "license": "MIT-0",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "engines": {
