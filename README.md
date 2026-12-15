@@ -364,6 +364,10 @@ A published release is never changed: a fix gets a new version. A project that u
 - **Numbered arguments (`%1$d`) stop at 9 in `printf` formats with a C23 conversion**, as in musl (its `NL_ARGMAX`), and must not leave gaps or mix with unnumbered ones, as POSIX requires.
 - **`stdint-widths` values are for wasm32.** Its test checks each width against the type's size and maximum, so a different target fails the check instead of compiling with wrong values.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says what fits here, how to work and which checks to run. Contributions are licensed under MIT-0, like the rest of the repository. AI assistants also follow [AGENTS.md](AGENTS.md).
+
 ## History
 
 Until version 0.1.0, the module lived in `packages/c23-compat` of Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)). It moved here on 2026-12-15 with its history: the first 34 commits of this repository are that folder's commits up to `dd9621f`, split out with `git subtree split`, with their authors, dates and messages. Their task IDs, paths and pull request numbers refer to Klisson's repositories.
