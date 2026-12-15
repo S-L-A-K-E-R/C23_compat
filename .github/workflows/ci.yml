@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, lint, types and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the pnpm release pinned in package.json (packageManager).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # Units, labs, inventory, generated headers and generated Markdown agree,
+      # without the compiler.
+      - run: pnpm test
+
+  wasi-libc:
+    name: Units and labs with the pinned wasi-libc toolchain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Builds the overlay twice with the pinned Clang and wasi-libc, probes the
+      # inventory, runs every unit's tests in C23 and C2y with -pedantic-errors,
+      # and checks the headers and that C17 programs do not change (README.md).
+      - run: pnpm check
+      # Builds every C23 lab as strict C23 with the overlay and compares what it
+      # prints with its expected output: the C23 example suite (labs/README.md).
+      - run: pnpm labs
+
+  glibc:
+    name: Cross-check with glibc and accuracy with MPFR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Runs the same C programs against the runner's native glibc as a second
+      # implementation of the C23 functions (needs the preinstalled Clang 18).
+      - run: pnpm crosscheck
+      # Compares the C23 math functions with GNU MPFR, which rounds every result
+      # correctly. MPFR is only a test tool: none of it goes into the overlay.
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libmpfr-dev
+      - run: pnpm accuracy
