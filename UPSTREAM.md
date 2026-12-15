@@ -4,15 +4,18 @@ Every unit in this module is temporary: it should disappear once the C library p
 
 **Next check due: 2027-03-07** (check 2 of 20).
 
+The check moved here with the module on 2026-12-15 (REL-11): it is made on this repository, and its log goes on below. Check 1 was made while the module was part of Klisson's browser IDE.
+
 ## Where the functions have to come from
 
-A unit can be removed only when the compiler the IDE ships provides the function. The chain is:
+A unit can be removed only when the compiler that the overlay is built for, the `@yowasp/clang` that Klisson's browser IDE ships, provides the function. The chain is:
 
 1. **musl** adds it in a release ([git log](https://git.musl-libc.org/cgit/musl/log/), [mailing list](https://www.openwall.com/lists/musl/)).
 2. **wasi-libc** imports that musl release; its C library code is a git subtree of musl, at v1.2.6 on 2026-12-07 ([repository](https://github.com/WebAssembly/wasi-libc)).
 3. **wasi-sdk** ships a release with that wasi-libc ([releases](https://github.com/WebAssembly/wasi-sdk/releases)).
 4. **`@yowasp/clang`** ships a release built on it ([npm](https://www.npmjs.com/package/@yowasp/clang)).
-5. This repository upgrades its pinned `@yowasp/clang`, and `pnpm check` reports which units the C library now covers ([README](README.md#when-the-toolchain-is-upgraded)).
+5. This repository upgrades its pinned `@yowasp/clang`, and `pnpm check` reports which units the C library now covers ([README](README.md#when-the-toolchain-is-upgraded)). A release follows.
+6. Klisson's browser IDE moves to that release together with the same `@yowasp/clang`.
 
 `<tgmath.h>` is Clang's own header, not musl's, so for units `tgmath-c23`, `tgmath-conj-real`, `tgmath-bit-precise` and `tgmath-version` the chain starts at llvm-project (`clang/lib/Headers/tgmath.h`), whose release then reaches wasi-sdk and `@yowasp/clang`.
 
@@ -53,7 +56,7 @@ Read only. Nothing is posted upstream without the owner's approval.
 1. **musl**: read the [git log](https://git.musl-libc.org/cgit/musl/log/) since the last check. Note any new release and any commit that adds one of the functions above. Search the [mailing list](https://www.openwall.com/lists/musl/) for "C23" to see replies to the patches in the table.
 2. **wasi-libc**: read its [commits](https://github.com/WebAssembly/wasi-libc/commits/main) and the musl version named in its README, and search its issues and pull requests for "C23" and the function names.
 3. **wasi-sdk** and **`@yowasp/clang`**: note the latest releases (`npm view @yowasp/clang dist-tags`).
-4. **If a newer `@yowasp/clang` exists**: on a scratch branch, change its version in the workspace catalog (`pnpm-workspace.yaml`), run `pnpm install` and `pnpm check`. Its messages say which units the C library now covers. Also note whether it still crashes on `__builtin_fmaximum_numl` (see the README's known limits): if not, the assembler names in `units/math-minmax/extends/math.h` can go with the upgrade. Do not merge this as part of the check: upgrading the compiler is its own task, done together with the browser compiler.
+4. **If a newer `@yowasp/clang` exists**: on a scratch branch, change its version in `package.json`, run `pnpm install` and `pnpm check`. Its messages say which units the C library now covers. Also note whether it still crashes on `__builtin_fmaximum_numl` (see the README's known limits): if not, the assembler names in `units/math-minmax/extends/math.h` can go with the upgrade. Do not merge this as part of the check: upgrading the compiler is its own task, done together with Klisson's browser compiler.
 5. **Clang**: check whether the pinned Clang's `-Wformat` knows `%wN` and `%wfN` (llvm-project pull request 199991; Clang 21.1.4 does not). Until it does, C23 programs that use them fail to build with `-Wall -Werror` (see [Known limits](README.md#known-limits)). Also check whether Clang's `<tgmath.h>` has gained the C23 type-generic macros (Clang 21.1.4 has none): once the pinned Clang has them, unit `tgmath-c23` can go. The fix that unit `tgmath-conj-real` stands in for is in llvm-project `main` but not in Clang 22: `pnpm check` reports when the pinned Clang has it.
 6. **glibc on the CI runner**: if `pnpm crosscheck` now finds `memset_explicit`, `free_sized` or `memalignment` in the runner's glibc, add a `crosscheck.c` for that unit (see [CONFORMANCE.md](CONFORMANCE.md)). The same goes for `sinpi` and the other π functions once the runner has glibc 2.41 or later, for `exp2m1`, `exp10m1`, `log2p1`, `log10p1` and `logp1` with glibc 2.40 or later, and for `compoundn`, `pown`, `powr`, `rootn` and `rsqrt` with glibc 2.42 or later.
 7. **Record it**: add a row to the log below, with what changed for each unit ("no change" is a result), set **Next check due** to three months later, and update the status table if anything moved. Commit with the task ID, for example `docs(REL-01a): record upstream check 2`.
