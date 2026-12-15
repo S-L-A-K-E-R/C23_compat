@@ -1,15 +1,19 @@
 /**
- * Runs one inventory probe: builds a tiny program with the pinned toolchain,
- * with or without the overlay, and classifies the result.
+ * Runs one inventory probe: builds a tiny program with the toolchain that the
+ * checks use (toolchain.ts), with or without the overlay, and classifies the
+ * result.
  */
 import type { InventoryItem, Probe, Status } from "../inventory.ts";
 import type { Overlay } from "./overlay.ts";
 import {
+  LINK_ERROR,
   LINK_FLAGS,
   OVERLAY_ARCHIVE,
+  PROGRAM,
   TARGET_FLAGS,
   clang,
   runProgram,
+  targetLinkFlags,
   type Tree,
 } from "./toolchain.ts";
 
@@ -30,7 +34,8 @@ export interface Build {
   readonly linked: boolean;
   /** Compiler and linker diagnostics. */
   readonly output: string;
-  readonly wasm: Uint8Array | null;
+  /** The linked program: WebAssembly, or a native executable (toolchain.ts). */
+  readonly program: Uint8Array | null;
 }
 
 /** Compiles and links one translation unit in one clang call. */
@@ -52,18 +57,18 @@ export async function buildProgram(
     ...LINK_FLAGS,
     "main.c",
     ...(overlay ? [OVERLAY_ARCHIVE] : []),
-    ...(options.linkFlags ?? []),
+    ...targetLinkFlags(options.linkFlags ?? []),
     "-o",
-    "main.wasm",
+    PROGRAM,
   ];
   const result = await clang(args, files);
-  const wasm = result.files["main.wasm"];
-  const linkFailed = /wasm-ld: error/.test(result.output);
+  const program = result.files[PROGRAM];
+  const linkFailed = LINK_ERROR.test(result.output);
   return {
     compiled: result.ok || linkFailed,
-    linked: result.ok && wasm instanceof Uint8Array,
+    linked: result.ok && program instanceof Uint8Array,
     output: result.output,
-    wasm: result.ok && wasm instanceof Uint8Array ? wasm : null,
+    program: result.ok && program instanceof Uint8Array ? program : null,
   };
 }
 
@@ -185,10 +190,10 @@ export async function runProbe(item: InventoryItem, options: ProbeOptions): Prom
         ...options,
         flags: ["-w"],
       });
-      if (build.wasm === null) {
+      if (build.program === null) {
         throw new Error(`Probe "${item.id}" must build in every configuration:\n${build.output}`);
       }
-      const run = await runProgram(build.wasm);
+      const run = await runProgram(build.program);
       const printed = `${run.stdout}${run.trap === null ? "" : ` (trap: ${run.trap})`}`;
       return run.stdout === probe.expect && run.exitCode === 0
         ? { status: "provided", detail: "" }

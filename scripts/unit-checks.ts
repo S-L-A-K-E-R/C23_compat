@@ -5,8 +5,8 @@
  * or an empty list. The letters are those of CONFORMANCE.md, "The checks":
  *
  * A, B test.c builds, with its static assertions on every type, and prints
- *      test.expected.txt in each C23-or-later standard, with
- *      -Wall -Wextra -Werror -pedantic-errors
+ *      test.expected.txt (or the target's test.expected.<target>.txt) in each
+ *      C23-or-later standard, with -Wall -Wextra -Werror -pedantic-errors
  * G    every fail-*.c is rejected, with the diagnostic its expect-error line gives
  * H    the -O2 assembly of every asm-*.c matches its expect-asm line
  * J    each function the unit replaces is redirected in C23 and later, never
@@ -22,8 +22,8 @@
 import { INVENTORY } from "../inventory.ts";
 import { STANDARDS, type Overlay } from "./overlay.ts";
 import { buildProgram, runProbe } from "./probe.ts";
-import { TARGET_FLAGS, clang, runProgram } from "./toolchain.ts";
-import type { Unit } from "./units.ts";
+import { TARGET_FLAGS, TARGET_NAME, clang, runProgram } from "./toolchain.ts";
+import { expectedOutput, type Unit } from "./units.ts";
 
 /** Warnings are errors in every unit's own programs. */
 export const STRICT = ["-Wall", "-Wextra", "-Werror"];
@@ -31,6 +31,7 @@ export const STRICT = ["-Wall", "-Wextra", "-Werror"];
 /** A, B: test.c in each standard that gets the overlay. */
 export async function checkUnitTest(unit: Unit, overlay: Overlay): Promise<string[]> {
   const problems: string[] = [];
+  const expected = expectedOutput(unit, TARGET_NAME);
   for (const standard of STANDARDS) {
     const build = await buildProgram(unit.test.source, {
       standard,
@@ -38,17 +39,17 @@ export async function checkUnitTest(unit: Unit, overlay: Overlay): Promise<strin
       flags: STRICT,
       linkFlags: unit.testLinkFlags ?? [],
     });
-    if (build.wasm === null || build.output.trim() !== "") {
+    if (build.program === null || build.output.trim() !== "") {
       problems.push(
         `units/${unit.id}/test.c (${standard}) does not build cleanly:\n${build.output}`,
       );
       continue;
     }
-    const run = await runProgram(build.wasm);
-    if (run.exitCode !== 0 || run.stdout !== unit.test.expected) {
+    const run = await runProgram(build.program);
+    if (run.exitCode !== 0 || run.stdout !== expected) {
       problems.push(
         `units/${unit.id}/test.c (${standard}): exit ${String(run.exitCode)}${run.trap === null ? "" : ` (${run.trap})`}\n` +
-          `--- expected\n${unit.test.expected}--- printed\n${run.stdout}${run.stderr}`,
+          `--- expected\n${expected}--- printed\n${run.stdout}${run.stderr}`,
       );
     }
   }
@@ -137,10 +138,12 @@ export async function checkReplacements(unit: Unit, overlay: Overlay): Promise<s
   for (const standard of STANDARDS) {
     const text = await assembly(standard);
     for (const name of unit.replaces) {
+      // The C library's own function must not appear at all: on WebAssembly
+      // it would be declared (.functype), natively loaded or called.
       if (
         text === null ||
         !text.includes(`__klisson_c23_${name}`) ||
-        new RegExp(`\\.functype\\s+${name}\\s`).test(text)
+        new RegExp(`\\b${name}\\b`).test(text)
       )
         problems.push(
           `units/${unit.id}: ${name} is not redirected to __klisson_c23_${name} in ${standard}`,
@@ -151,7 +154,7 @@ export async function checkReplacements(unit: Unit, overlay: Overlay): Promise<s
   if (older === null || older.includes("__klisson_c23_"))
     problems.push(`units/${unit.id}: the replacements must not be used before C23`);
   const linked = await buildProgram(uses, { standard: "c23", overlay, flags: STRICT });
-  if (linked.wasm === null)
+  if (linked.program === null)
     problems.push(`units/${unit.id}: the archive lacks a replacement:\n${linked.output}`);
   return problems;
 }
@@ -168,7 +171,7 @@ export async function checkSameTests(unit: Unit, overlay: Overlay): Promise<stri
         flags: STRICT,
         linkFlags: unit.testLinkFlags ?? [],
       });
-      const run = build.wasm === null ? null : await runProgram(build.wasm);
+      const run = build.program === null ? null : await runProgram(build.program);
       if (run === null || run.exitCode !== 0) {
         problems.push(
           `units/${unit.id}/${name} does not build and run cleanly:\n${build.output}${run?.stderr ?? ""}`,
@@ -209,9 +212,9 @@ export async function checkNoSideEffects(overlay: Overlay): Promise<string[]> {
   const plain = await buildProgram(hello, { standard: "c23", flags: STRICT });
   const overlaid = await buildProgram(hello, { standard: "c23", overlay, flags: STRICT });
   if (
-    plain.wasm === null ||
-    overlaid.wasm === null ||
-    Buffer.compare(plain.wasm, overlaid.wasm) !== 0
+    plain.program === null ||
+    overlaid.program === null ||
+    Buffer.compare(plain.program, overlaid.program) !== 0
   ) {
     problems.push(
       "a program that uses no addition must link to the same bytes with and without the overlay",
@@ -224,9 +227,9 @@ export async function checkNoSideEffects(overlay: Overlay): Promise<string[]> {
   const c17 = await buildProgram(older, { standard: "c17", flags: STRICT });
   const c17Overlaid = await buildProgram(older, { standard: "c17", overlay, flags: STRICT });
   if (
-    c17.wasm === null ||
-    c17Overlaid.wasm === null ||
-    Buffer.compare(c17.wasm, c17Overlaid.wasm) !== 0
+    c17.program === null ||
+    c17Overlaid.program === null ||
+    Buffer.compare(c17.program, c17Overlaid.program) !== 0
   ) {
     problems.push(`the overlay must not change a C17 program:\n${c17Overlaid.output}`);
   }

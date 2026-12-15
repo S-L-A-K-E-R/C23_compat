@@ -1,8 +1,8 @@
 /**
  * The native C library as a second implementation, for `pnpm crosscheck`
  * and for `pnpm faults`: builds a unit's crosscheck.c natively, without the
- * overlay, and compares what it prints with the same program built for
- * WebAssembly with the overlay.
+ * overlay, and compares what it prints with the same program built with the
+ * overlay for the target (toolchain.ts).
  *
  * C   crosscheck.c prints the same with the overlay as with the native C library
  */
@@ -34,7 +34,7 @@ function firstDifference(expected: string, actual: string): string {
   const b = actual.split("\n");
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     if (a[i] !== b[i])
-      return `line ${String(i + 1)}:\n  native: ${a[i] ?? "(none)"}\n  wasm:   ${b[i] ?? "(none)"}`;
+      return `line ${String(i + 1)}:\n  native:  ${a[i] ?? "(none)"}\n  overlay: ${b[i] ?? "(none)"}`;
   }
   return "(no difference)";
 }
@@ -59,7 +59,7 @@ export function nativeOutput(
   if (compile.status !== 0) {
     return { problem: `units/${unit.id}/crosscheck.c does not build natively:\n${compile.stderr}` };
   }
-  // Same environment as the WebAssembly run: no arguments, UTC time zone.
+  // Same environment as the run with the overlay: no arguments, UTC time zone.
   // A large buffer: some units compare thousands of lines (Node's default is 1 MiB).
   const native = spawnSync(binary, [], {
     encoding: "utf8",
@@ -96,13 +96,13 @@ export async function checkCrossCheck(
       flags: STRICT.slice(1),
       linkFlags: unit.testLinkFlags ?? [],
     });
-    if (build.wasm === null || build.output.trim() !== "") {
+    if (build.program === null || build.output.trim() !== "") {
       problems.push(
-        `units/${unit.id}/crosscheck.c (${standard}) does not build for WebAssembly:\n${build.output}`,
+        `units/${unit.id}/crosscheck.c (${standard}) does not build with the overlay:\n${build.output}`,
       );
       continue;
     }
-    const run = await runProgram(build.wasm);
+    const run = await runProgram(build.program);
     if (run.exitCode !== 0) {
       problems.push(
         `units/${unit.id}/crosscheck.c (${standard}) fails: exit ${String(run.exitCode)} ${run.trap ?? ""}\n${run.stderr}`,

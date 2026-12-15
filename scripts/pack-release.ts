@@ -25,6 +25,7 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { OverlayManifest } from "./overlay.ts";
 import { absoluteLinks, changelogSection, readTar } from "./release.ts";
+import { NATIVE } from "./toolchain.ts";
 import { PACKAGE_ROOT } from "./units.ts";
 
 const RELEASE_DIR = join(PACKAGE_ROOT, "release");
@@ -46,6 +47,8 @@ const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, "package.json"), "utf8"))
 };
 /** The repository's web address, from package.json: https://github.com/<owner>/<name>. */
 const repository = pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
+if (NATIVE)
+  fail("a release holds the overlay for the pinned toolchain: run it without C23_COMPAT_TARGET.");
 const args = process.argv.slice(2);
 if (args.length > 1 || args.some((arg) => arg.startsWith("-")))
   fail("usage: pnpm pack:release [<version>], for example pnpm pack:release 0.1.0.");

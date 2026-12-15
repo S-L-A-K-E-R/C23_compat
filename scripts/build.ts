@@ -1,5 +1,8 @@
 /**
- * `pnpm build`: writes the overlay to dist/ for the runtime to bundle.
+ * `pnpm build`: writes the overlay to dist/ for the runtime to bundle. With
+ * C23_COMPAT_TARGET=native, the overlay for the machine's own compiler and
+ * musl instead, with the units that musl needs (README.md, "Other C
+ * libraries").
  *
  *   dist/manifest.json   toolchain, standards, flags, units and SHA-256 of every file
  *   dist/c23-compat/...  the files, at the paths the manifest's flags use
@@ -11,10 +14,11 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildOverlay } from "./overlay.ts";
-import { PACKAGE_ROOT, loadUnits } from "./units.ts";
+import { LIBRARY } from "./toolchain.ts";
+import { PACKAGE_ROOT, loadUnits, unitsFor } from "./units.ts";
 
 const dist = join(PACKAGE_ROOT, "dist");
-const overlay = await buildOverlay(loadUnits());
+const overlay = await buildOverlay(unitsFor(loadUnits(), LIBRARY).units);
 rmSync(dist, { recursive: true, force: true });
 for (const [path, bytes] of overlay.files) {
   const target = join(dist, path);
@@ -23,5 +27,5 @@ for (const [path, bytes] of overlay.files) {
 }
 writeFileSync(join(dist, "manifest.json"), `${JSON.stringify(overlay.manifest, null, 2)}\n`);
 console.log(
-  `Wrote ${String(overlay.files.size)} files and manifest.json to dist/ (${overlay.manifest.clang}).`,
+  `Wrote ${String(overlay.files.size)} files and manifest.json to dist/ (${overlay.manifest.toolchain}, ${overlay.manifest.clang}).`,
 );
