@@ -1,6 +1,6 @@
 /**
  * The native C library as a second implementation, for `pnpm crosscheck`
- * and other scripts: builds a unit's crosscheck.c natively, without the
+ * and for `pnpm faults`: builds a unit's crosscheck.c natively, without the
  * overlay, and compares what it prints with the same program built for
  * WebAssembly with the overlay.
  *

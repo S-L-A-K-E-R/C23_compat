@@ -1,0 +1,34 @@
+{
+  "faults": [
+    {
+      "fault": "roundeven: ties always away from zero",
+      "file": "src/rounding.h",
+      "replace": "(d == (FLOAT)0.5 && F(trunc)(t / 2) != t / 2)",
+      "with": "d == (FLOAT)0.5"
+    },
+    {
+      "fault": "fromfp: 2^(width-1) accepted as in range",
+      "file": "src/rounding.h",
+      "replace": "r >= -limit && r < limit",
+      "with": "r >= -limit && r <= limit"
+    },
+    {
+      "fault": "fromfp: width 0 not a domain error",
+      "file": "src/rounding.h",
+      "replace": "if (width != 0 && !isnan(r)) {",
+      "with": "if (!isnan(r)) {"
+    },
+    {
+      "fault": "ufromfp: -1 accepted",
+      "file": "src/rounding.h",
+      "replace": "is_unsigned ? r >= 0 && r < limit",
+      "with": "is_unsigned ? r > -2 && r < limit"
+    },
+    {
+      "fault": "FP_INT_UPWARD not defined",
+      "file": "extends/math.h",
+      "replace": "#define FP_INT_UPWARD 0\n",
+      "with": ""
+    }
+  ]
+}

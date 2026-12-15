@@ -15,7 +15,7 @@ The overlay sits beside the C library and never changes it. A fix that belongs i
 
 1. Keep a pull request to one unit, fix, lab or check, with its tests and documentation. Do not mix in unrelated changes, reformatting or dependency upgrades: a dependency change is a change of its own.
 2. Install with the pinned versions (`.nvmrc` and `packageManager` in `package.json`), then `pnpm install --frozen-lockfile`.
-3. Run the checks that the change touches, and say in the pull request which ones you ran: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check` and `pnpm labs`, and `pnpm crosscheck` and `pnpm accuracy` for a unit that has a `crosscheck.c` or an `accuracy.c`. CI runs them all on every pull request.
+3. Run the checks that the change touches, and say in the pull request which ones you ran: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check` and `pnpm labs`, `pnpm crosscheck` and `pnpm accuracy` for a unit that has a `crosscheck.c` or an `accuracy.c`, and `pnpm faults <unit>` for a unit you changed. CI runs them all on every pull request.
 4. Regenerate `INVENTORY.md` and `labs/COVERAGE.md` with `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`. Never edit them by hand.
 5. Write commit subjects as `type(task): summary`, with the task ID of [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md) when there is one, such as `feat(REL-01d): add mbrtoc8 and c8rtomb`, and explain in the body what changed, why, and how it was checked.
 

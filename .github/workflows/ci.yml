@@ -84,3 +84,30 @@ jobs:
       # correctly. MPFR is only a test tool: none of it goes into the overlay.
       - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libmpfr-dev
       - run: pnpm accuracy
+
+  faults:
+    name: Planted faults (${{ matrix.shard }} of 4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The cross-check (C) and accuracy (K) checks need the preinstalled
+      # Clang 18 and MPFR, as in the glibc job.
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libmpfr-dev
+      # Tests the checks themselves: plants each mistake that units/*/faults.json
+      # lists, one at a time and in memory, and requires the unit's checks to
+      # catch it, or to miss it as its "missed" note records (README.md,
+      # "Planted faults"). Each shard takes every fourth fault.
+      - run: pnpm faults --shard ${{ matrix.shard }}/4

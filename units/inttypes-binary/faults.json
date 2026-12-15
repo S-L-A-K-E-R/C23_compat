@@ -1,0 +1,16 @@
+{
+  "faults": [
+    {
+      "fault": "SCNb16 is \"b\" (writes an int)",
+      "file": "extends/inttypes.h",
+      "replace": "#define SCNb16 \"hb\"",
+      "with": "#define SCNb16 \"b\""
+    },
+    {
+      "fault": "PRIB64 uses the 32-bit modifier",
+      "file": "extends/inttypes.h",
+      "replace": "#define PRIB64 __KLISSON_C23COMPAT_INT64 \"B\"",
+      "with": "#define PRIB64 \"B\""
+    }
+  ]
+}

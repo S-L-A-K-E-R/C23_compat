@@ -1,5 +1,5 @@
 /**
- * GNU MPFR as the exact reference, for `pnpm accuracy` and other scripts:
+ * GNU MPFR as the exact reference, for `pnpm accuracy` and for `pnpm faults`:
  * builds scripts/mpfr-reference.c natively, runs a unit's accuracy.c for
  * WebAssembly with the overlay, and measures the error of every result.
  *

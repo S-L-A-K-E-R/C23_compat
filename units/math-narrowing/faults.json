@@ -1,0 +1,59 @@
+{
+  "faults": [
+    {
+      "fault": "round-to-odd step removed, so results are rounded twice",
+      "file": "src/narrowing.h",
+      "replace": "  if (error == 0) return s;",
+      "with": "  if (error == 0 || 1) return s;"
+    },
+    {
+      "fault": "round-to-odd moves the wide result away from the exact value",
+      "file": "src/narrowing.h",
+      "replace": "signbit(s) == signbit(error) ? bits + 1 : bits - 1",
+      "with": "signbit(s) == signbit(error) ? bits - 1 : bits + 1"
+    },
+    {
+      "fault": "fmul ignores the rounding error of the product",
+      "file": "src/narrowing.h",
+      "replace": "  if (LIBM(ilogb)(p) < SMALL) return (RESULT)p;",
+      "with": "  return (RESULT)p;"
+    },
+    {
+      "fault": "fdiv takes the remainder's sign without the divisor's",
+      "file": "src/narrowing.h",
+      "replace": "q = INTERNAL(odd)(q, signbit(my) ? -r : r);",
+      "with": "q = INTERNAL(odd)(q, r);"
+    },
+    {
+      "fault": "fsqrt reads the residual with the wrong sign",
+      "file": "src/narrowing.h",
+      "replace": "INTERNAL(odd)(s, r), e / 2)",
+      "with": "INTERNAL(odd)(s, -r), e / 2)"
+    },
+    {
+      "fault": "ffma trusts the C library's fma when the product underflows",
+      "file": "src/narrowing.h",
+      "replace": "    return (RESULT)LIBM(copysign)(0, r);",
+      "with": "    (void)r;\n    return (RESULT)LIBM(fma)(x, y, z);"
+    },
+    {
+      "fault": "ffma without the rule for an infinite addend",
+      "file": "src/narrowing.h",
+      "replace": "  if (isinf(z) && isfinite(x) && isfinite(y)) return (RESULT)z;",
+      "with": ""
+    },
+    {
+      "fault": "ffma drops the last error term",
+      "file": "src/narrowing.h",
+      "replace": "  return (RESULT)INTERNAL(odd)(u, g + f);",
+      "with": "  return (RESULT)INTERNAL(odd)(u, g);",
+      "missed": "May never change a result: the term decides the rounding only when the larger parts of the result add up exactly, and none of 20 million cases built near ties changed. REL-13 tracks it."
+    },
+    {
+      "fault": "daddl declared to return float",
+      "file": "extends/math.h",
+      "replace": "double daddl(long double, long double);",
+      "with": "float daddl(long double, long double);"
+    }
+  ]
+}

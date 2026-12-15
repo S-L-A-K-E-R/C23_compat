@@ -204,20 +204,21 @@ The unit lists the functions in `replaces` in `unit.json`. `pnpm check` then ver
 
 Run them at the root of this repository, after `pnpm install --frozen-lockfile` with the Node.js and pnpm versions that `.nvmrc` and `packageManager` in `package.json` pin.
 
-| Command                                   | What it does                                                                                                                 |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`                              | All checks below, with the pinned toolchain (about two minutes). CI runs it on every pull request.                           |
-| `pnpm crosscheck`                         | Builds each `crosscheck.c` natively and for WebAssembly and compares the output. CI runs it too.                             |
-| `pnpm check --markdown > INVENTORY.md`    | The same, then rewrites [INVENTORY.md](INVENTORY.md). Commit it whenever an item's status changes.                           |
-| `pnpm accuracy`                           | Compares the results of the math functions with GNU MPFR and checks each function's error bound. CI runs it too.             |
-| `pnpm labs`                               | Builds and runs every [C23 lab](labs/README.md) with the overlay and compares its output. CI runs it too.                    |
-| `pnpm labs --markdown > labs/COVERAGE.md` | The same, then rewrites [labs/COVERAGE.md](labs/COVERAGE.md). Commit it whenever a lab, a feature or an item changes.        |
-| `pnpm build`                              | Writes the overlay and `manifest.json` to `dist/` for the runtime to bundle.                                                 |
-| `pnpm pack:release`                       | Builds and packs the package that a release publishes, in `release/`, and checks it ([Releases](#releases)). CI runs it too. |
-| `pnpm test`                               | Fast checks without the compiler: units, labs, inventory, generated headers and labs/COVERAGE.md agree.                      |
-| `pnpm format:check`                       | Formatting with Prettier, Markdown included (`pnpm format` fixes it).                                                        |
-| `pnpm lint`                               | ESLint with type-aware rules on the scripts and tests; any warning fails.                                                    |
-| `pnpm typecheck`                          | Strict TypeScript on the scripts and tests.                                                                                  |
+| Command                                   | What it does                                                                                                                                    |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                              | All checks below, with the pinned toolchain (about two minutes). CI runs it on every pull request.                                              |
+| `pnpm crosscheck`                         | Builds each `crosscheck.c` natively and for WebAssembly and compares the output. CI runs it too.                                                |
+| `pnpm check --markdown > INVENTORY.md`    | The same, then rewrites [INVENTORY.md](INVENTORY.md). Commit it whenever an item's status changes.                                              |
+| `pnpm accuracy`                           | Compares the results of the math functions with GNU MPFR and checks each function's error bound. CI runs it too.                                |
+| `pnpm faults`                             | Plants each unit's recorded mistakes, one at a time, and checks that its checks catch them ([Planted faults](#planted-faults)). CI runs it too. |
+| `pnpm labs`                               | Builds and runs every [C23 lab](labs/README.md) with the overlay and compares its output. CI runs it too.                                       |
+| `pnpm labs --markdown > labs/COVERAGE.md` | The same, then rewrites [labs/COVERAGE.md](labs/COVERAGE.md). Commit it whenever a lab, a feature or an item changes.                           |
+| `pnpm build`                              | Writes the overlay and `manifest.json` to `dist/` for the runtime to bundle.                                                                    |
+| `pnpm pack:release`                       | Builds and packs the package that a release publishes, in `release/`, and checks it ([Releases](#releases)). CI runs it too.                    |
+| `pnpm test`                               | Fast checks without the compiler: units, labs, inventory, generated headers, labs/COVERAGE.md and the units' faults agree.                      |
+| `pnpm format:check`                       | Formatting with Prettier, Markdown included (`pnpm format` fixes it).                                                                           |
+| `pnpm lint`                               | ESLint with type-aware rules on the scripts and tests; any warning fails.                                                                       |
+| `pnpm typecheck`                          | Strict TypeScript on the scripts and tests.                                                                                                     |
 
 `pnpm check`:
 
@@ -239,6 +240,27 @@ Run them at the root of this repository, after `pnpm install --frozen-lockfile` 
 `pnpm accuracy` checks the functions that approximate a mathematical result, such as `fadd` or `sinpi`. Each such unit has an `accuracy.c` that prints one line per case, `function arguments = result`, in C's hexadecimal notation. The script runs it for WebAssembly with the overlay and passes the lines to [`scripts/mpfr-reference.c`](scripts/mpfr-reference.c), a native program built against [GNU MPFR](https://www.mpfr.org/), which computes each exact value and the error of the result in units in the last place (ulps) of its type. Each function's largest error must stay within its bound in `unit.json` (`"accuracy"`); a bound of 0.5 means correctly rounded, so every result must then be the exact value rounded to nearest. NaNs, infinities and signed zeros must match exactly. `pnpm accuracy <unit>` checks only that unit. It needs a native C compiler and MPFR 4.2 or later with its headers (`apt-get install libmpfr-dev` on Debian and Ubuntu, `brew install mpfr` on macOS); CI installs MPFR 4.2.1 on Ubuntu 24.04. MPFR is only a test tool: nothing of it goes into the overlay or into programs.
 
 The probes use the same Clang, LLD and wasi-libc as the browser (`@yowasp/clang`, run by Node.js), and run programs under the IDE's WASI host (`@bjorn3/browser_wasi_shim`).
+
+## Planted faults
+
+A check that passes on code with a known mistake proves nothing. So each unit lists, in `units/<id>/faults.json`, small and plausible mistakes in its own code, such as a wrong constant, `<` for `<=` or a missing case, and `pnpm faults` tests the checks with them. It plants each fault alone, in memory (the files never change), builds the overlay again and runs that unit's checks until one fails: the overlay build itself, then the letters of [CONFORMANCE.md](CONFORMANCE.md#the-checks), A and B (`test.c`), G (`fail-*.c`), H (`asm-*.c`), J (replacements and `same-*.c`), L (the inventory probes of what the unit provides), I (programs that use none of it, and C17 programs), E, D and F (only for a fault in a header, since a fault in `src/` cannot change them), C (`crosscheck.c`) and K (accuracy against MPFR).
+
+```json
+{
+  "faults": [
+    {
+      "fault": "stdc_bit_ceil(0) returns 0",
+      "file": "src/stdbit.c",
+      "replace": "if (value <= 1) return 1;",
+      "with": "if (value == 1) return 1;"
+    }
+  ]
+}
+```
+
+`fault` says what the mistake is, `file` is one of the unit's `src/*.c`, `src/*.h`, `include/*.h` or `extends/*.h` files, and `replace` must occur in it exactly once. A fault that no check can catch says why in `missed`: a difference that no program can observe on this target, or one that a test still has to be found for ([REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks those of the math units). `pnpm faults` fails when a fault is not caught, and also when a fault with a `missed` note is caught, so that the note and CONFORMANCE.md are kept true. `pnpm test` checks that every unit lists at least one fault its checks catch, and that each fault's text is still in its file.
+
+`pnpm faults <unit>...` plants only the faults of the units named, `--all` runs every check on each fault to list all that catch it, `--shard 2/4` takes every fourth fault, from the second (CI runs four shards on every pull request), and `--no-native` leaves out C and K where no native compiler or MPFR is installed: a fault that only they would catch then shows as unseen instead of failing.
 
 ## Layout of a unit
 
@@ -265,6 +287,8 @@ units/memset_explicit/
                        must not change with the overlay
   accuracy.c           for functions that approximate a result: prints the cases
                        that `pnpm accuracy` compares with MPFR (optional)
+  faults.json          mistakes in the unit's code that its checks must catch,
+                       which `pnpm faults` plants one at a time (Planted faults)
 ```
 
 `unit.json` may also give `testLinkFlags` for the unit's test, as `strfrom` does to link the long-double `printf` support, and, with `accuracy.c`, `accuracy`: the largest error `pnpm accuracy` accepts for each function, in ulps, as in `{"fadd{,l}": 0.5}`. `identifiers` may use braces, as in `"stdc_leading_zeros{,_uc,_us}"`, and is empty for a unit that adds reserved names only, such as one that only `replaces` functions or changes the C library's own macros. A unit without `crosscheck.c` must say why in `crossCheckSkipped`, usually because the native C library does not have the function yet.
@@ -282,11 +306,12 @@ units/memset_explicit/
    - Where C23 leaves behaviour undefined and the unit chooses something, write it in a comment and test it.
    - Mark every file that ends up in programs `SPDX-License-Identifier: MIT-0` (see [Licence](#licence)).
 4. Write a [lab](labs/README.md#adding-a-lab) for what the unit provides, or add its items to the `lab.json` of a lab that already shows them: `pnpm test` fails until every provided item has one.
-5. Run `pnpm check`, `pnpm crosscheck` and, for a unit with `accuracy.c`, `pnpm accuracy`, then `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, add the unit to [CONFORMANCE.md](CONFORMANCE.md) and its upstream patch to [UPSTREAM.md](UPSTREAM.md), and commit with the task ID. The next [release](#releases) carries the unit.
+5. List in `faults.json` plausible mistakes in the unit's code, such as one for each special case, boundary or constant it relies on, and run `pnpm faults <id>`. When a fault is not caught, add the test that catches it; record it as `missed` only when no program can observe it ([Planted faults](#planted-faults)).
+6. Run `pnpm check`, `pnpm crosscheck` and, for a unit with `accuracy.c`, `pnpm accuracy`, then `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, add the unit to [CONFORMANCE.md](CONFORMANCE.md) and its upstream patch to [UPSTREAM.md](UPSTREAM.md), and commit with the task ID. The next [release](#releases) carries the unit.
 
 ## Updating a unit
 
-Edit its files and run `pnpm check`. If the output changes on purpose, update `test.expected.txt` and explain why in the commit. Any change to a unit changes the overlay, which reaches a project with the next [release](#releases), when the project moves to it. Klisson's browser IDE moves by changing the package's address and hash, then re-pinning its toolchain bundle, as its toolchain README says.
+Edit its files and run `pnpm check`. If the output changes on purpose, update `test.expected.txt` and explain why in the commit. Then run `pnpm test` and `pnpm faults <id>`: a fault whose text the change removed must be written again for the new code, keeping the same mistake; new code gets faults of its own; and a fault recorded as `missed` that a new test now catches loses its note, and CONFORMANCE.md its line. Any change to a unit changes the overlay, which reaches a project with the next [release](#releases), when the project moves to it. Klisson's browser IDE moves by changing the package's address and hash, then re-pinning its toolchain bundle, as its toolchain README says.
 
 ## When the toolchain is upgraded
 
@@ -303,13 +328,13 @@ This module must use the same `@yowasp/clang` version as the compiler it is for:
 | `units/U defines __STDC_VERSION_X_H__, but <x.h> still lacks "Y"`                     | Y, which C23 requires, is no longer provided.   | Provide Y again (an item was added to the inventory, or a unit was removed), or remove unit U until the header is complete.                         |
 
 3. Run `pnpm labs`. Read a lab that no longer builds cleanly, or prints something else, as a unit's test above. When the new compiler brings a C23 language feature that [language.ts](language.ts) marks unsupported, `pnpm labs` says `language.ts: "X" now compiles with the pinned toolchain`: mark X supported and [write its lab](labs/README.md#adding-a-lab). When only the compiler's message changed (`the probe of "X" is rejected, but not with ...`), check that X is still unsupported and update its `expect`.
-4. When `pnpm check` and `pnpm labs` pass, regenerate INVENTORY.md and labs/COVERAGE.md, run `pnpm test`, which asks for a lab for any item that the C library now provides, and commit everything together with the toolchain change. The release that follows changes the major version ([Releases](#releases)).
+4. When `pnpm check` and `pnpm labs` pass, run `pnpm faults` (a new compiler can turn a caught fault into a missed one), regenerate INVENTORY.md and labs/COVERAGE.md, run `pnpm test`, which asks for a lab for any item that the C library now provides, and commit everything together with the toolchain change. The release that follows changes the major version ([Releases](#releases)).
 
 ## Removing a unit
 
 When wasi-libc provides what a unit adds, `pnpm check` says so. Then:
 
-1. Delete the unit's folder, `units/<id>/`. If only some of its items are now provided, remove just those declarations, sources and test lines instead, and remove them from `provides`.
+1. Delete the unit's folder, `units/<id>/`. If only some of its items are now provided, remove just those declarations, sources, test lines and faults instead, and remove them from `provides`.
 2. In `inventory.ts`, set those items to `upstream: "provided"`.
 3. Run `pnpm check`, `pnpm check --markdown > INVENTORY.md` and `pnpm labs --markdown > labs/COVERAGE.md`, update the unit table above, remove the unit from [CONFORMANCE.md](CONFORMANCE.md), and note the removal in the [check log](UPSTREAM.md#check-log). The labs stay: they now show what the C library provides.
 4. Commit with the task ID of the toolchain upgrade.

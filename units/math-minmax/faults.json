@@ -1,0 +1,22 @@
+{
+  "faults": [
+    {
+      "fault": "fmaximum: -0 and +0 not ordered",
+      "file": "src/minmax.h",
+      "replace": "  if (x == y) return signbit(x) ? y : x;\n  return x > y ? x : y;",
+      "with": "  if (x == y) return x;\n  return x > y ? x : y;"
+    },
+    {
+      "fault": "fmaximum_num family: NaN returned when only one argument is a NaN",
+      "file": "src/minmax.h",
+      "replace": "    if (isnan(y)) return x;",
+      "with": "    if (isnan(y)) return x + y;"
+    },
+    {
+      "fault": "fmaximum_mag: equal magnitudes return x",
+      "file": "src/minmax.h",
+      "replace": "return ax > ay ? x : ay > ax ? y : F(larger)(x, y);",
+      "with": "return ax > ay ? x : ay > ax ? y : x;"
+    }
+  ]
+}

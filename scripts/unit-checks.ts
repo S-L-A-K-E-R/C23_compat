@@ -1,8 +1,8 @@
 /**
  * The checks that concern one unit, against a built overlay: `pnpm check`
- * runs them for every unit, and a script can run them for one unit. Each
- * returns its problems, one message each, or an empty list. The letters are
- * those of CONFORMANCE.md, "The checks":
+ * runs them for every unit, and `pnpm faults` runs them for the unit whose
+ * code holds a planted fault. Each returns its problems, one message each,
+ * or an empty list. The letters are those of CONFORMANCE.md, "The checks":
  *
  * A, B test.c builds, with its static assertions on every type, and prints
  *      test.expected.txt in each C23-or-later standard, with
@@ -12,14 +12,16 @@
  * J    each function the unit replaces is redirected in C23 and later, never
  *      before, and the archive defines the replacement; every same-*.c prints
  *      the same output with and without the overlay
+ * L    every inventory item the unit provides is provided with the overlay
  *
  * and one that concerns the overlay as a whole:
  *
  * I    a program that uses no addition, and a C17 program even if the overlay
  *      were applied to it by mistake, link to the same bytes with and without it
  */
+import { INVENTORY } from "../inventory.ts";
 import { STANDARDS, type Overlay } from "./overlay.ts";
-import { buildProgram } from "./probe.ts";
+import { buildProgram, runProbe } from "./probe.ts";
 import { TARGET_FLAGS, clang, runProgram } from "./toolchain.ts";
 import type { Unit } from "./units.ts";
 
@@ -177,6 +179,20 @@ export async function checkSameTests(unit: Unit, overlay: Overlay): Promise<stri
     }
     if (outputs.length === 2 && outputs[0] !== outputs[1])
       problems.push(`units/${unit.id}/${name} prints differently with the overlay`);
+  }
+  return problems;
+}
+
+/** L: with the overlay, every inventory item the unit provides passes its probe. */
+export async function checkProvided(unit: Unit, overlay: Overlay): Promise<string[]> {
+  const problems: string[] = [];
+  for (const item of INVENTORY.filter((candidate) => unit.provides.includes(candidate.id))) {
+    const withOverlay = await runProbe(item, { standard: "c23", overlay });
+    if (withOverlay.status !== "provided") {
+      problems.push(
+        `"${item.id}": units/${unit.id} does not provide it (${withOverlay.status}: ${withOverlay.detail})`,
+      );
+    }
   }
   return problems;
 }

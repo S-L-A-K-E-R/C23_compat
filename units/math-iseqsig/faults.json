@@ -1,0 +1,76 @@
+{
+  "faults": [
+    {
+      "fault": "a NaN sets errno to EDOM (18) for double",
+      "file": "extends/math.h",
+      "replace": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x == __y; }",
+      "with": "static inline int __klisson_iseqsig_d(double __x, double __y) { extern _Thread_local int errno; return __x == __y || ((__x != __x || __y != __y) && (errno = 18, 0)); }"
+    },
+    {
+      "fault": "each argument evaluated twice (the type check outside sizeof)",
+      "file": "extends/math.h",
+      "replace": "(void)sizeof(__builtin_isfpclass",
+      "with": "(void)(__builtin_isfpclass"
+    },
+    {
+      "fault": "double arguments compared as float",
+      "file": "extends/math.h",
+      "replace": "double: __klisson_iseqsig_d,",
+      "with": "double: __klisson_iseqsig_f,"
+    },
+    {
+      "fault": "!= instead of == for double",
+      "file": "extends/math.h",
+      "replace": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x == __y; }",
+      "with": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x != __y; }"
+    },
+    {
+      "fault": "-0 and +0 unequal for double",
+      "file": "extends/math.h",
+      "replace": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x == __y; }",
+      "with": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x == __y && __builtin_signbit(__x) == __builtin_signbit(__y); }"
+    },
+    {
+      "fault": "a NaN equals a NaN for double",
+      "file": "extends/math.h",
+      "replace": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x == __y; }",
+      "with": "static inline int __klisson_iseqsig_d(double __x, double __y) { return __x == __y || (__x != __x && __y != __y); }"
+    },
+    {
+      "fault": "no type check, so integers and complex values are accepted",
+      "file": "extends/math.h",
+      "replace": "  ((void)sizeof(__builtin_isfpclass((__x), 0) + __builtin_isfpclass((__y), 0)),",
+      "with": "  ((void)0,"
+    },
+    {
+      "fault": "== in the macro itself (the first version of the unit)",
+      "file": "extends/math.h",
+      "replace": "_Generic((__x) + (__y), float: __klisson_iseqsig_f, double: __klisson_iseqsig_d,                \\\n            default: __klisson_iseqsig_l)((__x), (__y)))",
+      "with": "(__x) == (__y))"
+    },
+    {
+      "fault": "result of type bool for double",
+      "file": "extends/math.h",
+      "replace": "static inline int __klisson_iseqsig_d(",
+      "with": "static inline _Bool __klisson_iseqsig_d("
+    },
+    {
+      "fault": "type chosen from the first argument only",
+      "file": "extends/math.h",
+      "replace": "_Generic((__x) + (__y),",
+      "with": "_Generic((__x),"
+    },
+    {
+      "fault": "long double arguments compared as double",
+      "file": "extends/math.h",
+      "replace": "default: __klisson_iseqsig_l)",
+      "with": "default: __klisson_iseqsig_d)"
+    },
+    {
+      "fault": "iseqsig not defined",
+      "file": "extends/math.h",
+      "replace": "#define iseqsig(__x, __y)                                                                          \\\n  ((void)sizeof(__builtin_isfpclass((__x), 0) + __builtin_isfpclass((__y), 0)),                    \\\n   _Generic((__x) + (__y), float: __klisson_iseqsig_f, double: __klisson_iseqsig_d,                \\\n            default: __klisson_iseqsig_l)((__x), (__y)))\n",
+      "with": ""
+    }
+  ]
+}

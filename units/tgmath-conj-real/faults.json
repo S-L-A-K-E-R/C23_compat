@@ -1,0 +1,40 @@
+{
+  "faults": [
+    {
+      "fault": "no fix: Clang's own conj",
+      "file": "extends/tgmath.h",
+      "replace": "#define __tg_conj(__x) __tg_conj((__typeof__((__x) + (_Complex float)0))(__x))\n",
+      "with": "\n"
+    },
+    {
+      "fault": "every argument converted to _Complex double",
+      "file": "extends/tgmath.h",
+      "replace": "__tg_conj((__typeof__((__x) + (_Complex float)0))(__x))",
+      "with": "__tg_conj((_Complex double)(__x))"
+    },
+    {
+      "fault": "every argument converted to _Complex long double",
+      "file": "extends/tgmath.h",
+      "replace": "(__typeof__((__x) + (_Complex float)0))",
+      "with": "(__typeof__((__x) + (_Complex long double)0))"
+    },
+    {
+      "fault": "argument evaluated twice",
+      "file": "extends/tgmath.h",
+      "replace": "__tg_conj((__typeof__((__x) + (_Complex float)0))(__x))",
+      "with": "__tg_conj((__typeof__((__x) + (_Complex float)0))(__x) + 0 * (__x))"
+    },
+    {
+      "fault": "a complex argument loses its imaginary part",
+      "file": "extends/tgmath.h",
+      "replace": "__tg_conj((__typeof__((__x) + (_Complex float)0))(__x))",
+      "with": "__tg_conj((__typeof__((__x) + (_Complex float)0))(__real__(__x)))"
+    },
+    {
+      "fault": "the argument keeps its own type, so the real overload is used",
+      "file": "extends/tgmath.h",
+      "replace": "__tg_conj((__typeof__((__x) + (_Complex float)0))(__x))",
+      "with": "__tg_conj((__typeof__(__x))(__x))"
+    }
+  ]
+}

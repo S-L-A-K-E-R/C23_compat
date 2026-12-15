@@ -62,6 +62,7 @@ export interface Overlay {
 
 const encoder = new TextEncoder();
 const FRAGMENTS = "__klisson_c23compat";
+const sha256 = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
 /**
  * Version of @yowasp/clang this package is checked with: the installed copy,
@@ -140,12 +141,41 @@ export function overlayHeaders(units: readonly Unit[]): Map<string, Uint8Array> 
   return files;
 }
 
+/**
+ * Compiled objects, by the SHA-256 of everything that goes into one: for a
+ * caller that builds many overlays that differ in one unit (`pnpm faults`).
+ */
+export type ObjectCache = Map<string, Uint8Array>;
+
 /** Compiles every unit's sources and archives them, with the overlay headers in scope. */
-async function buildArchive(units: readonly Unit[], headers: Tree): Promise<Uint8Array> {
+async function buildArchive(
+  units: readonly Unit[],
+  headerFiles: ReadonlyMap<string, Uint8Array>,
+  cache?: ObjectCache,
+): Promise<Uint8Array> {
+  const headers = toTree(headerFiles);
+  const headersDigest = sha256(
+    encoder.encode(
+      [...headerFiles]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([path, bytes]) => `${path} ${sha256(bytes)}\n`)
+        .join(""),
+    ),
+  );
   const objects = new Map<string, Uint8Array>();
   for (const unit of units) {
     for (const [name, source] of unit.sources) {
       const object = `${unit.id}__${name.replace(/\.c$/, ".o")}`;
+      const key = sha256(
+        encoder.encode(
+          [headersDigest, unit.id, name, source, ...[...unit.privateHeaders].flat()].join("\0"),
+        ),
+      );
+      const cached = cache?.get(key);
+      if (cached !== undefined) {
+        objects.set(object, cached);
+        continue;
+      }
       // The unit's private headers (src/*.h) sit beside the source, so
       // `#include "name.h"` finds them; other units cannot see them.
       const result = await clang([...LIBRARY_FLAGS, "-c", name, "-o", object], {
@@ -157,6 +187,7 @@ async function buildArchive(units: readonly Unit[], headers: Tree): Promise<Uint
       if (!result.ok || !(bytes instanceof Uint8Array)) {
         throw new Error(`units/${unit.id}/src/${name} does not compile:\n${result.output}`);
       }
+      cache?.set(key, bytes);
       objects.set(object, bytes);
     }
   }
@@ -170,12 +201,16 @@ async function buildArchive(units: readonly Unit[], headers: Tree): Promise<Uint
   return archive;
 }
 
-const sha256 = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
-
-/** Builds the overlay for the given units with the pinned toolchain. */
-export async function buildOverlay(units: readonly Unit[]): Promise<Overlay> {
+/**
+ * Builds the overlay for the given units with the pinned toolchain. With a
+ * cache, objects whose inputs did not change are not compiled again.
+ */
+export async function buildOverlay(
+  units: readonly Unit[],
+  options: { readonly cache?: ObjectCache } = {},
+): Promise<Overlay> {
   const files = overlayHeaders(units);
-  files.set(OVERLAY_ARCHIVE, await buildArchive(units, toTree(files)));
+  files.set(OVERLAY_ARCHIVE, await buildArchive(units, files, options.cache));
   const sorted = new Map([...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   const manifest: OverlayManifest = {
     format: "klisson-c23-compat",

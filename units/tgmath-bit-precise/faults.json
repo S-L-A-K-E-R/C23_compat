@@ -1,0 +1,52 @@
+{
+  "faults": [
+    {
+      "fault": "no fix: Clang's own __tg_promote",
+      "file": "extends/tgmath.h",
+      "replace": "#define __tg_promote(__x)                                                                          \\\n  __tg_promote(__builtin_choose_expr(__builtin_classify_type(__x) ==                               \\\n                                         __builtin_classify_type((unsigned _BitInt(1))0),          \\\n                                     0, (__x)))\n",
+      "with": ""
+    },
+    {
+      "fault": "compares with the class of int, so bit-precise arguments pass unchanged",
+      "file": "extends/tgmath.h",
+      "replace": "__builtin_classify_type((unsigned _BitInt(1))0)",
+      "with": "__builtin_classify_type(0)"
+    },
+    {
+      "fault": "a bit-precise argument counts as a float",
+      "file": "extends/tgmath.h",
+      "replace": "0, (__x)))",
+      "with": "0.0f, (__x)))"
+    },
+    {
+      "fault": "a bit-precise argument counts as a long double",
+      "file": "extends/tgmath.h",
+      "replace": "0, (__x)))",
+      "with": "0.0L, (__x)))"
+    },
+    {
+      "fault": "branches swapped: bit-precise unchanged, every other argument becomes int",
+      "file": "extends/tgmath.h",
+      "replace": "0, (__x)))",
+      "with": "(__x), 0))"
+    },
+    {
+      "fault": "real floating arguments also become int",
+      "file": "extends/tgmath.h",
+      "replace": "__builtin_classify_type((unsigned _BitInt(1))0)",
+      "with": "__builtin_classify_type((unsigned _BitInt(1))0) ||\\\n      __builtin_classify_type(__x) == __builtin_classify_type(0.0)"
+    },
+    {
+      "fault": "complex arguments also become int",
+      "file": "extends/tgmath.h",
+      "replace": "__builtin_classify_type((unsigned _BitInt(1))0)",
+      "with": "__builtin_classify_type((unsigned _BitInt(1))0) ||\\\n      __builtin_classify_type(__x) == __builtin_classify_type((_Complex float)0)"
+    },
+    {
+      "fault": "pointer arguments also become int",
+      "file": "extends/tgmath.h",
+      "replace": "__builtin_classify_type((unsigned _BitInt(1))0)",
+      "with": "__builtin_classify_type((unsigned _BitInt(1))0) ||\\\n      __builtin_classify_type(__x) == __builtin_classify_type((void *)0)"
+    }
+  ]
+}

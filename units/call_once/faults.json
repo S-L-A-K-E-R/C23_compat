@@ -1,0 +1,16 @@
+{
+  "faults": [
+    {
+      "fault": "extra macro ONCE_FLAG_DONE in <stdlib.h>",
+      "file": "extends/stdlib.h",
+      "replace": "#define ONCE_FLAG_INIT 0\n#endif\n",
+      "with": "#define ONCE_FLAG_INIT 0\n#endif\n#define ONCE_FLAG_DONE 1\n"
+    },
+    {
+      "fault": "call_once runs the function on every call",
+      "file": "src/call_once.c",
+      "replace": "  if (*flag != ONCE_FLAG_INIT) return;\n",
+      "with": ""
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "faults": [
+    {
+      "fault": "memccpy declared with a char for its int argument c",
+      "file": "extends/string.h",
+      "replace": "void *memccpy(void *restrict, const void *restrict, int, size_t);",
+      "with": "void *memccpy(void *restrict, const void *restrict, char, size_t);"
+    },
+    {
+      "fault": "memccpy declared without restrict",
+      "file": "extends/string.h",
+      "replace": "void *memccpy(void *restrict, const void *restrict, int, size_t);",
+      "with": "void *memccpy(void *, const void *, int, size_t);",
+      "missed": "C ignores qualifiers such as restrict on parameters when it compares function types (C23 6.7.6.3), so no check and no program can see it: the declarations are reviewed by hand (CONFORMANCE.md, \"What the checks cannot prove\")."
+    }
+  ]
+}

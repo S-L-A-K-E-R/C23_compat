@@ -27,22 +27,23 @@ pnpm install --frozen-lockfile
 
 CI (`.github/workflows/ci.yml`) runs all of these on every pull request. Run the ones your change touches, and report which ones you actually ran.
 
-| Command             | What it checks                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `pnpm format:check` | Prettier formatting, Markdown included (`pnpm format` fixes it)                                              |
-| `pnpm lint`         | ESLint with type-aware rules; any warning fails                                                              |
-| `pnpm typecheck`    | Strict TypeScript on the scripts and tests                                                                   |
-| `pnpm test`         | Fast checks without the compiler: units, labs, inventory, generated files, release helpers and licence       |
-| `pnpm check`        | The units against the pinned toolchain: overlay, inventory, tests in C23 and C2y, headers, C17 (about 4 min) |
-| `pnpm labs`         | The C23 labs, built as strict C23 with the overlay, output compared exactly                                  |
-| `pnpm crosscheck`   | The units against a native C library (needs a native `clang`)                                                |
-| `pnpm accuracy`     | The math functions against GNU MPFR (needs a native `clang` and MPFR 4.2)                                    |
-| `pnpm pack:release` | The package that a release would publish: built, packed and checked against its manifest                     |
+| Command             | What it checks                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check` | Prettier formatting, Markdown included (`pnpm format` fixes it)                                                |
+| `pnpm lint`         | ESLint with type-aware rules; any warning fails                                                                |
+| `pnpm typecheck`    | Strict TypeScript on the scripts and tests                                                                     |
+| `pnpm test`         | Fast checks without the compiler: units, labs, inventory, generated files, release helpers and licence         |
+| `pnpm check`        | The units against the pinned toolchain: overlay, inventory, tests in C23 and C2y, headers, C17 (about 4 min)   |
+| `pnpm labs`         | The C23 labs, built as strict C23 with the overlay, output compared exactly                                    |
+| `pnpm crosscheck`   | The units against a native C library (needs a native `clang`)                                                  |
+| `pnpm accuracy`     | The math functions against GNU MPFR (needs a native `clang` and MPFR 4.2)                                      |
+| `pnpm faults`       | The checks themselves: each unit's planted mistakes must be caught (native `clang` and MPFR, or `--no-native`) |
+| `pnpm pack:release` | The package that a release would publish: built, packed and checked against its manifest                       |
 
 ## Repository rules
 
 - **An overlay, never a fork.** Units add headers and a library beside the C library. Do not copy or patch the C library, and post nothing upstream (musl, wasi-libc, LLVM) without the owner's approval.
-- **Units are independent.** Adding, updating or removing a unit follows the README's procedures. A new unit or provided item needs its lab.
+- **Units are independent.** Adding, updating or removing a unit follows the README's procedures. A new unit or provided item needs its lab, and every unit lists in `faults.json` mistakes that its checks must catch.
 - **Generated files.** `INVENTORY.md` and `labs/COVERAGE.md` come from `pnpm check --markdown` and `pnpm labs --markdown`; do not edit them by hand. `dist/` and `release/` are build output.
 - **One compiler.** `@yowasp/clang` in `package.json` must be the version of Klisson's browser compiler. A toolchain upgrade happens here first, then in Klisson, and changes the major version.
 - **Releases do not change.** A release is made from `main` by the Release workflow, from the version in `package.json` and its section in `CHANGELOG.md`. A fix gets a new version.

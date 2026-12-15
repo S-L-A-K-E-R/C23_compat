@@ -10,6 +10,6 @@ The first release from this repository. The module and its history come from `pa
 - **71 C23 labs**, 37 of the language and 34 of the library, each a commented example and a test.
 - **The same overlay** as Klisson's last build of the module: its 42 files and `manifest.json` are byte for byte the same.
 - **MIT-0** for the whole repository, scripts and tests included.
-- **Checks on every pull request**: the units in C23 and C2y, the inventory and header checks, the C17 check, the labs, the cross-check with glibc and the accuracy check with GNU MPFR.
+- **Checks on every pull request**: the units in C23 and C2y, the inventory and header checks, the C17 check, the labs, the cross-check with glibc, the accuracy check with GNU MPFR, and the checks themselves: 155 planted faults, each of which must be caught or missed as recorded ([Planted faults](README.md#planted-faults)).
 
-Not yet: a native musl target and the planted-fault suite in CI, both planned before 1.0.0.
+Not yet: a native musl target in CI, planned before 1.0.0.

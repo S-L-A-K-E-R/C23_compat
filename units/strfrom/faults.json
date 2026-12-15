@@ -1,0 +1,16 @@
+{
+  "faults": [
+    {
+      "fault": "strfromd accepts a field width",
+      "file": "src/strfrom.c",
+      "replace": "  *precision = -1;\n  if (*format == '.') {",
+      "with": "  *precision = -1;\n  while (*format >= '0' && *format <= '9') format++;\n  if (*format == '.') {"
+    },
+    {
+      "fault": "strfromf ignores the precision",
+      "file": "src/strfrom.c",
+      "replace": "  return strfromd(s, n, format, (double)fp);",
+      "with": "  int precision;\n  char conversion = parse_format(format, &precision);\n  if (conversion == 0) return invalid(s, n);\n  const char pattern[] = {'%', conversion, '\\0'};\n  return snprintf(s, n, pattern, (double)fp);"
+    }
+  ]
+}

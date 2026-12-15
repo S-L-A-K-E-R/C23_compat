@@ -1,0 +1,22 @@
+{
+  "faults": [
+    {
+      "fault": "scanf: %i no longer reads the 0b prefix",
+      "file": "src/scan.h",
+      "replace": "bool binary = (c == TEXT('b') || c == TEXT('B')) && base != 16;",
+      "with": "bool binary = (c == TEXT('b') || c == TEXT('B')) && base == 2;"
+    },
+    {
+      "fault": "scanf: %w16 stores 4 bytes",
+      "file": "src/scan.h",
+      "replace": "case 16: *(int16_t *)where = (int16_t)value; break;",
+      "with": "case 16: *(int32_t *)where = (int32_t)value; break;"
+    },
+    {
+      "fault": "scanf: \"0b\" with no digit read as 0",
+      "file": "src/scan.h",
+      "replace": "  if (!digits) return false;\n",
+      "with": "  if (!digits && base != 2) return false;\n"
+    }
+  ]
+}

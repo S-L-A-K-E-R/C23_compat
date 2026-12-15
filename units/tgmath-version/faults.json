@@ -1,0 +1,16 @@
+{
+  "faults": [
+    {
+      "fault": "no __STDC_VERSION_TGMATH_H__ macro",
+      "file": "extends/tgmath.h",
+      "replace": "#define __STDC_VERSION_TGMATH_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "__STDC_VERSION_TGMATH_H__ is 202311, without the L",
+      "file": "extends/tgmath.h",
+      "replace": "__STDC_VERSION_TGMATH_H__ 202311L",
+      "with": "__STDC_VERSION_TGMATH_H__ 202311"
+    }
+  ]
+}

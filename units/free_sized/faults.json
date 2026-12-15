@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "fault": "free_sized does not free",
+      "file": "src/free_sized.c",
+      "replace": "void free_sized(void *ptr, size_t size) {\n  (void)size;\n  free(ptr);\n}",
+      "with": "void free_sized(void *ptr, size_t size) {\n  (void)size;\n  (void)ptr;\n}"
+    }
+  ]
+}

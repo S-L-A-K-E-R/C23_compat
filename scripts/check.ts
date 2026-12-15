@@ -25,7 +25,8 @@
  *    same output with and without the overlay: a unit that replaces functions
  *    or changes the C library's own macros changes nothing else.
  *
- * Steps 5 to 7, 11 and 12 are in unit-checks.ts, and steps 8 to 10 in names.ts.
+ * Steps 5 to 7, 11 and 12 are in unit-checks.ts, and steps 8 to 10 in
+ * names.ts: `pnpm faults` runs the same checks on each planted fault.
  *
  * `pnpm check --markdown` also prints the inventory as a Markdown table.
  * Exits with status 1 on any failure.

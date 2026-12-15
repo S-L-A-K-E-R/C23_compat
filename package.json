@@ -41,6 +41,7 @@
     "build": "node scripts/build.ts",
     "check": "node scripts/check.ts",
     "crosscheck": "node scripts/crosscheck.ts",
+    "faults": "node scripts/faults.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "labs": "node scripts/labs.ts",

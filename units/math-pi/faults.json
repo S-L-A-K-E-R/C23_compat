@@ -1,0 +1,96 @@
+{
+  "faults": [
+    {
+      "fault": "quadrant taken modulo 2 instead of 4",
+      "file": "src/halfturn.h",
+      "replace": "*quadrant = (int)(n - 4 * LIBM(floor)(n / 4));",
+      "with": "*quadrant = (int)(n - 2 * LIBM(floor)(n / 2));"
+    },
+    {
+      "fault": "cospi(n + 1/2) returns -0 when n mod 4 is 3",
+      "file": "src/halfturn.h",
+      "replace": "return (PAIR){q == 0 ? 1 : q == 2 ? -1 : 0, 0};",
+      "with": "return (PAIR){q == 0 ? 1 : q == 2 ? -1 : q == 3 ? -(T)0 : 0, 0};"
+    },
+    {
+      "fault": "sinpi(-n) returns +0",
+      "file": "src/halfturn.h",
+      "replace": "return (PAIR){LIBM(copysign)(0, x), 0};",
+      "with": "return (PAIR){0, 0};"
+    },
+    {
+      "fault": "tanpi(n + 1/2) returns +inf for odd n",
+      "file": "src/halfturn.h",
+      "replace": "static const T exact[] = {0, INFINITY, -(T)0, -INFINITY};",
+      "with": "static const T exact[] = {0, INFINITY, -(T)0, INFINITY};"
+    },
+    {
+      "fault": "sine series divides t^5 by 4! instead of 5!",
+      "file": "src/halfturn.h",
+      "replace": "P(div)(t5, (PAIR){120, 0})",
+      "with": "P(div)(t5, (PAIR){24, 0})"
+    },
+    {
+      "fault": "cosine series: first tail coefficient with the wrong sign (double)",
+      "file": "src/sinpi.c",
+      "replace": "    1 / 720.0,",
+      "with": "    -1 / 720.0,"
+    },
+    {
+      "fault": "pi held in one part (PI_LO dropped)",
+      "file": "src/halfturn.h",
+      "replace": "return P(fast_sum)(p.hi, p.lo + PI_LO * r);",
+      "with": "return P(fast_sum)(p.hi, p.lo);"
+    },
+    {
+      "fault": "sinpi without its scaled path for tiny arguments",
+      "file": "src/halfturn.h",
+      "replace": "T NAME(sinpi)(T x) {\n  if (!isfinite(x)) return x - x;\n  if (x != 0 && LIBM(fabs)(x) < TINY)",
+      "with": "T NAME(sinpi)(T x) {\n  if (!isfinite(x)) return x - x;\n  if (x != 0 && LIBM(fabs)(x) < 0)"
+    },
+    {
+      "fault": "subnormal results rounded from hi alone (scale without the halfway fix)",
+      "file": "src/pair.h",
+      "replace": "T d = a.hi - PAIR_LDEXP(r, -e);",
+      "with": "T d = 0;"
+    },
+    {
+      "fault": "sinpif rounds the double pair to nearest, then to float",
+      "file": "src/sinpi.c",
+      "replace": "return (float)P(odd)(INTERNAL(sinpi)(x));",
+      "with": "return (float)INTERNAL(sinpi)(x).hi;",
+      "missed": "Changes a float result only when the double value falls exactly halfway between two floats, about once in 2^29 arguments. REL-13 tracks it."
+    },
+    {
+      "fault": "1/pi held in one part",
+      "file": "src/arcpi.h",
+      "replace": "-0x1.11f924eb53361de37df00d74e2a1p-116L});",
+      "with": "0});",
+      "missed": "Off by 2^-113, far below the precision of a float or double result; the long double arc functions stay within their 2-ulp bound. REL-13 tracks it."
+    },
+    {
+      "fault": "asinpi without its scaled path for tiny arguments",
+      "file": "src/arcpi.h",
+      "replace": "if (x == 0 || fabsl(x) == 1) return x / 2;\n  if (fabsl(x) < TINY)",
+      "with": "if (x == 0 || fabsl(x) == 1) return x / 2;\n  if (fabsl(x) < 0)"
+    },
+    {
+      "fault": "atan2pi(+-0, x < 0) returns +-0",
+      "file": "src/arcpi.h",
+      "replace": "if (y == 0) return signbit(x) ? one : y;",
+      "with": "if (y == 0) return y;"
+    },
+    {
+      "fault": "atan2pi(y, -y) returns 1/4 instead of 3/4",
+      "file": "src/arcpi.h",
+      "replace": "if (fabsl(y) == fabsl(x)) return one * (signbit(x) ? (R)0.75 : (R)0.25);",
+      "with": "if (fabsl(y) == fabsl(x)) return one * (R)0.25;"
+    },
+    {
+      "fault": "atan2pi scaled path off by one in the exponent",
+      "file": "src/arcpi.h",
+      "replace": "return FINISH(P(over_pi)(q), ey - ex);",
+      "with": "return FINISH(P(over_pi)(q), ey - ex + 1);"
+    }
+  ]
+}

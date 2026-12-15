@@ -1,0 +1,28 @@
+{
+  "faults": [
+    {
+      "fault": "printf: %#B prints 0b instead of 0B",
+      "file": "src/format.h",
+      "replace": "if (c == TEXT('B')) prefix = TEXT(\"0B\")",
+      "with": "if (c == TEXT('B')) prefix = TEXT(\"0b\")"
+    },
+    {
+      "fault": "printf: a precision no longer turns the 0 flag off",
+      "file": "src/format.h",
+      "replace": "  if (precision >= 0) flags &= ~(unsigned)ZERO;\n",
+      "with": ""
+    },
+    {
+      "fault": "snprintf not redirected (asm label removed)",
+      "file": "extends/stdio.h",
+      "replace": "int snprintf(char *restrict, size_t, const char *restrict, ...) __asm__(\"__klisson_c23_snprintf\");",
+      "with": "int snprintf(char *restrict, size_t, const char *restrict, ...);"
+    },
+    {
+      "fault": "swprintf: output that fills the buffer exactly, leaving no room for the null, succeeds",
+      "file": "src/format.h",
+      "replace": "if (out->used + n >= out->capacity) out->failed = true;",
+      "with": "if (out->used + n > out->capacity) out->failed = true;"
+    }
+  ]
+}

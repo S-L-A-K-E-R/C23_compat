@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "fault": "memalignment off by one in the mask (1 - address for -address): wrong at odd addresses",
+      "file": "src/memalignment.c",
+      "replace": "address & -address",
+      "with": "address & (1 - address)"
+    }
+  ]
+}
