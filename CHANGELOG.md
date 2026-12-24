@@ -2,6 +2,20 @@
 
 Every release of c23-compat, newest first. [Releases](README.md#releases) explains the version numbers, what each release contains and how to check a download.
 
+## 1.1.0
+
+The C23 library items that were still missing, and documentation for all of them. With the overlay, the C library now has every item that C23 requires and that this toolchain can have: 142 of the 149 that [INVENTORY.md](INVENTORY.md) tracks. Six of the others are optional in C23, and `__STDC_VERSION_SETJMP_H__` needs WebAssembly exceptions, which the pinned toolchain leaves off.
+
+- **UTF-8 characters:** `char8_t`, `mbrtoc8` and `c8rtomb` in `<uchar.h>`.
+- **Searches that keep `const`:** `strchr`, `memchr`, `strrchr`, `strpbrk`, `strstr`, `bsearch` and the wide searches return a pointer to `const` when they are given one. They are macros now, as C23 allows, so an argument with a comma that has no parentheses of its own needs some. A program that stored such a result in a pointer that is not `const` no longer compiles, as C23 says.
+- **`assert(...)`** takes conditions with commas.
+- **Floating-point environment:** `fegetmode`, `fesetmode`, `fesetexcept` and `fetestexceptflag` in `<fenv.h>`.
+- **Version macros:** `__STDC_VERSION_*_H__` for 16 more headers, each defined only because the header has everything C23 requires. The overlay for musl leaves out five of them, since musl's own headers are not complete.
+- **[Documentation](docs/README.md)** of the C23 library: 19 pages, one for each header, with examples that the checks run and links to the official documentation.
+- **7 more labs**, one of which, [whole-library](labs/library/whole-library/whole-library.c), checks something from every header in one program.
+- **The package has the sources of its library**, in `units/`, so that a project with a newer C library can compile it for that one ([With a newer C library](README.md#with-a-newer-c-library)).
+- **33 units** and 215 planted faults, for the same compiler as before, `@yowasp/clang` 21.1.4-3. The units of 1.0.0 are unchanged.
+
 ## 1.0.0
 
 The checks now also run with musl, natively, on every pull request. With the planted-fault suite of 0.1.0, this is what [Releases](README.md#releases) asked of 1.0.0, and it completes this repository's part of REL-11.

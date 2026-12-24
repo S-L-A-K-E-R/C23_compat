@@ -26,11 +26,11 @@ import { gunzipSync } from "node:zlib";
 import type { OverlayManifest } from "./overlay.ts";
 import { absoluteLinks, changelogSection, readTar } from "./release.ts";
 import { NATIVE } from "./toolchain.ts";
-import { PACKAGE_ROOT } from "./units.ts";
+import { PACKAGE_ROOT, loadUnits } from "./units.ts";
 
 const RELEASE_DIR = join(PACKAGE_ROOT, "release");
-/** Files of the package besides dist/: package.json's "files", and package.json itself. */
-const DOCUMENTS = ["CHANGELOG.md", "LICENSE", "README.md", "package.json"];
+/** The texts of the package: package.json lists them, or pnpm adds them by itself. */
+const DOCUMENTS = ["CHANGELOG.md", "LICENSE", "README.md", "package.json", "units/LICENSE"];
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
 
 function fail(message: string): never {
@@ -92,6 +92,12 @@ const expected = [
   ...DOCUMENTS,
   "dist/manifest.json",
   ...Object.keys(manifest.files).map((path) => `dist/${path}`),
+  // The library's sources, to build it for another version of the C library.
+  ...loadUnits().flatMap((unit) =>
+    [...unit.sources.keys(), ...unit.privateHeaders.keys()].map(
+      (name) => `units/${unit.id}/src/${name}`,
+    ),
+  ),
 ].sort();
 const found = [...entries.keys()]
   .map((path) => (path.startsWith("package/") ? path.slice("package/".length) : `../${path}`))
