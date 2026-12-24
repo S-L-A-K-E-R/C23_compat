@@ -1,0 +1,9 @@
+file notes.txt, extension txt
+line "color = blue "
+strchr(path, ...)  gives const char *
+strchr(line, ...)  gives char *
+strrchr(path, ...) gives const char *
+strpbrk(path, ...) gives const char *
+strstr(path, ...)  gives const char *
+memchr(path, ...)  gives const void *
+memchr(line, ...)  gives void *

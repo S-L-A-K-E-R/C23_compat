@@ -1,0 +1,5 @@
+a third of 6: 2
+the caller's direction is unchanged: 1
+set: 1
+flags now: 0
+all were set when saved: 1

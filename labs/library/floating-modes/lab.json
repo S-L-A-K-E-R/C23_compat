@@ -1,0 +1,4 @@
+{
+  "title": "fegetmode, fesetexcept and relatives: the floating-point environment in parts",
+  "library": ["fesetexcept, fetestexceptflag", "fegetmode, fesetmode, femode_t, FE_DFL_MODE"]
+}

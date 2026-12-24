@@ -1,0 +1,40 @@
+{
+  "faults": [
+    {
+      "fault": "assert has one parameter again",
+      "file": "extends/assert.h",
+      "replace": "#define assert(...)                                                     \\\n  ((void)sizeof(__klisson_assert_takes_one_condition(__VA_ARGS__)),     \\\n   (void)((__VA_ARGS__) || (__assert_fail(#__VA_ARGS__,",
+      "with": "#define assert(__x) ((void)((__x) || (__assert_fail(#__x,"
+    },
+    {
+      "fault": "assert with a message is accepted and never fails",
+      "file": "extends/assert.h",
+      "replace": "  ((void)sizeof(__klisson_assert_takes_one_condition(__VA_ARGS__)),     \\\n",
+      "with": "  (                                                                     \\\n"
+    },
+    {
+      "fault": "the condition is evaluated twice",
+      "file": "extends/assert.h",
+      "replace": "(void)sizeof(__klisson_assert_takes_one_condition(__VA_ARGS__))",
+      "with": "(void)(__VA_ARGS__)"
+    },
+    {
+      "fault": "the condition is converted to int",
+      "file": "extends/assert.h",
+      "replace": "((__VA_ARGS__) ||",
+      "with": "((int)(__VA_ARGS__) ||"
+    },
+    {
+      "fault": "assert evaluates its condition with NDEBUG",
+      "file": "extends/assert.h",
+      "replace": "#define assert(...) ((void)0)",
+      "with": "#define assert(...) ((void)(__VA_ARGS__))"
+    },
+    {
+      "fault": "NDEBUG is looked at the wrong way round",
+      "file": "extends/assert.h",
+      "replace": "#ifdef NDEBUG",
+      "with": "#ifndef NDEBUG"
+    }
+  ]
+}

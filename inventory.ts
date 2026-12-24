@@ -170,7 +170,6 @@ const qualifierPreserving = (
     ...(top === undefined ? {} : { top }),
   },
   upstream: "missing",
-  plan: "REL-01d",
 });
 
 /** Math functions come in double, float and long double versions. */
@@ -271,7 +270,7 @@ export const INVENTORY: readonly InventoryItem[] = [
   qualifierPreserving("string.h", "7.26", "strpbrk", (b) => `strpbrk(${b}, "a")`, "char", '"a"'),
   qualifierPreserving("string.h", "7.26", "strrchr", (b) => `strrchr(${b}, 'a')`, "char", '"a"'),
   qualifierPreserving("string.h", "7.26", "strstr", (b) => `strstr(${b}, "a")`, "char", '"a"'),
-  versionMacro("string.h", "7.26", "missing", "REL-01d"),
+  versionMacro("string.h", "7.26", "missing"),
 
   // <stdlib.h>
   {
@@ -349,7 +348,7 @@ export const INVENTORY: readonly InventoryItem[] = [
     '"a"',
     "static int compare(const void *a, const void *b) { return *(const char *)a - *(const char *)b; }",
   ),
-  versionMacro("stdlib.h", "7.24", "missing", "REL-01d"),
+  versionMacro("stdlib.h", "7.24", "missing"),
 
   // <stdio.h>
   {
@@ -444,7 +443,7 @@ export const INVENTORY: readonly InventoryItem[] = [
     upstream: "missing",
     plan: "REL-01b",
   },
-  versionMacro("stdio.h", "7.23", "missing", "REL-01d"),
+  versionMacro("stdio.h", "7.23", "missing"),
 
   // <inttypes.h>
   {
@@ -483,6 +482,8 @@ export const INVENTORY: readonly InventoryItem[] = [
     upstream: "missing",
     plan: "REL-01b",
   },
+
+  versionMacro("inttypes.h", "7.8", "missing"),
 
   // <time.h>
   {
@@ -533,7 +534,7 @@ export const INVENTORY: readonly InventoryItem[] = [
     upstream: "missing",
     note: "Optional in C23. Not planned.",
   },
-  versionMacro("time.h", "7.29", "missing", "REL-01d"),
+  versionMacro("time.h", "7.29", "missing"),
 
   // <uchar.h>
   {
@@ -542,7 +543,6 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.30",
     probe: { kind: "types", names: ["char8_t"] },
     upstream: "missing",
-    plan: "REL-01d",
   },
   {
     id: "mbrtoc8, c8rtomb",
@@ -550,9 +550,8 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.30",
     probe: { kind: "functions", names: ["mbrtoc8", "c8rtomb"] },
     upstream: "missing",
-    plan: "REL-01d",
   },
-  versionMacro("uchar.h", "7.30", "missing", "REL-01d"),
+  versionMacro("uchar.h", "7.30", "missing"),
 
   // <wchar.h>
   {
@@ -620,7 +619,7 @@ export const INVENTORY: readonly InventoryItem[] = [
     "wchar_t",
     'L"a"',
   ),
-  versionMacro("wchar.h", "7.31", "missing", "REL-01d"),
+  versionMacro("wchar.h", "7.31", "missing"),
 
   // <math.h>
   ...["acospi", "asinpi", "atanpi", "atan2pi", "cospi", "sinpi", "tanpi"].map((name) =>
@@ -770,7 +769,6 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.6",
     probe: { kind: "functions", names: ["fesetexcept", "fetestexceptflag"] },
     upstream: "missing",
-    plan: "REL-01d",
   },
   {
     id: "fegetmode, fesetmode, femode_t, FE_DFL_MODE",
@@ -781,9 +779,8 @@ export const INVENTORY: readonly InventoryItem[] = [
       code: "femode_t mode; (void)fegetmode(&mode); (void)fesetmode(&mode); (void)fesetmode(FE_DFL_MODE);",
     },
     upstream: "missing",
-    plan: "REL-01d",
   },
-  versionMacro("fenv.h", "7.6", "missing", "REL-01d"),
+  versionMacro("fenv.h", "7.6", "missing"),
 
   // <assert.h>
   {
@@ -792,9 +789,8 @@ export const INVENTORY: readonly InventoryItem[] = [
     clause: "7.2",
     probe: { kind: "compiles", code: "assert((int[2]){1, 2}[1] == 2);" },
     upstream: "missing",
-    plan: "REL-01d",
   },
-  versionMacro("assert.h", "7.2", "missing", "REL-01d"),
+  versionMacro("assert.h", "7.2", "missing"),
 
   // Headers that Clang provides.
   {
@@ -819,7 +815,7 @@ export const INVENTORY: readonly InventoryItem[] = [
       note: "musl 1.2.6's own <stddef.h>, which Clang reads before its own on musl targets, lacks it.",
     },
   },
-  versionMacro("stddef.h", "7.21", "missing", "REL-01d"),
+  versionMacro("stddef.h", "7.21", "missing"),
   {
     id: "va_start with one argument",
     header: "stdarg.h",
@@ -835,7 +831,7 @@ export const INVENTORY: readonly InventoryItem[] = [
       note: "musl 1.2.6's own <stdarg.h>, which Clang reads before its own on musl targets, lacks it.",
     },
   },
-  versionMacro("stdarg.h", "7.16", "missing", "REL-01d"),
+  versionMacro("stdarg.h", "7.16", "missing"),
   {
     id: "BITINT_MAXWIDTH and *_WIDTH in <limits.h>",
     header: "limits.h",
@@ -850,7 +846,7 @@ export const INVENTORY: readonly InventoryItem[] = [
       note: "musl 1.2.6's own <limits.h>, which Clang reads before its own on musl targets, lacks it.",
     },
   },
-  versionMacro("limits.h", "7.10", "missing", "REL-01d"),
+  versionMacro("limits.h", "7.10", "missing"),
   {
     id: "*_WIDTH in <stdint.h>",
     header: "stdint.h",
@@ -873,7 +869,7 @@ export const INVENTORY: readonly InventoryItem[] = [
     },
     upstream: "missing",
   },
-  versionMacro("stdint.h", "7.22", "missing", "REL-01d"),
+  versionMacro("stdint.h", "7.22", "missing"),
   {
     id: "FLT_SNAN, DBL_SNAN, LDBL_SNAN",
     header: "float.h",
@@ -912,7 +908,7 @@ export const INVENTORY: readonly InventoryItem[] = [
       note: "musl 1.2.6's own <float.h>, which Clang reads before its own on musl targets, lacks it.",
     },
   },
-  versionMacro("float.h", "7.7", "missing", "REL-01d"),
+  versionMacro("float.h", "7.7", "missing"),
   {
     id: "atomic_char8_t, ATOMIC_CHAR8_T_LOCK_FREE",
     header: "stdatomic.h",
@@ -923,6 +919,7 @@ export const INVENTORY: readonly InventoryItem[] = [
     },
     upstream: "provided",
   },
+  versionMacro("stdatomic.h", "7.17", "missing"),
   {
     id: "ckd_add, ckd_sub, ckd_mul",
     header: "stdckdint.h",
@@ -934,4 +931,11 @@ export const INVENTORY: readonly InventoryItem[] = [
     upstream: "provided",
   },
   versionMacro("stdckdint.h", "7.20", "provided"),
+
+  // Headers whose only C23 addition is their version macro.
+  versionMacro("complex.h", "7.3", "missing"),
+  {
+    ...versionMacro("setjmp.h", "7.13", "missing", "a toolchain with WebAssembly exceptions"),
+    note: "The pinned toolchain's <setjmp.h> is an #error: setjmp needs WebAssembly exceptions, which the toolchain leaves off.",
+  },
 ];

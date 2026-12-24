@@ -63,7 +63,7 @@ Two lists in the package name everything that C23 added, by stable IDs that the 
 
 [annex-m.ts](../annex-m.ts) maps each change of Annex M.2 of C23, the standard's own list of what changed, to those features and items, or says why no program can show it (such as `realloc` with a size of zero becoming undefined).
 
-Every language feature that the pinned Clang supports, and every library item that the pinned toolchain or a unit of the overlay provides, has at least one lab, and a lab claims only features and items that are there: `pnpm test` and `pnpm labs` fail otherwise. The rest wait for the toolchain: a feature that Clang lacks, an item planned for a later task (REL-01d), or an item that C23 makes optional and this target does not provide. [COVERAGE.md](COVERAGE.md) lists them all, each with its labs or the reason that none shows it, and the changes of Annex M.2 with their labs. `pnpm labs --markdown` writes it, and `pnpm test` checks that it is up to date.
+Every language feature that the pinned Clang supports, and every library item that the pinned toolchain or a unit of the overlay provides, has at least one lab, and a lab claims only features and items that are there: `pnpm test` and `pnpm labs` fail otherwise. The rest wait for the toolchain: a feature that Clang lacks, an item that needs WebAssembly exceptions, or an item that C23 makes optional and this target does not provide. [COVERAGE.md](COVERAGE.md) lists them all, each with its labs or the reason that none shows it, and the changes of Annex M.2 with their labs. `pnpm labs --markdown` writes it, and `pnpm test` checks that it is up to date.
 
 ## Layout of a lab
 

@@ -2,11 +2,11 @@
 
 C23 library functions that wasi-libc does not have yet, packaged as an overlay of small units, each of which can be removed on its own once the C library provides it.
 
-The overlay sits beside the C library of a Clang toolchain for WebAssembly (`wasm32-wasip1`): extra headers, and a small static library linked before the C library. A program compiled as C23 or C2y then gets `<stdbit.h>`, `printf("%b")`, `memset_explicit`, the new `<math.h>` functions and the other additions that [INVENTORY.md](INVENTORY.md) lists, while a program compiled as C17 or earlier builds to the same bytes as without it. Every unit is tested in C23 and C2y, and 71 [C23 labs](labs/README.md) show, and test, what C23 added.
+The overlay sits beside the C library of a Clang toolchain for WebAssembly (`wasm32-wasip1`): extra headers, and a small static library linked before the C library. A program compiled as C23 or C2y then gets `<stdbit.h>`, `printf("%b")`, `memset_explicit`, the new `<math.h>` functions and the other additions that [INVENTORY.md](INVENTORY.md) lists, while a program compiled as C17 or earlier builds to the same bytes as without it. Every unit is tested in C23 and C2y, and 77 [C23 labs](labs/README.md) show, and test, what C23 added.
 
 **Status:** version 1.0.0 ([CHANGELOG.md](CHANGELOG.md)), built and checked for the C library of `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`). Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)) compiles C23 programs with it. Its checks also run with musl, natively on 64-bit Arm Linux ([Other C libraries](#other-c-libraries)).
 
-**Tasks:** the module was built as REL-01a, REL-01b and REL-01c, its labs as REL-12, and it moved here as REL-11, all in [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md), which also plans what comes next.
+**Tasks:** the module was built as REL-01a, REL-01b, REL-01c and REL-01d, its labs as REL-12, and it moved here as REL-11, all in [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md), which also plans what comes next.
 
 ## Why it exists
 
@@ -16,7 +16,7 @@ It is an **overlay**: extra headers and a small static library that sit beside t
 
 ## What it provides
 
-[INVENTORY.md](INVENTORY.md) lists all 145 C23 library items this module tracks, with each one's status in the pinned C library, with the overlay, and the unit or planned task that covers it. Summary for `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`):
+[INVENTORY.md](INVENTORY.md) lists all 149 C23 library items this module tracks, with each one's status in the pinned C library, with the overlay, and the unit that covers it. Summary for `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`):
 
 | Unit                                             | Adds                                                                                                                                                             | Kind                         |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
@@ -47,12 +47,15 @@ It is an **overlay**: extra headers and a small static library that sit beside t
 | [`tgmath-bit-precise`](units/tgmath-bit-precise) | bit-precise integer arguments, `_BitInt(N)`, for the 60 type-generic macros that `<tgmath.h>` had before C23, such as `sin` and `pow`                            | Changed macros               |
 | [`math-version`](units/math-version)             | `__STDC_VERSION_MATH_H__`, which tells a program that `<math.h>` has everything C23 requires                                                                     | Version macro                |
 | [`tgmath-version`](units/tgmath-version)         | `__STDC_VERSION_TGMATH_H__`, which tells a program that `<tgmath.h>` has everything C23 requires                                                                 | Version macro                |
+| [`search-const`](units/search-const)             | `memchr`, `strchr`, `strpbrk`, `strrchr`, `strstr`, `bsearch` and the five `wcs…` and `wmemchr` searches return a pointer to `const` when they are given one     | Changed result types         |
+| [`uchar-char8`](units/uchar-char8)               | `char8_t`, `mbrtoc8` and `c8rtomb` in `<uchar.h>`                                                                                                                | New type and functions       |
+| [`assert-variadic`](units/assert-variadic)       | `assert(...)` with commas outside parentheses, as in `assert((int[2]){1, 2}[1] == 2)`                                                                            | Changed macro                |
+| [`fenv-modes`](units/fenv-modes)                 | `fesetexcept`, `fetestexceptflag`, `fegetmode`, `fesetmode`, `femode_t` and `FE_DFL_MODE` in `<fenv.h>`                                                          | New functions                |
+| [`header-versions`](units/header-versions)       | `__STDC_VERSION_*_H__` for the 16 other headers that C23 changed, from `<assert.h>` to `<wchar.h>`                                                               | Version macros               |
 
 "Declarations only" means the C library already contains the function but declares it only for POSIX or GNU programs, so a strict `-std=c23` program cannot call it. "Changed macros" means the unit changes what macros of the C library's own header do, where C23 requires it, and nothing else. A "Version macro" unit defines a header's `__STDC_VERSION_*_H__` macro once the C library and the other units give the header everything C23 requires of it, which `pnpm check` verifies.
 
-Still missing, and planned as a separate task in Klisson's checklist:
-
-- **REL-01d** — `char8_t`, `mbrtoc8`, `c8rtomb`; `const`-preserving `strchr`, `bsearch`, `wcschr` and relatives; `assert(...)` with commas; the new `<fenv.h>` functions; and the `__STDC_VERSION_*_H__` macros of headers that become complete.
+With these units, the C library has every C23 item that the standard requires and this target can have. One is still missing: `__STDC_VERSION_SETJMP_H__`, since the pinned toolchain's `<setjmp.h>` only gives an error (`setjmp` needs WebAssembly exceptions, which the toolchain leaves off). `TIME_MONOTONIC` and its relatives are optional in C23 and not planned.
 
 `totalorder`, `totalordermag`, `getpayload`, `setpayload` and `setpayloadsig` are not planned. C23 declares them only for implementations that define `__STDC_IEC_60559_BFP__` and programs that define `__STDC_WANT_IEC_60559_EXT__` (Annex F). This target defines neither, because WebAssembly has no floating-point exceptions or rounding modes. Apart from them, and from the decimal and `_FloatN` functions, which C23 also makes optional, the overlay gives `<math.h>` everything C23 lists.
 
@@ -410,6 +413,9 @@ A published release is never changed: a fix gets a new version. A project that u
 - **`asinpil`, `acospil`, `atanpil` and `atan2pil` are within 2 ulps, not correctly rounded.** They divide the C library's `asinl`, `acosl`, `atanl` and `atan2l` by π, and keep those functions' error: up to 1.75 ulps in the tests. Every other π function, including the `float` and `double` forms of these four, is within 0.501 ulp and correctly rounded in almost every case. Correctly rounded `long double` forms would need their own approximations of the arc functions; they can come later if a course needs them.
 - **The C library's `fma` loses the sign of a zero when the product underflows.** `fma(-0x1p-600, 0x1p-600, 0.0)` returns +0, where the exact result is negative and rounds to −0 (glibc gives −0). C23 did not change `fma`, so this module leaves it as it is; the narrowing `ffma`, `ffmal` and `dfmal` do not depend on it. Not reported upstream yet.
 - **`call_once` for one thread.** The unit defines `call_once` for `wasm32-wasip1` only, where wasi-libc lacks it and programs have one thread, so it is not safe for threads. With musl, which defines its own, safe for threads, the unit only declares it in `<stdlib.h>`.
+- **The searches are macros in C23.** `strchr`, `bsearch` and the other nine keep the `const` of their argument through a macro of the same name, as C23 allows and glibc 2.43 does. So a comma in an argument needs parentheses around it when it has none: `bsearch((&(struct item){"x", 1}), …)`. `&strchr` and `(strchr)(s, c)` reach the function itself.
+- **`fegetmode` and `fesetmode` handle the rounding direction only**, the one control mode that musl knows. WebAssembly always rounds to nearest and has no exception flags, so there `FE_ALL_EXCEPT` is 0, and Clang refuses `#pragma STDC FENV_ACCESS` and `#pragma STDC FENV_ROUND`.
+- **`mbrtoc8` and `c8rtomb` follow the locale**, as all conversions of multibyte characters do. A program starts in the `"C"` locale, which has only the basic characters: call `setlocale(LC_CTYPE, "C.UTF-8")` first to convert others.
 - **Checked under Node.js.** The checks run the programs with Node.js's WebAssembly engine and `@bjorn3/browser_wasi_shim`, the WASI host of Klisson's browser IDE (with musl, as native programs). Klisson's own browser tests build and run a strict C23 `<stdbit.h>` program with the overlay in Chromium, Firefox and WebKit.
 - **Not everything can be checked automatically.** [CONFORMANCE.md](CONFORMANCE.md#what-the-checks-cannot-prove) lists what the checks cannot prove, such as `restrict` qualifiers (reviewed by hand) and undefined behaviour.
 - **Clang 21 does not know `%wN` and `%wfN` yet.** With `-Wformat` (part of `-Wall`) it warns about every `%w32d`, and `-Werror` turns the warning into an error, although the program is valid C23 and runs correctly. Support is pending upstream (llvm-project pull request 199991); until a Clang with it is pinned, the IDE should explain this warning rather than hide it. `%b`, `%B` and the `PRIb`/`SCNb` macros are already checked correctly.

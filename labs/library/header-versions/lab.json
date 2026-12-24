@@ -1,9 +1,25 @@
 {
   "title": "__STDC_VERSION_MATH_H__ and the other header versions: test whether a header is complete",
   "library": [
+    "__STDC_VERSION_ASSERT_H__",
+    "__STDC_VERSION_COMPLEX_H__",
+    "__STDC_VERSION_FENV_H__",
+    "__STDC_VERSION_FLOAT_H__",
+    "__STDC_VERSION_INTTYPES_H__",
+    "__STDC_VERSION_LIMITS_H__",
+    "__STDC_VERSION_MATH_H__",
+    "__STDC_VERSION_STDARG_H__",
+    "__STDC_VERSION_STDATOMIC_H__",
     "__STDC_VERSION_STDBIT_H__",
     "__STDC_VERSION_STDCKDINT_H__",
-    "__STDC_VERSION_MATH_H__",
-    "__STDC_VERSION_TGMATH_H__"
+    "__STDC_VERSION_STDDEF_H__",
+    "__STDC_VERSION_STDINT_H__",
+    "__STDC_VERSION_STDIO_H__",
+    "__STDC_VERSION_STDLIB_H__",
+    "__STDC_VERSION_STRING_H__",
+    "__STDC_VERSION_TGMATH_H__",
+    "__STDC_VERSION_TIME_H__",
+    "__STDC_VERSION_UCHAR_H__",
+    "__STDC_VERSION_WCHAR_H__"
   ]
 }

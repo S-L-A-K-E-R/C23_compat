@@ -1,0 +1,2 @@
+11 searches: types, results and one evaluation; 600 byte values compared
+0 failures

@@ -31,12 +31,12 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<string.h>` | memccpy | hidden | provided | [string-posix-names](units/string-posix-names) |  |
 | `<string.h>` | strdup | provided | provided |  |  |
 | `<string.h>` | strndup | hidden | provided | [string-posix-names](units/string-posix-names) |  |
-| `<string.h>` | memchr keeps const | missing | missing |  | REL-01d |
-| `<string.h>` | strchr keeps const | missing | missing |  | REL-01d |
-| `<string.h>` | strpbrk keeps const | missing | missing |  | REL-01d |
-| `<string.h>` | strrchr keeps const | missing | missing |  | REL-01d |
-| `<string.h>` | strstr keeps const | missing | missing |  | REL-01d |
-| `<string.h>` | \_\_STDC\_VERSION\_STRING\_H\_\_ | missing | missing |  | REL-01d |
+| `<string.h>` | memchr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<string.h>` | strchr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<string.h>` | strpbrk keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<string.h>` | strrchr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<string.h>` | strstr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<string.h>` | \_\_STDC\_VERSION\_STRING\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdlib.h>` | free\_sized | missing | provided | [free_sized](units/free_sized) |  |
 | `<stdlib.h>` | free\_aligned\_sized | missing | provided | [free_sized](units/free_sized) |  |
 | `<stdlib.h>` | memalignment | missing | provided | [memalignment](units/memalignment) |  |
@@ -45,8 +45,8 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<stdlib.h>` | strfroml | missing | provided | [strfrom](units/strfrom) |  |
 | `<stdlib.h>` | call\_once, once\_flag, ONCE\_FLAG\_INIT in \<stdlib.h\> | missing | provided | [call_once](units/call_once) |  |
 | `<stdlib.h>` | strtol family reads 0b | missing | provided | [strtol-binary](units/strtol-binary) | REL-01b |
-| `<stdlib.h>` | bsearch keeps const | missing | missing |  | REL-01d |
-| `<stdlib.h>` | \_\_STDC\_VERSION\_STDLIB\_H\_\_ | missing | missing |  | REL-01d |
+| `<stdlib.h>` | bsearch keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<stdlib.h>` | \_\_STDC\_VERSION\_STDLIB\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdio.h>` | printf %b | missing | provided | [printf-c23](units/printf-c23) | REL-01b |
 | `<stdio.h>` | printf %B | missing | provided | [printf-c23](units/printf-c23) | REL-01b |
 | `<stdio.h>` | printf %wN | missing | provided | [printf-c23](units/printf-c23) | REL-01b |
@@ -55,29 +55,30 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<stdio.h>` | scanf %i reads 0b | missing | provided | [scanf-c23](units/scanf-c23) | REL-01b |
 | `<stdio.h>` | scanf %wN and %wfN | missing | provided | [scanf-c23](units/scanf-c23) | REL-01b |
 | `<stdio.h>` | \_PRINTF\_NAN\_LEN\_MAX | missing | provided | [printf-c23](units/printf-c23) | REL-01b |
-| `<stdio.h>` | \_\_STDC\_VERSION\_STDIO\_H\_\_ | missing | missing |  | REL-01d |
+| `<stdio.h>` | \_\_STDC\_VERSION\_STDIO\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<inttypes.h>` | PRIb and PRIB macros | missing | provided | [inttypes-binary](units/inttypes-binary) | REL-01b |
 | `<inttypes.h>` | SCNb macros | missing | provided | [inttypes-binary](units/inttypes-binary) | REL-01b |
 | `<inttypes.h>` | strtoimax and strtoumax read 0b | missing | provided | [strtol-binary](units/strtol-binary) | REL-01b |
+| `<inttypes.h>` | \_\_STDC\_VERSION\_INTTYPES\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<time.h>` | gmtime\_r | hidden | provided | [time-posix-names](units/time-posix-names) |  |
 | `<time.h>` | localtime\_r | hidden | provided | [time-posix-names](units/time-posix-names) |  |
 | `<time.h>` | timegm | hidden | provided | [time-posix-names](units/time-posix-names) |  |
 | `<time.h>` | timespec\_getres | missing | provided | [timespec_getres](units/timespec_getres) |  |
 | `<time.h>` | strftime %Ob and %OB | provided | provided |  |  |
 | `<time.h>` | TIME\_MONOTONIC, TIME\_ACTIVE, TIME\_THREAD\_ACTIVE | missing | missing |  | optional |
-| `<time.h>` | \_\_STDC\_VERSION\_TIME\_H\_\_ | missing | missing |  | REL-01d |
-| `<uchar.h>` | char8\_t | missing | missing |  | REL-01d |
-| `<uchar.h>` | mbrtoc8, c8rtomb | missing | missing |  | REL-01d |
-| `<uchar.h>` | \_\_STDC\_VERSION\_UCHAR\_H\_\_ | missing | missing |  | REL-01d |
+| `<time.h>` | \_\_STDC\_VERSION\_TIME\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<uchar.h>` | char8\_t | missing | provided | [uchar-char8](units/uchar-char8) |  |
+| `<uchar.h>` | mbrtoc8, c8rtomb | missing | provided | [uchar-char8](units/uchar-char8) |  |
+| `<uchar.h>` | \_\_STDC\_VERSION\_UCHAR\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<wchar.h>` | wcstol family reads 0b | missing | provided | [strtol-binary](units/strtol-binary) | REL-01b |
 | `<wchar.h>` | wprintf %b | missing | provided | [printf-c23](units/printf-c23) | REL-01b |
 | `<wchar.h>` | wscanf %b | missing | provided | [scanf-c23](units/scanf-c23) | REL-01b |
-| `<wchar.h>` | wcschr keeps const | missing | missing |  | REL-01d |
-| `<wchar.h>` | wcspbrk keeps const | missing | missing |  | REL-01d |
-| `<wchar.h>` | wcsrchr keeps const | missing | missing |  | REL-01d |
-| `<wchar.h>` | wcsstr keeps const | missing | missing |  | REL-01d |
-| `<wchar.h>` | wmemchr keeps const | missing | missing |  | REL-01d |
-| `<wchar.h>` | \_\_STDC\_VERSION\_WCHAR\_H\_\_ | missing | missing |  | REL-01d |
+| `<wchar.h>` | wcschr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<wchar.h>` | wcspbrk keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<wchar.h>` | wcsrchr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<wchar.h>` | wcsstr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<wchar.h>` | wmemchr keeps const | missing | provided | [search-const](units/search-const) |  |
+| `<wchar.h>` | \_\_STDC\_VERSION\_WCHAR\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<math.h>` | acospi | missing | provided | [math-pi](units/math-pi) | REL-01c |
 | `<math.h>` | asinpi | missing | provided | [math-pi](units/math-pi) | REL-01c |
 | `<math.h>` | atanpi | missing | provided | [math-pi](units/math-pi) | REL-01c |
@@ -133,28 +134,31 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<tgmath.h>` | conj of a real argument | missing | provided | [tgmath-conj-real](units/tgmath-conj-real) | REL-01c |
 | `<math.h>` | \_\_STDC\_VERSION\_MATH\_H\_\_ | missing | provided | [math-version](units/math-version) | REL-01c |
 | `<tgmath.h>` | \_\_STDC\_VERSION\_TGMATH\_H\_\_ | missing | provided | [tgmath-version](units/tgmath-version) | REL-01c |
-| `<fenv.h>` | fesetexcept, fetestexceptflag | missing | missing |  | REL-01d |
-| `<fenv.h>` | fegetmode, fesetmode, femode\_t, FE\_DFL\_MODE | missing | missing |  | REL-01d |
-| `<fenv.h>` | \_\_STDC\_VERSION\_FENV\_H\_\_ | missing | missing |  | REL-01d |
-| `<assert.h>` | assert(...) takes commas | missing | missing |  | REL-01d |
-| `<assert.h>` | \_\_STDC\_VERSION\_ASSERT\_H\_\_ | missing | missing |  | REL-01d |
+| `<fenv.h>` | fesetexcept, fetestexceptflag | missing | provided | [fenv-modes](units/fenv-modes) |  |
+| `<fenv.h>` | fegetmode, fesetmode, femode\_t, FE\_DFL\_MODE | missing | provided | [fenv-modes](units/fenv-modes) |  |
+| `<fenv.h>` | \_\_STDC\_VERSION\_FENV\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<assert.h>` | assert(...) takes commas | missing | provided | [assert-variadic](units/assert-variadic) |  |
+| `<assert.h>` | \_\_STDC\_VERSION\_ASSERT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stddef.h>` | nullptr\_t | provided | provided |  |  |
 | `<stddef.h>` | unreachable | provided | provided |  |  |
-| `<stddef.h>` | \_\_STDC\_VERSION\_STDDEF\_H\_\_ | missing | missing |  | REL-01d |
+| `<stddef.h>` | \_\_STDC\_VERSION\_STDDEF\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdarg.h>` | va\_start with one argument | provided | provided |  |  |
-| `<stdarg.h>` | \_\_STDC\_VERSION\_STDARG\_H\_\_ | missing | missing |  | REL-01d |
+| `<stdarg.h>` | \_\_STDC\_VERSION\_STDARG\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<limits.h>` | BITINT\_MAXWIDTH and \*\_WIDTH in \<limits.h\> | provided | provided |  |  |
-| `<limits.h>` | \_\_STDC\_VERSION\_LIMITS\_H\_\_ | missing | missing |  | REL-01d |
+| `<limits.h>` | \_\_STDC\_VERSION\_LIMITS\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdint.h>` | \*\_WIDTH in \<stdint.h\> | missing | provided | [stdint-widths](units/stdint-widths) |  |
-| `<stdint.h>` | \_\_STDC\_VERSION\_STDINT\_H\_\_ | missing | missing |  | REL-01d |
+| `<stdint.h>` | \_\_STDC\_VERSION\_STDINT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<float.h>` | FLT\_SNAN, DBL\_SNAN, LDBL\_SNAN | missing | provided | [float-snan](units/float-snan) | REL-01c |
 | `<float.h>` | FLT\_IS\_IEC\_60559, DBL\_IS\_IEC\_60559, LDBL\_IS\_IEC\_60559 | missing | provided | [float-snan](units/float-snan) | REL-01c |
 | `<float.h>` | FLT\_NORM\_MAX, DBL\_NORM\_MAX, LDBL\_NORM\_MAX | provided | provided |  |  |
 | `<float.h>` | INFINITY and NAN in \<float.h\> | provided | provided |  |  |
-| `<float.h>` | \_\_STDC\_VERSION\_FLOAT\_H\_\_ | missing | missing |  | REL-01d |
+| `<float.h>` | \_\_STDC\_VERSION\_FLOAT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdatomic.h>` | atomic\_char8\_t, ATOMIC\_CHAR8\_T\_LOCK\_FREE | provided | provided |  |  |
+| `<stdatomic.h>` | \_\_STDC\_VERSION\_STDATOMIC\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdckdint.h>` | ckd\_add, ckd\_sub, ckd\_mul | provided | provided |  |  |
 | `<stdckdint.h>` | \_\_STDC\_VERSION\_STDCKDINT\_H\_\_ | provided | provided |  |  |
+| `<complex.h>` | \_\_STDC\_VERSION\_COMPLEX\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<setjmp.h>` | \_\_STDC\_VERSION\_SETJMP\_H\_\_ | missing | missing |  | a toolchain with WebAssembly exceptions |
 
 ## With musl
 

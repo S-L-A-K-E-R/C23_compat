@@ -1,0 +1,70 @@
+{
+  "faults": [
+    {
+      "fault": "char8_t is char",
+      "file": "extends/uchar.h",
+      "replace": "typedef unsigned char char8_t;",
+      "with": "typedef char char8_t;"
+    },
+    {
+      "fault": "mbrtoc8 gives the waiting code units in the wrong order",
+      "file": "src/mbrtoc8.c",
+      "replace": "(state >> 6 * waiting & 0x3F)",
+      "with": "(state >> 6 * (((state >> WAITING_SHIFT) - 1) - waiting) & 0x3F)"
+    },
+    {
+      "fault": "mbrtoc8 returns the number of bytes again for each next code unit",
+      "file": "src/mbrtoc8.c",
+      "replace": "return (size_t)-3;",
+      "with": "return 1;"
+    },
+    {
+      "fault": "mbrtoc8 stores through pc8 when s is null",
+      "file": "src/mbrtoc8.c",
+      "replace": "    pc8 = nullptr;\n",
+      "with": ""
+    },
+    {
+      "fault": "mbrtoc8 encodes the bytes of the C locale as surrogates",
+      "file": "src/mbrtoc8.c",
+      "replace": "(c >= 0xD800 && c < 0xE000) || c > 0x10FFFF",
+      "with": "c > 0x10FFFF"
+    },
+    {
+      "fault": "c8rtomb accepts overlong three-unit forms",
+      "file": "src/c8rtomb.c",
+      "replace": "value >= 0x800 >> 6 && ",
+      "with": ""
+    },
+    {
+      "fault": "c8rtomb accepts surrogates",
+      "file": "src/c8rtomb.c",
+      "replace": " && !(value >= 0xD800 >> 6 && value < 0xE000 >> 6)",
+      "with": ""
+    },
+    {
+      "fault": "c8rtomb accepts characters above U+10FFFF",
+      "file": "src/c8rtomb.c",
+      "replace": " && value <= 0x10FFFF >> 12",
+      "with": ""
+    },
+    {
+      "fault": "c8rtomb accepts 0xC0 and 0xC1",
+      "file": "src/c8rtomb.c",
+      "replace": "c8 < 0xC2",
+      "with": "c8 < 0xC0"
+    },
+    {
+      "fault": "c8rtomb ignores a missing continuation",
+      "file": "src/c8rtomb.c",
+      "replace": "(c8 & 0xC0) != 0x80",
+      "with": "false"
+    },
+    {
+      "fault": "c8rtomb with a null s does not test for an unfinished character",
+      "file": "src/c8rtomb.c",
+      "replace": "    c8 = 0;\n",
+      "with": "    return 1;\n"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "faults": [
+    {
+      "fault": "fesetexcept accepts bits that are no exception",
+      "file": "src/fenv.c",
+      "replace": "  if ((excepts & ~FE_ALL_EXCEPT) != 0) return -1;\n",
+      "with": ""
+    },
+    {
+      "fault": "fesetexcept refuses to set nothing",
+      "file": "src/fenv.c",
+      "replace": "if (excepts == 0) return 0;",
+      "with": "if (excepts == 0) return -1;"
+    },
+    {
+      "fault": "fetestexceptflag tests every exception",
+      "file": "src/fenv.c",
+      "replace": "(int)*flags & excepts & FE_ALL_EXCEPT",
+      "with": "excepts"
+    },
+    {
+      "fault": "fegetmode reports a failure",
+      "file": "src/fenv.c",
+      "replace": "mode->__rounding < 0 ? -1 : 0",
+      "with": "mode->__rounding <= 0 ? -1 : 0"
+    },
+    {
+      "fault": "fesetmode reads through FE_DFL_MODE",
+      "file": "src/fenv.c",
+      "replace": "mode == FE_DFL_MODE ? FE_TONEAREST : mode->__rounding",
+      "with": "mode->__rounding"
+    },
+    {
+      "fault": "FE_DFL_MODE points to non-const",
+      "file": "extends/fenv.h",
+      "replace": "((const femode_t *)-1)",
+      "with": "((femode_t *)-1)"
+    }
+  ]
+}

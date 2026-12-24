@@ -1,0 +1,23 @@
+10 code units
+61 writes 1
+C3 writes 0
+A9 writes 2
+E2 writes 0
+82 writes 0
+AC writes 3
+F0 writes 0
+9F writes 0
+8D writes 0
+80 writes 4
+00 writes 1
+read 1: 61
+read 2: C3
+ then A9
+read 3: E2
+ then 82
+ then AC
+read 4: F0
+ then 9F
+ then 8D
+ then 80
+the same text: yes
