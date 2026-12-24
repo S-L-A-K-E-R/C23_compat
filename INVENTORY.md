@@ -36,7 +36,7 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<string.h>` | strpbrk keeps const | missing | provided | [search-const](units/search-const) |  |
 | `<string.h>` | strrchr keeps const | missing | provided | [search-const](units/search-const) |  |
 | `<string.h>` | strstr keeps const | missing | provided | [search-const](units/search-const) |  |
-| `<string.h>` | \_\_STDC\_VERSION\_STRING\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<string.h>` | \_\_STDC\_VERSION\_STRING\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<stdlib.h>` | free\_sized | missing | provided | [free_sized](units/free_sized) |  |
 | `<stdlib.h>` | free\_aligned\_sized | missing | provided | [free_sized](units/free_sized) |  |
 | `<stdlib.h>` | memalignment | missing | provided | [memalignment](units/memalignment) |  |
@@ -141,18 +141,18 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<assert.h>` | \_\_STDC\_VERSION\_ASSERT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stddef.h>` | nullptr\_t | provided | provided |  |  |
 | `<stddef.h>` | unreachable | provided | provided |  |  |
-| `<stddef.h>` | \_\_STDC\_VERSION\_STDDEF\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<stddef.h>` | \_\_STDC\_VERSION\_STDDEF\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<stdarg.h>` | va\_start with one argument | provided | provided |  |  |
-| `<stdarg.h>` | \_\_STDC\_VERSION\_STDARG\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<stdarg.h>` | \_\_STDC\_VERSION\_STDARG\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<limits.h>` | BITINT\_MAXWIDTH and \*\_WIDTH in \<limits.h\> | provided | provided |  |  |
-| `<limits.h>` | \_\_STDC\_VERSION\_LIMITS\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<limits.h>` | \_\_STDC\_VERSION\_LIMITS\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<stdint.h>` | \*\_WIDTH in \<stdint.h\> | missing | provided | [stdint-widths](units/stdint-widths) |  |
 | `<stdint.h>` | \_\_STDC\_VERSION\_STDINT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<float.h>` | FLT\_SNAN, DBL\_SNAN, LDBL\_SNAN | missing | provided | [float-snan](units/float-snan) | REL-01c |
 | `<float.h>` | FLT\_IS\_IEC\_60559, DBL\_IS\_IEC\_60559, LDBL\_IS\_IEC\_60559 | missing | provided | [float-snan](units/float-snan) | REL-01c |
 | `<float.h>` | FLT\_NORM\_MAX, DBL\_NORM\_MAX, LDBL\_NORM\_MAX | provided | provided |  |  |
 | `<float.h>` | INFINITY and NAN in \<float.h\> | provided | provided |  |  |
-| `<float.h>` | \_\_STDC\_VERSION\_FLOAT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
+| `<float.h>` | \_\_STDC\_VERSION\_FLOAT\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<stdatomic.h>` | atomic\_char8\_t, ATOMIC\_CHAR8\_T\_LOCK\_FREE | provided | provided |  |  |
 | `<stdatomic.h>` | \_\_STDC\_VERSION\_STDATOMIC\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
 | `<stdckdint.h>` | ckd\_add, ckd\_sub, ckd\_mul | provided | provided |  |  |
@@ -162,7 +162,7 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 
 ## With musl
 
-The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](README.md#other-c-libraries) says. These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. The overlay for musl leaves out [tgmath-bit-precise](units/tgmath-bit-precise) and [tgmath-conj-real](units/tgmath-conj-real), whose items musl provides.
+The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](README.md#other-c-libraries) says. These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. The overlay for musl leaves out [tgmath-bit-precise](units/tgmath-bit-precise) and [tgmath-conj-real](units/tgmath-conj-real), whose items musl provides. It also leaves out [header-versions-wasi](units/header-versions-wasi), whose version macros would announce headers that are complete with wasi-libc, but not with musl.
 
 | Header | Item | musl | With overlay | Unit | Why |
 | --- | --- | --- | --- | --- | --- |

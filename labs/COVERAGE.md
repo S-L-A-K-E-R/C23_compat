@@ -137,7 +137,7 @@ Which [labs](README.md) show each C23 addition: every feature of the language th
 | strpbrk keeps const | 7.26 | unit [search-const](../units/search-const) | [search-const](library/search-const) |  |
 | strrchr keeps const | 7.26 | unit [search-const](../units/search-const) | [search-const](library/search-const) |  |
 | strstr keeps const | 7.26 | unit [search-const](../units/search-const) | [search-const](library/search-const) |  |
-| \_\_STDC\_VERSION\_STRING\_H\_\_ | 7.26 | unit [header-versions](../units/header-versions) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
+| \_\_STDC\_VERSION\_STRING\_H\_\_ | 7.26 | unit [header-versions-wasi](../units/header-versions-wasi) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
 
 ### `<stdlib.h>`
 
@@ -297,21 +297,21 @@ Which [labs](README.md) show each C23 addition: every feature of the language th
 | --- | --- | --- | --- | --- |
 | nullptr\_t | 7.21 | toolchain | [nullptr](language/nullptr) |  |
 | unreachable | 7.21 | toolchain | [unreachable](library/unreachable) |  |
-| \_\_STDC\_VERSION\_STDDEF\_H\_\_ | 7.21 | unit [header-versions](../units/header-versions) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
+| \_\_STDC\_VERSION\_STDDEF\_H\_\_ | 7.21 | unit [header-versions-wasi](../units/header-versions-wasi) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
 
 ### `<stdarg.h>`
 
 | Item | Clause | Provided by | Labs | Notes |
 | --- | --- | --- | --- | --- |
 | va\_start with one argument | 7.16 | toolchain | [variadic-functions](language/variadic-functions) |  |
-| \_\_STDC\_VERSION\_STDARG\_H\_\_ | 7.16 | unit [header-versions](../units/header-versions) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
+| \_\_STDC\_VERSION\_STDARG\_H\_\_ | 7.16 | unit [header-versions-wasi](../units/header-versions-wasi) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
 
 ### `<limits.h>`
 
 | Item | Clause | Provided by | Labs | Notes |
 | --- | --- | --- | --- | --- |
 | BITINT\_MAXWIDTH and \*\_WIDTH in \<limits.h\> | 7.10 | toolchain | [bitint](language/bitint), [twos-complement](language/twos-complement) |  |
-| \_\_STDC\_VERSION\_LIMITS\_H\_\_ | 7.10 | unit [header-versions](../units/header-versions) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
+| \_\_STDC\_VERSION\_LIMITS\_H\_\_ | 7.10 | unit [header-versions-wasi](../units/header-versions-wasi) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
 
 ### `<stdint.h>`
 
@@ -328,7 +328,7 @@ Which [labs](README.md) show each C23 addition: every feature of the language th
 | FLT\_IS\_IEC\_60559, DBL\_IS\_IEC\_60559, LDBL\_IS\_IEC\_60559 | 7.7 | unit [float-snan](../units/float-snan) | [float-characteristics](library/float-characteristics) |  |
 | FLT\_NORM\_MAX, DBL\_NORM\_MAX, LDBL\_NORM\_MAX | 7.7 | toolchain | [float-characteristics](library/float-characteristics) |  |
 | INFINITY and NAN in \<float.h\> | 7.7 | toolchain | [float-characteristics](library/float-characteristics) |  |
-| \_\_STDC\_VERSION\_FLOAT\_H\_\_ | 7.7 | unit [header-versions](../units/header-versions) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
+| \_\_STDC\_VERSION\_FLOAT\_H\_\_ | 7.7 | unit [header-versions-wasi](../units/header-versions-wasi) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
 
 ### `<stdatomic.h>`
 

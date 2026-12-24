@@ -233,10 +233,10 @@ The power functions `compoundn`, `pown`, `powr`, `rootn` and `rsqrt` share the u
 - B: every set of the exceptions and every rounding direction that the target has. On WebAssembly that is no exception and one direction; with musl on 64-bit Arm, five exceptions and four directions, and calculations that follow the mode.
 - C: what can be seen in the default environment is the same as with glibc.
 
-### header-versions — `__STDC_VERSION_*_H__` of 16 headers
+### header-versions and header-versions-wasi — `__STDC_VERSION_*_H__` of 16 headers
 
 - B: each macro expands to exactly `202311L` and works in `#if`. A header that only takes `size_t` or `NULL` from `<stddef.h>` does not define its macro.
-- L: `pnpm check` refuses the macro of a header while an item that C23 requires of it is missing.
+- L: `pnpm check` refuses the macro of a header while an item that C23 requires of it is missing. With musl, `<float.h>`, `<limits.h>`, `<stdarg.h>`, `<stddef.h>` and `<string.h>` still lack some, so their macros are in a unit of their own, `header-versions-wasi`, which the overlay for musl leaves out.
 - The names come from glibc's and GCC's current headers and from the C++ paper [P3348R3](https://wg21.link/p3348r3), which lists C23's, as the ISO text was not available.
 - No C: glibc 2.39 defines none of them.
 

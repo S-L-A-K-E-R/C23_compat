@@ -19,39 +19,15 @@
       "with": ""
     },
     {
-      "fault": "no __STDC_VERSION_FLOAT_H__ macro",
-      "file": "extends/float.h",
-      "replace": "#define __STDC_VERSION_FLOAT_H__ 202311L\n",
-      "with": ""
-    },
-    {
       "fault": "no __STDC_VERSION_INTTYPES_H__ macro",
       "file": "extends/inttypes.h",
       "replace": "#define __STDC_VERSION_INTTYPES_H__ 202311L\n",
       "with": ""
     },
     {
-      "fault": "no __STDC_VERSION_LIMITS_H__ macro",
-      "file": "extends/limits.h",
-      "replace": "#define __STDC_VERSION_LIMITS_H__ 202311L\n",
-      "with": ""
-    },
-    {
-      "fault": "no __STDC_VERSION_STDARG_H__ macro",
-      "file": "extends/stdarg.h",
-      "replace": "#define __STDC_VERSION_STDARG_H__ 202311L\n",
-      "with": ""
-    },
-    {
       "fault": "no __STDC_VERSION_STDATOMIC_H__ macro",
       "file": "extends/stdatomic.h",
       "replace": "#define __STDC_VERSION_STDATOMIC_H__ 202311L\n",
-      "with": ""
-    },
-    {
-      "fault": "no __STDC_VERSION_STDDEF_H__ macro",
-      "file": "extends/stddef.h",
-      "replace": "#define __STDC_VERSION_STDDEF_H__ 202311L\n",
       "with": ""
     },
     {
@@ -70,12 +46,6 @@
       "fault": "no __STDC_VERSION_STDLIB_H__ macro",
       "file": "extends/stdlib.h",
       "replace": "#define __STDC_VERSION_STDLIB_H__ 202311L\n",
-      "with": ""
-    },
-    {
-      "fault": "no __STDC_VERSION_STRING_H__ macro",
-      "file": "extends/string.h",
-      "replace": "#define __STDC_VERSION_STRING_H__ 202311L\n",
       "with": ""
     },
     {
@@ -107,12 +77,6 @@
       "file": "extends/time.h",
       "replace": "_H__ 202311L",
       "with": "_H__ 201710L"
-    },
-    {
-      "fault": "__STDC_VERSION_STDDEF_H__ comes with a part of <stddef.h>",
-      "file": "extends/stddef.h",
-      "replace": "defined(offsetof) && ",
-      "with": ""
     }
   ]
 }

@@ -64,7 +64,11 @@ describe("inventory", () => {
   });
 
   it("gives every gap of musl a unit, a planned task or a note", () => {
-    const provided = new Set(unitsFor(units, "musl").units.flatMap((unit) => unit.provides));
+    const { units: used, early } = unitsFor(units, "musl");
+    // A version macro waits for the rest of its header.
+    const provided = new Set(
+      [...used, ...early.map(({ unit }) => unit)].flatMap((unit) => unit.provides),
+    );
     const unplanned = INVENTORY.filter(
       (item) =>
         statusWith(item, "musl") !== "provided" &&
@@ -140,7 +144,9 @@ describe("units", () => {
     for (const { unit, has } of musl.skipped) {
       expect(has, unit.id).toEqual(unit.provides);
     }
-    expect([...musl.units, ...musl.skipped.map(({ unit }) => unit)].length).toBe(units.length);
+    expect(wasi.early).toEqual([]);
+    expect(musl.early.map(({ unit }) => unit.id)).toEqual(["header-versions-wasi"]);
+    expect(musl.units.length + musl.skipped.length + musl.early.length).toBe(units.length);
   });
 
   it("leave out a unit for a C library that has its items, and refuse a unit that mixes both", () => {
@@ -153,6 +159,7 @@ describe("units", () => {
     expect(unitsFor([conj], "musl")).toEqual({
       units: [],
       skipped: [{ unit: conj, has: ["conj of a real argument"] }],
+      early: [],
       problems: [],
     });
     const selection = unitsFor([mixed], "musl");
@@ -161,6 +168,15 @@ describe("units", () => {
     expect(selection.problems[0]).toMatch(
       /units\/mixed provides "conj of a real argument", which musl has/,
     );
+  });
+
+  it("leave out version macros of headers that a C library has not completed", () => {
+    // musl's own <stddef.h> has neither nullptr_t nor unreachable (inventory.ts).
+    const version = fakeUnit("version", { provides: ["__STDC_VERSION_STDDEF_H__"] });
+    expect(unitsFor([version], "wasi-libc").units).toEqual([version]);
+    const musl = unitsFor([version], "musl");
+    expect(musl.units).toEqual([]);
+    expect(musl.early).toEqual([{ unit: version, lacks: ["nullptr_t", "unreachable"] }]);
   });
 
   it("expect a target's own output where they have one", () => {

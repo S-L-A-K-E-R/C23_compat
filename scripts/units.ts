@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INVENTORY, statusWith, type Library } from "../inventory.ts";
+import { INVENTORY, isVersionMacro, requiredGaps, statusWith, type Library } from "../inventory.ts";
 
 export const PACKAGE_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const UNITS_DIR = join(PACKAGE_ROOT, "units");
@@ -307,6 +307,8 @@ export interface UnitSelection {
   readonly units: Unit[];
   /** The units it does not need, with the items it already has. */
   readonly skipped: { readonly unit: Unit; readonly has: readonly string[] }[];
+  /** The version macro units it can't have, with what its headers still lack. */
+  readonly early: { readonly unit: Unit; readonly lacks: readonly string[] }[];
   /** Units that add both items the library has and items it lacks. */
   readonly problems: string[];
 }
@@ -318,10 +320,13 @@ export interface UnitSelection {
  * out for that library: musl's own <tgmath.h> already does what
  * tgmath-conj-real adds. A unit must not add both kinds, since its
  * declarations would then clash with the library's: split it instead.
+ *
+ * A unit of version macros is also left out for a library whose headers would
+ * still lack something that C23 requires: musl's <stddef.h> has no nullptr_t.
  */
 export function unitsFor(units: readonly Unit[], library: Library): UnitSelection {
   const items = new Map(INVENTORY.map((item) => [item.id, item]));
-  const selection: UnitSelection = { units: [], skipped: [], problems: [] };
+  const selection: UnitSelection = { units: [], skipped: [], early: [], problems: [] };
   for (const unit of units) {
     const has = unit.provides.filter((id) => {
       const item = items.get(id);
@@ -337,5 +342,18 @@ export function unitsFor(units: readonly Unit[], library: Library): UnitSelectio
       selection.units.push(unit);
     }
   }
-  return selection;
+  const provided = new Set([
+    ...INVENTORY.filter((item) => statusWith(item, library) === "provided").map((item) => item.id),
+    ...selection.units.flatMap((unit) => unit.provides),
+  ]);
+  const complete = selection.units.filter((unit) => {
+    const macros = unit.provides.flatMap((id) => items.get(id) ?? []);
+    const lacks = macros.flatMap((item) =>
+      requiredGaps(INVENTORY, item.header, provided).map((gap) => gap.id),
+    );
+    if (lacks.length === 0 || !macros.every(isVersionMacro)) return true;
+    selection.early.push({ unit, lacks });
+    return false;
+  });
+  return { ...selection, units: complete };
 }
