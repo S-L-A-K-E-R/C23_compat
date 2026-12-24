@@ -15,8 +15,10 @@
  *    Clang supports and each library item that the toolchain or a unit
  *    provides has a lab, and no lab claims a feature or an item that is not
  *    there.
+ * 5. The example of each page in docs/ builds in the same way and prints what
+ *    the page says.
  *
- * `pnpm labs <id> …` runs only the named labs, without steps 3 and 4, and
+ * `pnpm labs <id> …` runs only the named labs, without steps 3 to 5, and
  * prints what each printed, which helps while writing one. `pnpm labs
  * --markdown` also prints the coverage list, labs/COVERAGE.md. Exits with
  * status 1 on any failure.
@@ -24,6 +26,7 @@
 import { LANGUAGE_FEATURES } from "../language.ts";
 import { coverageMarkdown, labCoverage } from "./coverage.ts";
 import { buildOverlay, type Overlay } from "./overlay.ts";
+import { loadDocs } from "./load-docs.ts";
 import { loadLabs, type Lab } from "./load-labs.ts";
 import { LINK_FLAGS, NATIVE, TARGET_FLAGS, clang, runProgram, type Tree } from "./toolchain.ts";
 import { loadUnits } from "./units.ts";
@@ -87,39 +90,54 @@ const coverage = labCoverage(allLabs, units);
 if (wanted.length === 0) for (const problem of coverage.problems) fail(problem);
 const overlay = await buildOverlay(units);
 
-let failChecks = 0;
-for (const lab of labs) {
-  const where = `labs/${lab.kind}/${lab.id}`;
+/** Builds a program as the labs are built, runs it and compares what it prints. */
+async function checkProgram(
+  where: string,
+  fileName: string,
+  tree: Tree,
+  linkFlags: readonly string[],
+  expected: string,
+): Promise<void> {
   const result = await clang(
     [
       ...TARGET_FLAGS,
       ...LAB_FLAGS,
       ...overlay.manifest.compileFlags,
       ...LINK_FLAGS,
-      lab.fileName,
+      fileName,
       ...overlay.manifest.linkInputs,
-      ...lab.linkFlags,
+      ...linkFlags,
       "-o",
       "lab.wasm",
     ],
-    labTree(lab, overlay, lab.fileName, lab.source),
+    tree,
   );
   const wasm = result.files["lab.wasm"];
   if (!result.ok || !(wasm instanceof Uint8Array) || result.output.trim() !== "") {
-    fail(`${where}/${lab.fileName} does not build cleanly:\n${result.output}`);
-  } else {
-    const run = await runProgram(wasm);
-    if (wanted.length > 0) console.log(`--- ${where}\n${run.stdout}`);
-    if (run.exitCode !== 0 || run.stderr !== "") {
-      fail(
-        `${where}/${lab.fileName}: exit ${String(run.exitCode)}${run.trap === null ? "" : ` (${run.trap})`}${run.stderr === "" ? "" : `, standard error:\n${run.stderr}`}`,
-      );
-    } else if (run.stdout !== lab.expected) {
-      fail(
-        `${where}/${lab.fileName} does not print expected.txt, ${firstDifference(lab.expected, run.stdout)}`,
-      );
-    }
+    fail(`${where} does not build cleanly:\n${result.output}`);
+    return;
   }
+  const run = await runProgram(wasm);
+  if (wanted.length > 0) console.log(`--- ${where}\n${run.stdout}`);
+  if (run.exitCode !== 0 || run.stderr !== "") {
+    fail(
+      `${where}: exit ${String(run.exitCode)}${run.trap === null ? "" : ` (${run.trap})`}${run.stderr === "" ? "" : `, standard error:\n${run.stderr}`}`,
+    );
+  } else if (run.stdout !== expected) {
+    fail(`${where} does not print what it should, ${firstDifference(expected, run.stdout)}`);
+  }
+}
+
+let failChecks = 0;
+for (const lab of labs) {
+  const where = `labs/${lab.kind}/${lab.id}`;
+  await checkProgram(
+    `${where}/${lab.fileName}`,
+    lab.fileName,
+    labTree(lab, overlay, lab.fileName, lab.source),
+    lab.linkFlags,
+    lab.expected,
+  );
   for (const [name, test] of lab.failTests) {
     failChecks++;
     const object = await clang(
@@ -132,6 +150,18 @@ for (const lab of labs) {
       );
     }
   }
+}
+
+// 5. The examples in the documentation.
+const docs = wanted.length === 0 ? loadDocs() : [];
+for (const { id, example } of docs) {
+  await checkProgram(
+    `docs/${id}.md, its example`,
+    "example.c",
+    { ...overlay.tree, "example.c": example.source },
+    [],
+    example.expected,
+  );
 }
 
 let unsupported = 0;
@@ -168,7 +198,7 @@ if (wanted.length === 0) {
 
 console.error(
   `Labs: ${String(labs.length)}, built with ${LAB_FLAGS.join(" ")} and the overlay (${overlay.manifest.clang}); ` +
-    `fail-*.c programs: ${String(failChecks)}; unsupported language features checked: ${String(unsupported)}. ` +
+    `fail-*.c programs: ${String(failChecks)}; examples in docs/: ${String(docs.length)}; unsupported language features checked: ${String(unsupported)}. ` +
     `${((performance.now() - started) / 1000).toFixed(1)} s.`,
 );
 if (wanted.length === 0) {

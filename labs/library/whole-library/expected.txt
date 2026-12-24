@@ -1,0 +1,20 @@
+<assert.h>     1 checks
+<complex.h>    1 checks
+<fenv.h>       7 checks
+<float.h>      4 checks
+<inttypes.h>   4 checks
+<limits.h>     6 checks
+<math.h>      23 checks
+<stdarg.h>     2 checks
+<stdatomic.h>  3 checks
+<stdbit.h>    10 checks
+<stdckdint.h>  4 checks
+<stddef.h>     3 checks
+<stdint.h>     6 checks
+<stdio.h>      6 checks
+<stdlib.h>    11 checks
+<string.h>     8 checks
+<time.h>       6 checks
+<uchar.h>      6 checks
+<wchar.h>      7 checks
+118 checks, 0 failures

@@ -1,0 +1,5 @@
+{
+  "title": "The whole C23 library in one program: something from every header, with each result checked",
+  "library": ["__STDC_VERSION_ASSERT_H__"],
+  "linkFlags": ["-lc-printscan-long-double"]
+}

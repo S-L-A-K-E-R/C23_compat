@@ -2,9 +2,9 @@
 
 C23 library functions that wasi-libc does not have yet, packaged as an overlay of small units, each of which can be removed on its own once the C library provides it.
 
-The overlay sits beside the C library of a Clang toolchain for WebAssembly (`wasm32-wasip1`): extra headers, and a small static library linked before the C library. A program compiled as C23 or C2y then gets `<stdbit.h>`, `printf("%b")`, `memset_explicit`, the new `<math.h>` functions and the other additions that [INVENTORY.md](INVENTORY.md) lists, while a program compiled as C17 or earlier builds to the same bytes as without it. Every unit is tested in C23 and C2y, and 77 [C23 labs](labs/README.md) show, and test, what C23 added.
+The overlay sits beside the C library of a Clang toolchain for WebAssembly (`wasm32-wasip1`): extra headers, and a small static library linked before the C library. A program compiled as C23 or C2y then gets `<stdbit.h>`, `printf("%b")`, `memset_explicit`, the new `<math.h>` functions and the other additions that [INVENTORY.md](INVENTORY.md) lists, while a program compiled as C17 or earlier builds to the same bytes as without it. Every unit is tested in C23 and C2y, and 78 [C23 labs](labs/README.md) show, and test, what C23 added.
 
-**Status:** version 1.0.0 ([CHANGELOG.md](CHANGELOG.md)), built and checked for the C library of `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`). Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)) compiles C23 programs with it. Its checks also run with musl, natively on 64-bit Arm Linux ([Other C libraries](#other-c-libraries)).
+**Status:** version 1.1.0 ([CHANGELOG.md](CHANGELOG.md)), built and checked for the C library of `@yowasp/clang` 21.1.4-3 (wasi-libc `93bd1f60`). Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)) compiles C23 programs with it. Its checks also run with musl, natively on 64-bit Arm Linux ([Other C libraries](#other-c-libraries)).
 
 **Tasks:** the module was built as REL-01a, REL-01b, REL-01c and REL-01d, its labs as REL-12, and it moved here as REL-11, all in [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md), which also plans what comes next.
 
@@ -69,7 +69,7 @@ The overlay is built for one toolchain: the Clang and the wasi-libc of `@yowasp/
 Each [release](#releases) publishes the package as a file that pnpm and npm install from its address, as they install a package from a registry:
 
 ```sh
-pnpm add --save-dev https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.0.0/c23-compat-1.0.0.tgz
+pnpm add --save-dev https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.1.0/c23-compat-1.1.0.tgz
 ```
 
 The lockfile records the file's hash (`integrity` in `pnpm-lock.yaml`), and `pnpm install --frozen-lockfile` refuses a download whose bytes differ, so the project always gets the release it pinned. Moving to another release means changing the address. No account is needed: the package is not on the npm registry.
@@ -91,10 +91,10 @@ Klisson's C toolchain bundle does this, and ships the overlay to the browser bes
 1. Download the release's files, check them, and take the overlay out of the package. This writes `c23-compat/`, the overlay, and its `manifest.json`:
 
    ```sh
-   base=https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.0.0
-   curl -L -O "$base/c23-compat-1.0.0.tgz" -O "$base/c23-compat-1.0.0.manifest.json" -O "$base/SHA256SUMS"
+   base=https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.1.0
+   curl -L -O "$base/c23-compat-1.1.0.tgz" -O "$base/c23-compat-1.1.0.manifest.json" -O "$base/SHA256SUMS"
    sha256sum -c SHA256SUMS      # on macOS: shasum -a 256 -c SHA256SUMS
-   tar -xzf c23-compat-1.0.0.tgz --strip-components=2 package/dist
+   tar -xzf c23-compat-1.1.0.tgz --strip-components=2 package/dist
    ```
 
 2. Make a sysroot of the C library that the overlay was checked with. `@yowasp/clang` holds it in `gen/llvm-resources.tar`, and `npm pack @yowasp/clang@21.1.4-3` downloads that package. Keep only the archive's two `wasm32-wasip1` folders: its `include` folder also holds the pinned Clang's own headers, which would hide those of your Clang.
@@ -153,7 +153,11 @@ A runtime that uses the overlay:
 3. for a program whose standard is in `standards`, places `c23-compat/` in the compiler's working directory, adds `compileFlags` to every compile step and adds `linkInputs` after the program's object files on the link step;
 4. for every other standard, adds nothing.
 
-The overlay is 42 files, 270 KB uncompressed (the archive is 212 KB).
+The overlay is 72 files, 292 KB uncompressed (the library is 215 KB).
+
+## Documentation of the C23 library
+
+[docs/](docs/README.md) describes what C23 added to each header of the standard library: every function, type and macro, an example with its output, links to the official documentation, and what is not available, with the reason. `pnpm labs` builds and runs the examples, and `pnpm test` checks that the pages name every item of the inventory.
 
 ## C23 labs
 
