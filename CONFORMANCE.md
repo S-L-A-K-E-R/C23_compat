@@ -492,18 +492,18 @@ The rule that a version macro needs a complete header, planted in `inventory.ts`
 
 ## With musl
 
-Every pull request also runs `check`, `crosscheck`, `accuracy` and `faults` natively with musl, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as the [README](README.md#other-c-libraries) explains: checks A to L, with musl 1.2.6 as the C library and Clang 21 as the compiler. The overlay for musl has 25 units, since musl's own `<tgmath.h>` already does what `tgmath-bit-precise` and `tgmath-conj-real` add, and [INVENTORY.md](INVENTORY.md#with-musl) lists the 9 items whose status differs from wasi-libc's.
+Every pull request also runs `check`, `crosscheck`, `accuracy` and `faults` natively with musl, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as the [README](README.md#other-c-libraries) explains: checks A to L, with musl 1.2.6 as the C library and Clang 21 as the compiler. The overlay for musl has 30 units, since musl's own `<tgmath.h>` already does what `tgmath-bit-precise` and `tgmath-conj-real` add, and `header-versions-wasi` would announce headers that musl has not completed. [INVENTORY.md](INVENTORY.md#with-musl) lists the 9 items whose status differs from wasi-libc's.
 
-Last run, 2026-12-15, in CI on GitHub's `ubuntu-24.04-arm` runner, natively, with the Alpine 3.25 packages of that day (musl 1.2.6-r7, clang21 21.1.8-r3, GCC 15.2.0's runtime, MPFR 4.2.2) and glibc 2.39's outputs saved on the same runner (Clang 18.1.3):
+Last run, 2026-12-24, in CI on GitHub's `ubuntu-24.04-arm` runner, natively, with the Alpine 3.25 packages of that day (musl 1.2.6-r7, clang21 21.1.8-r3, GCC 15.2.0's runtime, MPFR 4.2.2) and glibc 2.39's outputs saved on the same runner (Clang 18.1.3):
 
 | Command      | Result                                                                                                                                                                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check`      | Passes: 25 units, each in C23 and C2y. With the overlay, 103 of the 145 items are provided; without it, 6.                                                                                                                                                |
-| `crosscheck` | Passes: 16 units print the same as glibc, in C23 and C2y; the other 9 have no second library, as with the pinned toolchain.                                                                                                                               |
+| `check`      | Passes: 30 units, each in C23 and C2y. With the overlay, 130 of the 149 items are provided; without it, 6.                                                                                                                                                |
+| `crosscheck` | Passes: 19 units print the same as glibc, in C23 and C2y; the other 11 have no second library, as with the pinned toolchain.                                                                                                                              |
 | `accuracy`   | Passes: 255 684 cases, with the same largest error and the same number of correctly rounded results, function by function, as with the pinned toolchain.                                                                                                  |
-| `faults`     | 143 faults in the 25 units: 131 caught and 12 missed as recorded. The missed ones are `memccpy` without `restrict`, nine of the ten REL-13 faults, `call_once`'s, whose code musl does not use, and the `math-narrowing` fault that trusts `fma` (below). |
+| `faults`     | 195 faults in the 30 units: 183 caught and 12 missed as recorded. The missed ones are `memccpy` without `restrict`, nine of the ten REL-13 faults, `call_once`'s, whose code musl does not use, and the `math-narrowing` fault that trusts `fma` (below). |
 
-The first full run, the same day, in Docker under QEMU's emulation of 64-bit Arm on an x86-64 computer, gave the same results, the accuracy figures line for line, but for `free_sized`'s planted fault, which an emulated run cannot show (below); it took about 40 times as long.
+The first full run, on 2026-12-15, in Docker under QEMU's emulation of 64-bit Arm on an x86-64 computer, gave the same results, the accuracy figures line for line, but for `free_sized`'s planted fault, which an emulated run cannot show (below); it took about 40 times as long.
 
 What the first runs found, and what changed for it:
 
