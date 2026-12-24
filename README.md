@@ -131,6 +131,21 @@ pnpm build        # writes dist/manifest.json and dist/c23-compat/
 
 `pnpm build` uses the pinned toolchain, and its output is reproducible: on the commit of a release, it writes the files of that release's package, byte for byte. With `C23_COMPAT_TARGET=native`, it builds the overlay for the computer's musl instead, with the units that musl needs, and the manifest names that target as its `toolchain` ([Other C libraries](#other-c-libraries)).
 
+### With a newer C library
+
+The overlay's library is compiled for one version of wasi-libc, and a newer one can differ in what the library relies on: `int_fast16_t` has 16 bits in the pinned one and 32 in later ones. With another version of Clang or wasi-libc, use the headers of the package as they are, and compile the library again from its sources, which the package has in `units/<unit>/src/`:
+
+```sh
+for file in units/*/src/*.c; do
+  name=$(echo "$file" | tr / _)
+  clang --target=wasm32-wasip1 --sysroot=wasi-sysroot -std=c23 -O2 \
+    -isystem dist/c23-compat/include -c "$file" -o "${name%.c}.o"
+done
+llvm-ar rcs libc23compat.a units_*.o
+```
+
+The checks of this repository cover the pinned toolchain only, so run the [labs](labs/README.md) with yours.
+
 ### The manifest
 
 `dist/manifest.json` describes the overlay:
@@ -387,11 +402,11 @@ Here, the last row of the [check log](UPSTREAM.md#check-log) then says "module r
 
 Each release is a Git tag, `v<version>`, and a [GitHub release](https://github.com/S-L-A-K-E-R/C23_compat/releases) with three files:
 
-| File                                 | What it is                                                                                                                                                 |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `c23-compat-<version>.tgz`           | The package: the overlay in `dist/c23-compat/`, built with the pinned toolchain, its `dist/manifest.json`, and this README, the licence and the changelog. |
-| `c23-compat-<version>.manifest.json` | The package's `dist/manifest.json`: the toolchain it was built with, the standards and flags it is for, its units, and the SHA-256 of every overlay file.  |
-| `SHA256SUMS`                         | The SHA-256 of the two files above.                                                                                                                        |
+| File                                 | What it is                                                                                                                                                                                         |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `c23-compat-<version>.tgz`           | The package: the overlay in `dist/c23-compat/`, built with the pinned toolchain, its `dist/manifest.json`, the sources of its library in `units/`, and this README, the licence and the changelog. |
+| `c23-compat-<version>.manifest.json` | The package's `dist/manifest.json`: the toolchain it was built with, the standards and flags it is for, its units, and the SHA-256 of every overlay file.                                          |
+| `SHA256SUMS`                         | The SHA-256 of the two files above.                                                                                                                                                                |
 
 To check a download, put the files in one folder and run `sha256sum -c SHA256SUMS` (on macOS, `shasum -a 256 -c SHA256SUMS`). A package manager that installs the package from its address records a hash of its own, such as `integrity` in `pnpm-lock.yaml`, and refuses a file that has changed. The package is reproducible: `pnpm pack:release` on the same commit, with the pinned Node.js and pnpm, writes the same bytes, so anyone can build it again and compare. [CHANGELOG.md](CHANGELOG.md) says what each release changed.
 

@@ -13,6 +13,7 @@ The C23 library items that were still missing, and documentation for all of them
 - **Version macros:** `__STDC_VERSION_*_H__` for 16 more headers, each defined only because the header has everything C23 requires. The overlay for musl leaves out five of them, since musl's own headers are not complete.
 - **[Documentation](docs/README.md)** of the C23 library: 19 pages, one for each header, with examples that the checks run and links to the official documentation.
 - **7 more labs**, one of which, [whole-library](labs/library/whole-library/whole-library.c), checks something from every header in one program.
+- **The package has the sources of its library**, in `units/`, so that a project with a newer C library can compile it for that one ([With a newer C library](README.md#with-a-newer-c-library)).
 - **33 units** and 215 planted faults, for the same compiler as before, `@yowasp/clang` 21.1.4-3. The units of 1.0.0 are unchanged.
 
 ## 1.0.0

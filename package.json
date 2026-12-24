@@ -30,7 +30,8 @@
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
-    "dist/"
+    "dist/",
+    "units/*/src/*"
   ],
   "packageManager": "pnpm@12.26.0",
   "engines": {
