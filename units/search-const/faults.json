@@ -1,0 +1,100 @@
+{
+  "faults": [
+    {
+      "fault": "memchr loses the const of its argument",
+      "file": "extends/string.h",
+      "replace": "#define memchr(",
+      "with": "#define __memchr("
+    },
+    {
+      "fault": "strchr loses the const of its argument",
+      "file": "extends/string.h",
+      "replace": "#define strchr(",
+      "with": "#define __strchr("
+    },
+    {
+      "fault": "strpbrk loses the const of its argument",
+      "file": "extends/string.h",
+      "replace": "#define strpbrk(",
+      "with": "#define __strpbrk("
+    },
+    {
+      "fault": "strrchr loses the const of its argument",
+      "file": "extends/string.h",
+      "replace": "#define strrchr(",
+      "with": "#define __strrchr("
+    },
+    {
+      "fault": "strstr loses the const of its argument",
+      "file": "extends/string.h",
+      "replace": "#define strstr(",
+      "with": "#define __strstr("
+    },
+    {
+      "fault": "wcschr loses the const of its argument",
+      "file": "extends/wchar.h",
+      "replace": "#define wcschr(",
+      "with": "#define __wcschr("
+    },
+    {
+      "fault": "wcspbrk loses the const of its argument",
+      "file": "extends/wchar.h",
+      "replace": "#define wcspbrk(",
+      "with": "#define __wcspbrk("
+    },
+    {
+      "fault": "wcsrchr loses the const of its argument",
+      "file": "extends/wchar.h",
+      "replace": "#define wcsrchr(",
+      "with": "#define __wcsrchr("
+    },
+    {
+      "fault": "wcsstr loses the const of its argument",
+      "file": "extends/wchar.h",
+      "replace": "#define wcsstr(",
+      "with": "#define __wcsstr("
+    },
+    {
+      "fault": "wmemchr loses the const of its argument",
+      "file": "extends/wchar.h",
+      "replace": "#define wmemchr(",
+      "with": "#define __wmemchr("
+    },
+    {
+      "fault": "bsearch loses the const of its argument",
+      "file": "extends/stdlib.h",
+      "replace": "#define bsearch(",
+      "with": "#define __bsearch("
+    },
+    {
+      "fault": "bsearch follows the const of the key, not of the array",
+      "file": "extends/stdlib.h",
+      "replace": "(void, __base,",
+      "with": "(void, __key,"
+    },
+    {
+      "fault": "strstr follows the const of the substring",
+      "file": "extends/string.h",
+      "replace": "(char, __s, strstr",
+      "with": "(char, __find, strstr"
+    },
+    {
+      "fault": "strrchr calls strchr",
+      "file": "extends/string.h",
+      "replace": "strrchr(__s, __c))",
+      "with": "strchr(__s, __c))"
+    },
+    {
+      "fault": "the searches evaluate the array twice",
+      "file": "extends/stdlib.h",
+      "replace": "(__call))\n#endif",
+      "with": "((void)(__base), __call))\n#endif"
+    },
+    {
+      "fault": "every search gives a pointer to const",
+      "file": "extends/stdlib.h",
+      "replace": "default: (__type *)0",
+      "with": "default: (const __type *)0"
+    }
+  ]
+}

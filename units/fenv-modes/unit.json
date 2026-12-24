@@ -1,0 +1,13 @@
+{
+  "title": "fesetexcept, fetestexceptflag, fegetmode and fesetmode in <fenv.h>",
+  "reference": "ISO/IEC 9899:2024, 7.6",
+  "provides": ["fesetexcept, fetestexceptflag", "fegetmode, fesetmode, femode_t, FE_DFL_MODE"],
+  "identifiers": [
+    "fesetexcept",
+    "fetestexceptflag",
+    "femode_t",
+    "FE_DFL_MODE",
+    "fegetmode",
+    "fesetmode"
+  ]
+}

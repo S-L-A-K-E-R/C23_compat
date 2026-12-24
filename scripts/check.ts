@@ -80,6 +80,8 @@ const selection = unitsFor(allUnits, LIBRARY);
 for (const problem of selection.problems) fail(problem);
 for (const { unit, has } of selection.skipped)
   console.error(`skip ${unit.id}: ${LIBRARY} has ${has.map((id) => `"${id}"`).join(", ")}`);
+for (const { unit, lacks } of selection.early)
+  console.error(`skip ${unit.id}: ${LIBRARY} lacks ${lacks.map((id) => `"${id}"`).join(", ")}`);
 const units = selection.units;
 const providers = new Map<string, Unit>();
 for (const unit of allUnits) {
@@ -91,8 +93,9 @@ for (const unit of allUnits) {
     providers.set(id, unit);
   }
 }
-// A unit that this C library does not need provides nothing here.
-for (const { unit } of selection.skipped) for (const id of unit.provides) providers.delete(id);
+// A unit that this C library does not need, or can't have, provides nothing here.
+for (const { unit } of [...selection.skipped, ...selection.early])
+  for (const id of unit.provides) providers.delete(id);
 
 // 2. The overlay builds reproducibly.
 const overlay: Overlay = await buildOverlay(units);
@@ -234,7 +237,9 @@ if (process.argv.includes("--markdown")) {
 function muslMarkdown(): string[] {
   const musl = unitsFor(allUnits, "musl");
   const provider = new Map(musl.units.flatMap((unit) => unit.provides.map((id) => [id, unit])));
-  const leftOut = musl.skipped.map(({ unit }) => `[${unit.id}](units/${unit.id})`);
+  const link = ({ unit }: { readonly unit: Unit }) => `[${unit.id}](units/${unit.id})`;
+  const leftOut = musl.skipped.map(link);
+  const early = musl.early.map(link);
   return [
     "",
     "## With musl",
@@ -243,7 +248,10 @@ function muslMarkdown(): string[] {
       "These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. " +
       (leftOut.length === 0
         ? "musl needs every unit."
-        : `The overlay for musl leaves out ${leftOut.join(" and ")}, whose items musl provides.`),
+        : `The overlay for musl leaves out ${leftOut.join(" and ")}, whose items musl provides.`) +
+      (early.length === 0
+        ? ""
+        : ` It also leaves out ${early.join(" and ")}, whose version macros would announce headers that are complete with wasi-libc, but not with musl.`),
     "",
     "| Header | Item | musl | With overlay | Unit | Why |",
     "| --- | --- | --- | --- | --- | --- |",

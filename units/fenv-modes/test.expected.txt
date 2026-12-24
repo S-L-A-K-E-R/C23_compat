@@ -1,0 +1,1 @@
+fesetexcept, fetestexceptflag, fegetmode and fesetmode: 0 failures

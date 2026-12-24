@@ -179,6 +179,10 @@ export const ANNEX_M2: readonly AnnexChange[] = [
       "__STDC_VERSION_LIMITS_H__",
       "__STDC_VERSION_STDINT_H__",
       "__STDC_VERSION_FLOAT_H__",
+      "__STDC_VERSION_INTTYPES_H__",
+      "__STDC_VERSION_STDATOMIC_H__",
+      "__STDC_VERSION_COMPLEX_H__",
+      "__STDC_VERSION_SETJMP_H__",
     ],
   },
   {

@@ -112,13 +112,13 @@ describe("lab coverage", () => {
   });
 
   it("refuses a lab that claims an unsupported feature, a missing item or an unknown ID", () => {
-    const lab = fakeLab(["decimal-floating", "no-such-feature"], ["char8_t", "no such item"]);
+    const lab = fakeLab(["decimal-floating", "no-such-feature"], ["totalorder", "no such item"]);
     const { problems } = labCoverage([lab], units);
     expect(problems).toEqual(
       expect.arrayContaining([
         'labs/library/demo: shows "decimal-floating", which language.ts marks unsupported.',
         'labs/library/demo: language.ts has no feature "no-such-feature".',
-        'labs/library/demo: shows "char8_t", which neither the pinned toolchain nor a unit provides.',
+        'labs/library/demo: shows "totalorder", which neither the pinned toolchain nor a unit provides.',
         'labs/library/demo: inventory.ts has no item "no such item".',
       ]),
     );
@@ -129,7 +129,9 @@ describe("lab coverage", () => {
     expect(markdown).toMatch(
       /\| none: not supported by the pinned Clang \| Clang 21 does not implement N3038/,
     );
-    expect(markdown).toMatch(/\| char8\\_t \| 7\.30 \| not yet \(REL-01d\) \| none \|/);
+    expect(markdown).toMatch(
+      /_SETJMP\\_H\\_\\_ \| 7\.13 \| not yet \(a toolchain with WebAssembly exceptions\) \| none \|/,
+    );
     expect(markdown).toMatch(
       /\| totalorder \| F\.10 \| optional, not provided \| none \| Optional:/,
     );

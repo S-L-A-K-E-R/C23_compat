@@ -1,0 +1,10 @@
+{
+  "title": "wcschr and its relatives keep const, as strchr does",
+  "library": [
+    "wcschr keeps const",
+    "wcspbrk keeps const",
+    "wcsrchr keeps const",
+    "wcsstr keeps const",
+    "wmemchr keeps const"
+  ]
+}

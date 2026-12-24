@@ -1,0 +1,5 @@
+blue is #0000FF
+orange is not in the table
+white is #FFFFFF
+const table: const void *
+plain array: void *

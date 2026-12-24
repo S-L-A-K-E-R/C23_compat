@@ -1,0 +1,4 @@
+{
+  "title": "assert(...): conditions with commas, such as compound literals",
+  "library": ["assert(...) takes commas"]
+}

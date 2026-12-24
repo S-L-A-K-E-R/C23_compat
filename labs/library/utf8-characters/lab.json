@@ -1,0 +1,4 @@
+{
+  "title": "char8_t, mbrtoc8 and c8rtomb: UTF-8 text, one code unit at a time",
+  "library": ["char8_t", "mbrtoc8, c8rtomb"]
+}

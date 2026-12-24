@@ -1,0 +1,18 @@
+{
+  "title": "memchr, strchr, strpbrk, strrchr, strstr, bsearch and the wide searches keep const",
+  "reference": "ISO/IEC 9899:2024, 7.24.5.1, 7.26.5 and 7.31.4.6",
+  "provides": [
+    "memchr keeps const",
+    "strchr keeps const",
+    "strpbrk keeps const",
+    "strrchr keeps const",
+    "strstr keeps const",
+    "bsearch keeps const",
+    "wcschr keeps const",
+    "wcspbrk keeps const",
+    "wcsrchr keeps const",
+    "wcsstr keeps const",
+    "wmemchr keeps const"
+  ],
+  "identifiers": []
+}

@@ -1,0 +1,10 @@
+{
+  "title": "strchr and its relatives keep const: a search cannot make a string writable",
+  "library": [
+    "memchr keeps const",
+    "strchr keeps const",
+    "strpbrk keeps const",
+    "strrchr keeps const",
+    "strstr keeps const"
+  ]
+}

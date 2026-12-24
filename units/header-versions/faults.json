@@ -1,0 +1,82 @@
+{
+  "faults": [
+    {
+      "fault": "no __STDC_VERSION_ASSERT_H__ macro",
+      "file": "extends/assert.h",
+      "replace": "#define __STDC_VERSION_ASSERT_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_COMPLEX_H__ macro",
+      "file": "extends/complex.h",
+      "replace": "#define __STDC_VERSION_COMPLEX_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_FENV_H__ macro",
+      "file": "extends/fenv.h",
+      "replace": "#define __STDC_VERSION_FENV_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_INTTYPES_H__ macro",
+      "file": "extends/inttypes.h",
+      "replace": "#define __STDC_VERSION_INTTYPES_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_STDATOMIC_H__ macro",
+      "file": "extends/stdatomic.h",
+      "replace": "#define __STDC_VERSION_STDATOMIC_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_STDINT_H__ macro",
+      "file": "extends/stdint.h",
+      "replace": "#define __STDC_VERSION_STDINT_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_STDIO_H__ macro",
+      "file": "extends/stdio.h",
+      "replace": "#define __STDC_VERSION_STDIO_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_STDLIB_H__ macro",
+      "file": "extends/stdlib.h",
+      "replace": "#define __STDC_VERSION_STDLIB_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_TIME_H__ macro",
+      "file": "extends/time.h",
+      "replace": "#define __STDC_VERSION_TIME_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_UCHAR_H__ macro",
+      "file": "extends/uchar.h",
+      "replace": "#define __STDC_VERSION_UCHAR_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "no __STDC_VERSION_WCHAR_H__ macro",
+      "file": "extends/wchar.h",
+      "replace": "#define __STDC_VERSION_WCHAR_H__ 202311L\n",
+      "with": ""
+    },
+    {
+      "fault": "__STDC_VERSION_FENV_H__ is 202311, without the L",
+      "file": "extends/fenv.h",
+      "replace": "_H__ 202311L",
+      "with": "_H__ 202311"
+    },
+    {
+      "fault": "__STDC_VERSION_TIME_H__ is 201710L",
+      "file": "extends/time.h",
+      "replace": "_H__ 202311L",
+      "with": "_H__ 201710L"
+    }
+  ]
+}

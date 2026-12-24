@@ -207,6 +207,39 @@ The power functions `compoundn`, `pown`, `powr`, `rootn` and `rsqrt` share the u
 - A, B: the same for `__STDC_VERSION_TGMATH_H__`. The test also checks that `<tgmath.h>` includes `<math.h>` and `<complex.h>` and defines all 106 type-generic macros of 7.27 paragraphs 8 to 11: 17 for real and complex functions, 72 for real functions only, 5 for complex functions only and 12 for the narrowing functions. What each one does is tested by `tgmath-c23`, `tgmath-conj-real` and `tgmath-bit-precise`, and, for the 60 that Clang's header already had, by the comparison described under `tgmath-conj-real`.
 - No C: glibc 2.39 does not define `__STDC_VERSION_TGMATH_H__`, and natively Clang compiles with its own `<tgmath.h>`, which does not either.
 
+### search-const — searches that keep `const` (7.24.5.1, 7.26.5, 7.31.4.6)
+
+- A: for a `const` and a plain argument, each of the 11 searches gives `const T *` and `T *`, with `T` `void`, `char` or `wchar_t`. The functions themselves keep the external declarations that C23 gives them, which `&strchr` and `(strchr)(s, c)` show. Only the searched array counts, not the key, the set or the substring.
+- B: the results are those of the C library's functions, which the macros call; each argument is evaluated once, also in nested calls.
+- G: keeping a `const` result in a plain pointer is refused, and so is a `volatile` argument. J: a C17 program that uses the functions, also through pointers, prints the same.
+- C: 20 000 pseudo-random strings give the same positions as glibc for all 11.
+
+### uchar-char8 — `char8_t`, `mbrtoc8`, `c8rtomb` in `<uchar.h>` (7.30)
+
+- A: exact types; `char8_t` is `unsigned char` and the type of the elements of `u8"…"`.
+- B: all 1 112 064 characters in both directions, one code unit for each call, with `mbsinit` true exactly between characters; bytes that arrive one by one; null arguments; the functions' own states; and every way in which UTF-8 can be wrong (stray and missing units, overlong forms, surrogates, values above U+10FFFF), each refused at the first unit that cannot belong, with `EILSEQ`.
+- C: about 60 000 bytes of pseudo-random text in pieces of 1 to 4 bytes, and as many bytes of almost valid UTF-8, give the same results, units and states as glibc. Left out: cut pieces of wrong bytes, for which glibc's `mbrtoc8` sometimes asks for one byte more before it reports the error.
+
+### assert-variadic — `assert(...)` (7.2)
+
+- B: conditions with commas; every scalar type; one evaluation; a `void` result; `NDEBUG` read again at each inclusion; and the text, function and line that a failed assertion reports, which the test receives by defining the C library's `__assert_fail` itself.
+- G: `assert(x > 0, "message")`, which a comma operator would make always true, is refused, and so is a structure. J: a C17 program prints the same.
+- E allows the header to read `NDEBUG`, the one macro that C23 leaves to the program.
+- No C: glibc 2.39's `assert` has one parameter.
+
+### fenv-modes — `fesetexcept`, `fetestexceptflag`, `fegetmode`, `fesetmode` (7.6)
+
+- A: exact types, `FE_DFL_MODE` included.
+- B: every set of the exceptions and every rounding direction that the target has. On WebAssembly that is no exception and one direction; with musl on 64-bit Arm, five exceptions and four directions, and calculations that follow the mode.
+- C: what can be seen in the default environment is the same as with glibc.
+
+### header-versions and header-versions-wasi — `__STDC_VERSION_*_H__` of 16 headers
+
+- B: each macro expands to exactly `202311L` and works in `#if`. A header that only takes `size_t` or `NULL` from `<stddef.h>` does not define its macro.
+- L: `pnpm check` refuses the macro of a header while an item that C23 requires of it is missing. With musl, `<float.h>`, `<limits.h>`, `<stdarg.h>`, `<stddef.h>` and `<string.h>` still lack some, so their macros are in a unit of their own, `header-versions-wasi`, which the overlay for musl leaves out.
+- The names come from glibc's and GCC's current headers and from the C++ paper [P3348R3](https://wg21.link/p3348r3), which lists C23's, as the ISO text was not available.
+- No C: glibc 2.39 defines none of them.
+
 ## Fault injection
 
 To check that the checks catch real mistakes, each unit lists small, plausible mistakes in its own code in its `faults.json`, and `pnpm faults` plants each one alone, in memory, and runs that unit's checks until one catches it ([README](README.md#planted-faults)). CI runs every fault on every pull request. A fault that no check catches fails the run, unless its `missed` note says why no program can see it; a fault with such a note that a check now catches fails it too, so that this page is updated.

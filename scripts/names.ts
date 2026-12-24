@@ -40,6 +40,9 @@ const DIRECTIVES = new Set(
   ),
 );
 
+/** A macro that a program may define, and that <assert.h> reads (C23 7.2). */
+const READ_BY_HEADERS = new Set(["NDEBUG"]);
+
 interface HeaderNames {
   readonly compiled: boolean;
   readonly output: string;
@@ -237,6 +240,7 @@ export async function checkHeaderText(
         (name) =>
           !KEYWORDS.has(name) &&
           !DIRECTIVES.has(name) &&
+          !READ_BY_HEADERS.has(name) &&
           !isReserved(name) &&
           !own.has(name) &&
           !base.has(name),

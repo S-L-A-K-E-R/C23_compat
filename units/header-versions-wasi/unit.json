@@ -1,0 +1,13 @@
+{
+  "title": "__STDC_VERSION_*_H__: the versions of the headers that have everything C23 requires with wasi-libc, but not with musl",
+  "reference": "ISO/IEC 9899:2024, 7.7, 7.10, 7.16, 7.21 and 7.26",
+  "provides": [
+    "__STDC_VERSION_FLOAT_H__",
+    "__STDC_VERSION_LIMITS_H__",
+    "__STDC_VERSION_STDARG_H__",
+    "__STDC_VERSION_STDDEF_H__",
+    "__STDC_VERSION_STRING_H__"
+  ],
+  "identifiers": [],
+  "crossCheckSkipped": "The native C library, glibc 2.39, and Clang 18 define none of these macros."
+}

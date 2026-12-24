@@ -1,0 +1,5 @@
+found "Programming Language" at 6
+last word "Language"
+copy "one two three"
+const title: wcschr 1, wcspbrk 1, wcsrchr 1, wcsstr 1, wmemchr 1
+plain copy:  wcschr 0, wcspbrk 0, wcsrchr 0, wcsstr 0, wmemchr 0

@@ -1,5 +1,21 @@
-<stdbit.h>     has all of C23
-<stdckdint.h>  has all of C23
-<math.h>       has all of C23
-<tgmath.h>     has all of C23
+<assert.h> has all of C23
+<complex.h> has all of C23
+<fenv.h> has all of C23
+<float.h> has all of C23
+<inttypes.h> has all of C23
+<limits.h> has all of C23
+<math.h> has all of C23
+<stdarg.h> has all of C23
+<stdatomic.h> has all of C23
+<stdbit.h> has all of C23
+<stdckdint.h> has all of C23
+<stddef.h> has all of C23
+<stdint.h> has all of C23
+<stdio.h> has all of C23
+<stdlib.h> has all of C23
+<string.h> has all of C23
+<tgmath.h> has all of C23
+<time.h> has all of C23
+<uchar.h> has all of C23
+<wchar.h> has all of C23
 sine of half a turn: 1
