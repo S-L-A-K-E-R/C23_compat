@@ -1,7 +1,7 @@
 /**
  * `pnpm build`: writes the overlay to dist/ for the runtime to bundle. With
  * C23_COMPAT_TARGET=native, the overlay for the machine's own compiler and
- * musl instead, with the units that musl needs (README.md, "Other C
+ * musl instead, with the units that musl needs (MAINTAINING.md, "Other C
  * libraries").
  *
  *   dist/manifest.json   toolchain, standards, flags, units and SHA-256 of every file

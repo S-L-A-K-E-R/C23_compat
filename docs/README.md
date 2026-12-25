@@ -55,7 +55,7 @@ To use it, compile as C23 (`-std=c23`) with the overlay, as [Using it](../README
 | Threads: `<threads.h>`                                                                            | The C library is built without them. `call_once` works, for one thread.                                              |
 | Some features of the language, such as `[[unsequenced]]` and storage classes in compound literals | The pinned Clang does not have them. [COVERAGE.md](../labs/COVERAGE.md) lists them, and the checks say when it does. |
 
-[Known limits](../README.md#known-limits) has the details that rarely matter, such as speed and precision.
+[Known limits](../USING.md#known-limits) has the details that rarely matter, such as speed and precision.
 
 ## Official documentation
 

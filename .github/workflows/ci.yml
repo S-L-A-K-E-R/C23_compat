@@ -54,7 +54,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Builds the overlay twice with the pinned Clang and wasi-libc, probes the
       # inventory, runs every unit's tests in C23 and C2y with -pedantic-errors,
-      # and checks the headers and that C17 programs do not change (README.md).
+      # and checks the headers and that C17 programs do not change (MAINTAINING.md).
       - run: pnpm check
       # Builds every C23 lab as strict C23 with the overlay and compares what it
       # prints with its expected output: the C23 example suite (labs/README.md).
@@ -62,6 +62,13 @@ jobs:
       # Builds and packs the package that a release would publish, and checks
       # that it holds exactly the overlay that its manifest describes.
       - run: pnpm pack:release
+      # Installs that package into the project that README.md shows, as its readers
+      # do, and runs it.
+      - working-directory: example/my_project
+        run: |
+          npm install --no-save --no-package-lock ../../release/c23-compat-*.tgz
+          node build.js | tee output.txt
+          grep --quiet "turned on: 4" output.txt
 
   glibc:
     name: Cross-check with glibc and accuracy with MPFR
@@ -108,14 +115,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libmpfr-dev
       # Tests the checks themselves: plants each mistake that units/*/faults.json
       # lists, one at a time and in memory, and requires the unit's checks to
-      # catch it, or to miss it as its "missed" note records (README.md,
+      # catch it, or to miss it as its "missed" note records (MAINTAINING.md,
       # "Planted faults"). Each shard takes every fourth fault.
       - run: pnpm faults --shard ${{ matrix.shard }}/4
 
   musl:
     name: Units, cross-check, accuracy and planted faults with musl (Alpine, arm64)
     # The math units' long double functions need IEEE binary128, as on wasm32:
-    # AArch64 has it, x86-64 does not (README.md, "Other C libraries").
+    # AArch64 has it, x86-64 does not (MAINTAINING.md, "Other C libraries").
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     steps:
