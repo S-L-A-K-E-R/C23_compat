@@ -1,6 +1,6 @@
 {
   "name": "c23-compat",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "C23 library additions that wasi-libc and musl lack, as an overlay of removable units beside the C library",
   "keywords": [
@@ -46,6 +46,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "graphs": "node scripts/graphs.ts",
+    "independent": "node scripts/independent.ts",
     "labs": "node scripts/labs.ts",
     "lint": "eslint --max-warnings=0 .",
     "pack:release": "node scripts/pack-release.ts",

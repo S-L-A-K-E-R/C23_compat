@@ -23,5 +23,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["inventory.ts", "language.ts", "annex-m.ts", "scripts", "test"]
+  "include": ["independent", "inventory.ts", "language.ts", "annex-m.ts", "scripts", "test"]
 }

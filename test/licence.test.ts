@@ -30,7 +30,7 @@ describe("licence", () => {
   });
 
   it("is the only licence that a source file names", () => {
-    const sources = ["scripts", "test", "units", "labs"]
+    const sources = ["scripts", "independent", "test", "units", "labs"]
       .flatMap(walk)
       .concat(readdirSync(ROOT).filter((name) => name.endsWith(".ts")))
       .filter((path) => /\.(c|h|ts)$/.test(path));

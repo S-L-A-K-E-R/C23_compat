@@ -10,7 +10,7 @@
 **The parts of the C23 standard library that your C library does not have yet.**
 
 [![CI](https://github.com/S-L-A-K-E-R/C23_compat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/S-L-A-K-E-R/C23_compat/actions/workflows/ci.yml?query=branch%3Amain)
-[![Release 1.1.0](images/badge-release.svg)](CHANGELOG.md)
+[![Release 1.2.0](images/badge-release.svg)](CHANGELOG.md)
 [![C23 and C2y](images/badge-language.svg)](docs/README.md)
 [![Made for WebAssembly](images/badge-target.svg)](USING.md#which-compiler-it-needs)
 [![Licence MIT-0](images/badge-licence.svg)](LICENSE)
@@ -63,7 +63,9 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 </picture>
 </p>
 
-**All tests pass.** Each square is a program that is compiled, and its result compared with the expected one, before any change is accepted:
+### Our own tests
+
+**All of them pass.** Each square is a program that is compiled, and its result compared with the expected one, before any change is accepted:
 
 <p align="center">
 <picture>
@@ -72,14 +74,29 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 </picture>
 </p>
 
-**The tests are tested too.** We put mistakes into the code on purpose to see if the tests notice, and compare the math with [GNU MPFR](https://www.mpfr.org/), a library made for exact results:
+**They are tested too.** We put mistakes into the code on purpose to see if the tests notice, and compare the math with [GNU MPFR](https://www.mpfr.org/), a library made for exact results:
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/trust-dark.svg">
-  <img src="images/trust-light.svg" width="560" alt="212 of 224 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
+  <img src="images/trust-light.svg" width="560" alt="213 of 225 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
 </picture>
 </p>
+
+### Independent tests
+
+**Tests that we did not write.** The C library and the compiler that most of Linux uses have C23 tests of their own, open source. We run them on C23_compat as well: those of [glibc](https://sourceware.org/glibc/) for the library, and those of [GCC](https://gcc.gnu.org/) for the language.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/independent-dark.svg">
+  <img src="images/independent-light.svg" width="560" alt="Tests that pass: 138 of 138 for math functions, 39 of 49 for the rest of the library, 24 of 25 for what each header declares, and 169 of 221 for the C23 language.">
+</picture>
+</p>
+
+Most of what does not pass is C23 language that Clang does not have yet, which C23_compat cannot change. [INDEPENDENT.md](INDEPENDENT.md) explains every test that does not pass, and how to run them all yourself.
+
+### Header by header
 
 <details>
 <summary><b>See the results for each header</b></summary>
@@ -143,7 +160,7 @@ my_project/
 
    ```sh
    cd my_project
-   npm install https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.1.0/c23-compat-1.1.0.tgz
+   npm install https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.2.0/c23-compat-1.2.0.tgz
    npm install --save-exact @yowasp/clang@21.1.4-3
    ```
 

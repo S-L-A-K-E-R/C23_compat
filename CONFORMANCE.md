@@ -251,7 +251,7 @@ The power functions `compoundn`, `pown`, `powr`, `rootn` and `rsqrt` share the u
 
 To check that the checks catch real mistakes, each unit lists small, plausible mistakes in its own code in its `faults.json`, and `pnpm faults` plants each one alone, in memory, and runs that unit's checks until one catches it ([MAINTAINING.md](MAINTAINING.md#planted-faults)). CI runs every fault on every pull request. A fault that no check catches fails the run, unless its `missed` note says why no program can see it; a fault with such a note that a check now catches fails it too, so that this page is updated.
 
-Last run with the pinned toolchain, 2026-12-25: 224 faults in the 34 units, 212 caught and 12 missed as recorded. These are `memccpy` without `restrict` (below), `INT_FAST16_WIDTH` wrong in the case of a 32-bit `int_fast16_t`, which only musl has, and the ten faults of the REL-01c units that [REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks until each is caught or shown to be unobservable. One of those ten, `llogb(±∞)` falling through to `ilogb`, is caught [with musl](#with-musl), where `long` has 64 bits. `pnpm faults` stops at the first check that catches a fault, in the order build, A, B, G, H, J, L, I, E, D, F, C, K, so it can name another check than the tables; `pnpm faults --all` lists every check that catches it.
+Last run with the pinned toolchain, 2026-12-25: 225 faults in the 34 units, 213 caught and 12 missed as recorded. These are `memccpy` without `restrict` (below), `INT_FAST16_WIDTH` wrong in the case of a 32-bit `int_fast16_t`, which only musl has, and the ten faults of the REL-01c units that [REL-13](https://github.com/Klisson-net/project-info/blob/main/TODO.md) tracks until each is caught or shown to be unobservable. One of those ten, `llogb(±∞)` falling through to `ilogb`, is caught [with musl](#with-musl), where `long` has 64 bits. `pnpm faults` stops at the first check that catches a fault, in the order build, A, B, G, H, J, L, I, E, D, F, C, K, so it can name another check than the tables; `pnpm faults --all` lists every check that catches it.
 
 The tables record the first run of each unit's faults, when the unit was written, with the checks then run by hand. They became the units' `faults.json` on 2026-12-15, with these changes:
 
@@ -499,7 +499,7 @@ The rule that a version macro needs a complete header, planted in `inventory.ts`
 
 ## Found by independent tests
 
-On 2026-12-25, C23 tests that other projects wrote were run on the overlay: those of glibc for the library, and those of GCC for the language and a few headers. They found seven mistakes that the checks above had missed. Each one is corrected, and has a test in its unit and a planted fault:
+On 2026-12-25, C23 tests that other projects wrote were run on the overlay: those of glibc for the library, and those of GCC for the language and a few headers. `pnpm independent` runs them again on every change, and [INDEPENDENT.md](INDEPENDENT.md) has the results. They found seven mistakes that the checks above had missed. Each one is corrected, and has a test in its unit and a planted fault:
 
 | What was wrong                                                                                             | Unit               | Found by |
 | ---------------------------------------------------------------------------------------------------------- | ------------------ | -------- |
@@ -510,6 +510,8 @@ On 2026-12-25, C23 tests that other projects wrote were run on the overlay: thos
 | `fmaximum_num` and `fminimum_num` could return a signaling NaN: Clang replaced the calls with its own code | `math-minmax`      | glibc    |
 | `scanf` with an unsupported size, such as `%w7d`, returned `EOF` instead of the number of assignments      | `scanf-c23`        | glibc    |
 | `BOOL_MAX` was missing from `<limits.h>`, and from the inventory                                           | `limits-bool-max`  | GCC      |
+
+The same tests then ran with Clang 22 and the newer wasi-libc of Clover Notebook, and found that Clang 22 ignores an assembler name that is the function's own. It used its own code for `fmaximum_num` and `fminimum_num` again, and for `long double` that was not valid WebAssembly. `math-minmax` now gives them names of their own.
 
 ## With musl
 

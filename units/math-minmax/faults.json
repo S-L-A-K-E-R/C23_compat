@@ -21,11 +21,17 @@
     {
       "fault": "fmaximum_num: Clang's own code used, which returns a signaling NaN",
       "file": "extends/math.h",
-      "replace": "double fmaximum_num(double, double) __asm__(\"fmaximum_num\");",
+      "replace": "double fmaximum_num(double, double) __asm__(\"__klisson_minmax_fmaximum_num\");",
       "with": "double fmaximum_num(double, double);",
       "missed": {
         "aarch64-linux-musl": "Clang's own code for 64-bit Arm is right: the processor's fmaxnm instruction returns a quiet NaN."
       }
+    },
+    {
+      "fault": "fmaximum_num missing under its own name",
+      "file": "src/minmax.h",
+      "replace": "OWN_NAME(fmaximum_num)",
+      "with": ""
     }
   ]
 }

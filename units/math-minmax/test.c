@@ -95,6 +95,10 @@ static uint64_t next_random(void) {
   return state;
 }
 
+/* What a program gets that declares the function itself, as 7.1.4 allows. The
+ * header gives the function an assembler name instead. */
+double declared_without_header(double, double) __asm__("fmaximum_num");
+
 int main(void) {
   /* The cases that set these functions apart from fmax and fmin. */
   printf("fmax(-0, +0) is the C library's choice; fmaximum(-0, +0) = %g, fminimum(+0, -0) = %g\n",
@@ -113,6 +117,8 @@ int main(void) {
   long double a = 1.5L, b = -2.5L;
   printf("long double direct calls: %Lg %Lg %Lg %Lg\n", fmaximum_numl(a, b), fminimum_numl(a, b),
          fmaximum_numl(a, (long double)NAN), fminimum_numl((long double)NAN, b));
+
+  EXPECT(declared_without_header(1, NAN) == 1, "fmaximum_num declared without <math.h>");
 
   /* Direct calls again: Clang's own code for these returned the signaling NaN. */
   volatile float nf = NAN, sf = __builtin_nansf("");

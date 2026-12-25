@@ -1,13 +1,16 @@
 /**
  * `pnpm graphs`: draws the pictures of README.md into images/, each for light
  * and for dark pages. Their numbers come from the repository itself: the
- * inventory, the units, the labs, the planted faults, and images/accuracy.json,
- * which `pnpm accuracy --record` writes. So a graph cannot say anything else
+ * inventory, the units, the labs, the planted faults, images/accuracy.json,
+ * which `pnpm accuracy --record` writes, and independent/results/, which
+ * `pnpm independent --record` writes. So a graph cannot say anything else
  * than the checks do: `pnpm test` fails when a picture is out of date.
  */
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PINNED_RECORD, readRecord } from "../independent/record.ts";
+import { GROUPS, type Group } from "../independent/result.ts";
 import { INVENTORY } from "../inventory.ts";
 import { loadDocs } from "./load-docs.ts";
 import { loadLabs } from "./load-labs.ts";
@@ -82,6 +85,13 @@ const legend = (y: number, look: Look, entries: readonly (readonly [string, stri
     )
     .join("\n");
 
+const INDEPENDENT_NAMES: Readonly<Record<Group, string>> = {
+  math: "Math functions (glibc)",
+  library: "Rest of the library (glibc)",
+  headers: "What each header declares (glibc)",
+  language: "C23 language, in Clang (GCC)",
+};
+
 /** Every number that README.md shows or its pictures draw. */
 export function readResults() {
   const units = loadUnits();
@@ -122,6 +132,12 @@ export function readResults() {
   const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, "package.json"), "utf8")) as {
     version: string;
   };
+  const record = readRecord(PINNED_RECORD);
+  if (record === null) throw new Error("Run pnpm independent --record first.");
+  const independent = GROUPS.map((group) => {
+    const { passed = 0, failed = 0 } = record.groups[group] ?? {};
+    return { name: INDEPENDENT_NAMES[group], passed, total: passed + failed };
+  });
   return {
     version: pkg.version,
     items: INVENTORY.length,
@@ -133,6 +149,7 @@ export function readResults() {
     faults: faults.length,
     caught: faults.filter((fault) => missedOn(fault, "wasm32-wasip1") === undefined).length,
     accuracy: JSON.parse(readFileSync(ACCURACY_FILE, "utf8")) as AccuracyTotals,
+    independent,
   };
 }
 export type Results = ReturnType<typeof readResults>;
@@ -253,6 +270,43 @@ function trust(results: Results, look: Look): string {
           `are off by at most ${accuracy.largestError.toFixed(2)} units in the last place`,
         ],
       ),
+    ].join("\n"),
+  );
+}
+
+/** One bar for each group of tests that other projects wrote. */
+function independentTests(results: Results, look: Look): string {
+  const passed = results.independent.reduce((sum, group) => sum + group.passed, 0);
+  const total = results.independent.reduce((sum, group) => sum + group.total, 0);
+  const parts = results.independent.map((group, index) => {
+    const y = 58 + index * 58;
+    const width = Math.round((group.passed / group.total) * WIDTH);
+    const whole = group.passed === group.total;
+    return [
+      text(0, y, `${whole ? "✓ " : ""}${group.name}`, look.quiet, { size: 14.5 }),
+      text(WIDTH, y, `${String(group.passed)} of ${String(group.total)}`, look.ink, {
+        weight: 600,
+        anchor: "end",
+      }),
+      box(0, y + 10, whole ? WIDTH : width - 2, 16, look.blue, 4),
+      whole ? "" : box(width, y + 10, WIDTH - width, 16, look.gray, 4),
+    ].join("\n");
+  });
+  const end = 58 + results.independent.length * 58 - 8;
+  return svg(
+    WIDTH,
+    end + 40,
+    `${String(passed)} of ${String(total)} tests of glibc and GCC pass`,
+    [
+      text(0, 22, `${String(passed)} of ${String(total)} independent tests pass`, look.ink, {
+        size: 20,
+        weight: 700,
+      }),
+      ...parts,
+      legend(end, look, [
+        [look.blue, "Passes"],
+        [look.gray, "Does not pass, each with the reason written down"],
+      ]),
     ].join("\n"),
   );
 }
@@ -397,6 +451,7 @@ export function drawImages(results: Results): Map<string, string> {
     add("coverage", coverage(results, look));
     add("tests", tests(results, look));
     add("trust", trust(results, look));
+    add("independent", independentTests(results, look));
     add("headers", byHeader(results, look));
     add("how-it-works", howItWorks(look));
     add("button-start", button("Get started", ">_", look));
