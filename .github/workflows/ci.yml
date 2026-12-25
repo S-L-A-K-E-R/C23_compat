@@ -119,6 +119,34 @@ jobs:
       # "Planted faults"). Each shard takes every fourth fault.
       - run: pnpm faults --shard ${{ matrix.shard }}/4
 
+  independent:
+    name: Independent tests (${{ matrix.tests.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tests:
+          - { name: math, groups: --group math }
+          - {
+              name: "library, headers and language",
+              groups: --group library --group headers --group language,
+            }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Downloads the C23 tests of glibc and GCC at a fixed commit and runs them
+      # with the overlay. Each must pass, or fail as independent/known.ts
+      # explains (INDEPENDENT.md).
+      - run: pnpm independent ${{ matrix.tests.groups }}
+
   musl:
     name: Units, cross-check, accuracy and planted faults with musl (Alpine, arm64)
     # The math units' long double functions need IEEE binary128, as on wasm32:

@@ -49,3 +49,14 @@ NUMBER_WINS(fmaximum_num, F(larger))
 NUMBER_WINS(fminimum_num, F(smaller))
 NUMBER_WINS(fmaximum_mag_num, F(larger_mag))
 NUMBER_WINS(fminimum_mag_num, F(smaller_mag))
+
+/* <math.h> gives these two an assembler name, which is what the definitions
+ * above have. Their own names are for programs that declare them themselves,
+ * as C allows (7.1.4). */
+#define TEXT2(text) #text
+#define TEXT1(text) TEXT2(text)
+#define OWN_NAME(name)                                                                          \
+  FLOAT NAME1(__klisson_minmax_own_##name, SUFFIX)(FLOAT, FLOAT) __asm__(TEXT1(F(name)))        \
+      __attribute__((alias("__klisson_minmax_" TEXT1(F(name)))));
+OWN_NAME(fmaximum_num)
+OWN_NAME(fminimum_num)

@@ -37,12 +37,13 @@ describe("the pictures of README.md", () => {
 describe("README.md", () => {
   it("gives the numbers of the repository", () => {
     const number = (value: number): string => value.toLocaleString("en-US");
-    const { before, added, items, accuracy } = results;
+    const { before, added, items, accuracy, independent } = results;
     for (const words of [
       `from ${String(before)} to ${String(before + added)} of the ${String(items)} library features`,
       `All ${String(results.programCount)} test programs pass`,
       `${String(results.caught)} of ${String(results.faults)} planted mistakes`,
       `${number(accuracy.correctlyRounded)} of ${number(accuracy.cases)} math results`,
+      ...independent.map((group) => `${String(group.passed)} of ${String(group.total)} `),
       `Release ${results.version}`,
       `[${String(results.programs[1]?.count)} C23 examples]`,
     ])

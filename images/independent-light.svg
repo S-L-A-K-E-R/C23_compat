@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 322" width="480" height="322" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, sans-serif">
+<title>370 of 433 tests of glibc and GCC pass</title>
+<text x="0" y="22" fill="#1f2328" font-size="20" font-weight="700">370 of 433 independent tests pass</text>
+<text x="0" y="58" fill="#59636e" font-size="14.5">✓ Math functions (glibc)</text>
+<text x="480" y="58" fill="#1f2328" font-size="15" font-weight="600" text-anchor="end">138 of 138</text>
+<rect x="0" y="68" width="480" height="16" rx="4" fill="#257de0"/>
+
+<text x="0" y="116" fill="#59636e" font-size="14.5">Rest of the library (glibc)</text>
+<text x="480" y="116" fill="#1f2328" font-size="15" font-weight="600" text-anchor="end">39 of 49</text>
+<rect x="0" y="126" width="380" height="16" rx="4" fill="#257de0"/>
+<rect x="382" y="126" width="98" height="16" rx="4" fill="#7b8590"/>
+<text x="0" y="174" fill="#59636e" font-size="14.5">What each header declares (glibc)</text>
+<text x="480" y="174" fill="#1f2328" font-size="15" font-weight="600" text-anchor="end">24 of 25</text>
+<rect x="0" y="184" width="459" height="16" rx="4" fill="#257de0"/>
+<rect x="461" y="184" width="19" height="16" rx="4" fill="#7b8590"/>
+<text x="0" y="232" fill="#59636e" font-size="14.5">C23 language, in Clang (GCC)</text>
+<text x="480" y="232" fill="#1f2328" font-size="15" font-weight="600" text-anchor="end">169 of 221</text>
+<rect x="0" y="242" width="365" height="16" rx="4" fill="#257de0"/>
+<rect x="367" y="242" width="113" height="16" rx="4" fill="#7b8590"/>
+<rect x="0" y="282" width="13" height="13" rx="3" fill="#257de0"/><text x="22" y="294" fill="#59636e" font-size="14">Passes</text>
+<rect x="0" y="306" width="13" height="13" rx="3" fill="#7b8590"/><text x="22" y="318" fill="#59636e" font-size="14">Does not pass, each with the reason written down</text>
+</svg>

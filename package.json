@@ -46,6 +46,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "graphs": "node scripts/graphs.ts",
+    "independent": "node scripts/independent.ts",
     "labs": "node scripts/labs.ts",
     "lint": "eslint --max-warnings=0 .",
     "pack:release": "node scripts/pack-release.ts",

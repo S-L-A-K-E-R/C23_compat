@@ -43,6 +43,12 @@ To use it, compile as C23 (`-std=c23`) with the overlay, as [Using it](../README
 - [Which headers are complete](../labs/library/header-versions/header-versions.c) prints the version macro of each header.
 - [The labs](../labs/README.md) are short, commented programs, one for each addition to the library and to the language. [COVERAGE.md](../labs/COVERAGE.md) lists them all.
 
+## How it is tested
+
+| Our own tests                                                                                                             | Independent tests                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Written for each function here, with the clause of the standard that each one checks: [CONFORMANCE.md](../CONFORMANCE.md) | Written by [glibc](https://sourceware.org/glibc/) and [GCC](https://gcc.gnu.org/), who know nothing about this repository, with the result of each: [INDEPENDENT.md](../INDEPENDENT.md) |
+
 ## What is not available
 
 | What                                                                                              | Why                                                                                                                  |

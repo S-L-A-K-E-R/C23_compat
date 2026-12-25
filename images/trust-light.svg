@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 238" width="480" height="238" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, sans-serif">
-<title>212 of 224 planted mistakes are caught, and 253,548 of 255,684 math results are the closest possible value</title>
-<text x="0" y="20" fill="#1f2328" font-size="16" font-weight="600">224 mistakes planted to test the tests</text>
-<rect x="0" y="32" width="452" height="24" rx="4" fill="#257de0"/>
-<rect x="454" y="32" width="26" height="24" rx="4" fill="#7b8590"/>
-<rect x="0" y="70" width="13" height="13" rx="3" fill="#257de0"/><text x="22" y="82" fill="#59636e" font-size="14">212 caught</text>
+<title>213 of 225 planted mistakes are caught, and 253,548 of 255,684 math results are the closest possible value</title>
+<text x="0" y="20" fill="#1f2328" font-size="16" font-weight="600">225 mistakes planted to test the tests</text>
+<rect x="0" y="32" width="453" height="24" rx="4" fill="#257de0"/>
+<rect x="455" y="32" width="25" height="24" rx="4" fill="#7b8590"/>
+<rect x="0" y="70" width="13" height="13" rx="3" fill="#257de0"/><text x="22" y="82" fill="#59636e" font-size="14">213 caught</text>
 <rect x="0" y="94" width="13" height="13" rx="3" fill="#7b8590"/><text x="22" y="106" fill="#59636e" font-size="14">12 not noticed, each with the reason written down</text>
 <text x="0" y="148" fill="#1f2328" font-size="16" font-weight="600">255,684 math results compared with GNU MPFR</text>
 <rect x="0" y="160" width="474" height="24" rx="4" fill="#257de0"/>

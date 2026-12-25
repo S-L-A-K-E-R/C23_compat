@@ -38,6 +38,7 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request. Run the
 | `pnpm crosscheck`   | The units against a native C library (needs a native `clang`)                                                  |
 | `pnpm accuracy`     | The math functions against GNU MPFR (needs a native `clang` and MPFR 4.2)                                      |
 | `pnpm faults`       | The checks themselves: each unit's planted mistakes must be caught (native `clang` and MPFR, or `--no-native`) |
+| `pnpm independent`  | C23 tests of other projects, glibc's and GCC's, downloaded at a fixed version (needs Python 3; about 10 min)   |
 | `pnpm pack:release` | The package that a release would publish: built, packed and checked against its manifest                       |
 
 CI also runs `check`, `crosscheck`, `accuracy` and `faults` with musl, natively on Alpine Linux for 64-bit Arm (job `musl`). Run them the same way, in Docker, when a change could depend on the target, such as a type's size or a header of the C library: MAINTAINING.md's "Other C libraries" gives the commands. A unit must work on both targets, or say in `test.expected.<target>.txt` or a fault's `missed` note what differs.
@@ -46,7 +47,7 @@ CI also runs `check`, `crosscheck`, `accuracy` and `faults` with musl, natively 
 
 - **An overlay, never a fork.** Units add headers and a library beside the C library. Do not copy or patch the C library, and post nothing upstream (musl, wasi-libc, LLVM) without the owner's approval.
 - **Units are independent.** Adding, updating or removing a unit follows the procedures of MAINTAINING.md. A new unit or provided item needs its lab, and every unit lists in `faults.json` mistakes that its checks must catch.
-- **Generated files.** `INVENTORY.md` and `labs/COVERAGE.md` come from `pnpm check --markdown` and `pnpm labs --markdown`; do not edit them by hand. `dist/` and `release/` are build output.
+- **Generated files.** `INVENTORY.md` and `labs/COVERAGE.md` come from `pnpm check --markdown` and `pnpm labs --markdown`, and `INDEPENDENT.md` from `pnpm independent --record`; do not edit them by hand. `dist/` and `release/` are build output.
 - **One compiler.** `@yowasp/clang` in `package.json` must be the version of Klisson's browser compiler. A toolchain upgrade happens here first, then in Klisson, and changes the major version.
 - **Releases do not change.** A release is made from `main` by the Release workflow, from the version in `package.json` and its section in `CHANGELOG.md`. A fix gets a new version.
-- **Licence.** The whole repository is MIT-0. Every C file and header says `SPDX-License-Identifier: MIT-0`.
+- **Licence.** The whole repository is MIT-0. Every C file and header says `SPDX-License-Identifier: MIT-0`. The tests of other projects have other licences: they are downloaded into `.cache/`, never copied here.

@@ -34,6 +34,7 @@ Run them at the root of this repository, after `pnpm install --frozen-lockfile` 
 | `pnpm check --markdown > INVENTORY.md`    | The same, then rewrites [INVENTORY.md](INVENTORY.md). Commit it whenever an item's status changes.                                                                                                |
 | `pnpm accuracy`                           | Compares the results of the math functions with GNU MPFR and checks each function's error bound. CI runs it too.                                                                                  |
 | `pnpm faults`                             | Plants each unit's recorded mistakes, one at a time, and checks that its checks catch them ([Planted faults](#planted-faults)). CI runs it too.                                                   |
+| `pnpm independent`                        | Runs the C23 tests of glibc and GCC, as [Independent tests](#independent-tests) explains. CI runs it too.                                                                                         |
 | `pnpm graphs`                             | Draws the pictures of README.md in `images/` again, from the inventory, the units, the labs and the last `pnpm accuracy --record`. Commit them whenever `pnpm test` says that one is out of date. |
 | `pnpm labs`                               | Builds and runs every [C23 lab](labs/README.md) with the overlay and compares its output. CI runs it too.                                                                                         |
 | `pnpm labs --markdown > labs/COVERAGE.md` | The same, then rewrites [labs/COVERAGE.md](labs/COVERAGE.md). Commit it whenever a lab, a feature or an item changes.                                                                             |
@@ -74,6 +75,18 @@ The probes use the same Clang, LLD and wasi-libc as the browser (`@yowasp/clang`
 [language.ts](language.ts) lists the features that C23 adds to the language, with the ones the pinned Clang lacks and why, as [inventory.ts](inventory.ts) lists the library additions. [annex-m.ts](annex-m.ts) maps each change of the standard's own list, Annex M.2, to those features and library items. Each feature that the pinned Clang supports and each item that the C library or a unit provides has a lab, which `pnpm test` and `pnpm labs` check; [labs/COVERAGE.md](labs/COVERAGE.md) lists every feature and item with its labs, or the reason that none shows it.
 
 [example/my_project](example/my_project) is the small project that README.md shows. `pnpm labs` compiles its program, and CI installs the package that a release would publish into it and runs it.
+
+## Independent tests
+
+`pnpm independent` runs C23 tests that other projects wrote: glibc's for the library, and GCC's for the language. They can find mistakes that our own tests share with our code. [INDEPENDENT.md](INDEPENDENT.md) has their results, and [`independent/`](independent) the code that runs them:
+
+- **They are downloaded, never copied here.** [`sources.ts`](independent/sources.ts) names the commit of each project. The tests go into `.cache/independent/`, and their licences stay out of this repository.
+- **They run unchanged.** A test expects its own project around it, such as glibc's test driver. [`port/`](independent/port) has our own small replacements for those headers. They must not hide a failure.
+- **Every failure has a reason** in [`known.ts`](independent/known.ts). The command fails when another test fails, when one of those passes, or when a count is not the recorded one.
+
+`pnpm independent --group math` runs one group: `math`, `library`, `headers` or `language`. After a change in the results, `--record` writes them to `independent/results/` and draws INDEPENDENT.md again. Then run `pnpm graphs`.
+
+To test another compiler and C library, `--toolchain <file>` takes a module whose default export makes an `Implementation` ([`toolchain.ts`](independent/toolchain.ts)), with what it adds to its C library for `true` and without it for `false`. Clover Notebook's is [`c23-implementation.mjs`](https://github.com/clover-notebook/website-ide/blob/main/scripts/c23-implementation.mjs). To move to newer tests, change the commit in `sources.ts`, run everything, and explain each new failure or correct it.
 
 ## The graphs of the README
 
