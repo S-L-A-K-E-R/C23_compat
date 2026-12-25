@@ -1,6 +1,6 @@
 /**
  * Planted faults: the small, plausible mistakes that a unit's checks must
- * catch, listed in `units/<id>/faults.json` (README.md, "Planted faults").
+ * catch, listed in `units/<id>/faults.json` (MAINTAINING.md, "Planted faults").
  * A fault replaces one exact piece of text in one file of the unit, such as
  * `<=` with `<`. Planting it gives a changed copy of the unit in memory: the
  * files on disk never change.

@@ -5,7 +5,7 @@
  * `upstream`, and with it, where every item a unit provides must pass.
  *
  * When the toolchain is upgraded and an `upstream` value no longer matches,
- * the check says so and README.md explains what to change.
+ * the check says so and MAINTAINING.md explains what to change.
  *
  * Clauses refer to ISO/IEC 9899:2024 (C23).
  */
@@ -21,7 +21,7 @@ export type Status = "provided" | "hidden" | "unlinked" | "missing";
 /**
  * The C libraries that the checks run against: wasi-libc, through the pinned
  * toolchain, and musl, natively on Alpine Linux (C23_COMPAT_TARGET=native;
- * README.md, "Other C libraries").
+ * MAINTAINING.md, "Other C libraries").
  */
 export type Library = "wasi-libc" | "musl";
 

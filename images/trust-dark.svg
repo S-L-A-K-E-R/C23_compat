@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 238" width="480" height="238" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, sans-serif">
+<title>203 of 215 planted mistakes are caught, and 253,548 of 255,684 math results are the closest possible value</title>
+<text x="0" y="20" fill="#f0f6fc" font-size="16" font-weight="600">215 mistakes planted to test the tests</text>
+<rect x="0" y="32" width="451" height="24" rx="4" fill="#338ced"/>
+<rect x="453" y="32" width="27" height="24" rx="4" fill="#8b949e"/>
+<rect x="0" y="70" width="13" height="13" rx="3" fill="#338ced"/><text x="22" y="82" fill="#9198a1" font-size="14">203 caught</text>
+<rect x="0" y="94" width="13" height="13" rx="3" fill="#8b949e"/><text x="22" y="106" fill="#9198a1" font-size="14">12 not noticed, each with the reason written down</text>
+<text x="0" y="148" fill="#f0f6fc" font-size="16" font-weight="600">255,684 math results compared with GNU MPFR</text>
+<rect x="0" y="160" width="474" height="24" rx="4" fill="#338ced"/>
+<rect x="476" y="160" width="4" height="24" rx="4" fill="#8b949e"/>
+<rect x="0" y="198" width="13" height="13" rx="3" fill="#338ced"/><text x="22" y="210" fill="#9198a1" font-size="14">253,548 are the closest value that exists</text>
+<rect x="0" y="222" width="13" height="13" rx="3" fill="#8b949e"/><text x="22" y="234" fill="#9198a1" font-size="14">2,136 are off by at most 1.34 units in the last place</text>
+</svg>

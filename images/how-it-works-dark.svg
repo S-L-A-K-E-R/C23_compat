@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 394" width="480" height="394" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, sans-serif">
+<title>Your program goes through Clang, which takes what C23 added from C23_compat and everything else from the C library</title>
+<rect x="110" y="2" width="260" height="64" rx="10" fill="#3d444d" fill-opacity="0.1" stroke="#3d444d" stroke-width="1.5"/>
+<text x="240" y="29" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="middle">Your program</text>
+<text x="240" y="50" fill="#9198a1" font-size="14" text-anchor="middle">written in C23</text>
+<path d="M240 68V96" fill="none" stroke="#8b949e" stroke-width="1.5"/><path d="M235 89L240 96L245 89" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="110" y="98" width="260" height="64" rx="10" fill="#3d444d" fill-opacity="0.1" stroke="#3d444d" stroke-width="1.5"/>
+<text x="240" y="125" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="middle">Clang</text>
+<text x="240" y="146" fill="#9198a1" font-size="14" text-anchor="middle">looks in C23_compat first</text>
+<path d="M200 164C200 184 113 172 113 200" fill="none" stroke="#8b949e" stroke-width="1.5"/><path d="M108 193L113 200L118 193" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M280 164C280 184 367 172 367 200" fill="none" stroke="#8b949e" stroke-width="1.5"/><path d="M362 193L367 200L372 193" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1" y="202" width="224" height="86" rx="10" fill="#338ced" fill-opacity="0.1" stroke="#338ced" stroke-width="1.5"/>
+<text x="113" y="229" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="middle">C23_compat</text>
+<text x="113" y="250" fill="#9198a1" font-size="14" text-anchor="middle">what C23 added,</text>
+<text x="113" y="271" fill="#9198a1" font-size="14" text-anchor="middle">only if you use it</text>
+<rect x="255" y="202" width="224" height="86" rx="10" fill="#3d444d" fill-opacity="0.1" stroke="#3d444d" stroke-width="1.5"/>
+<text x="367" y="229" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="middle">Your C library</text>
+<text x="367" y="250" fill="#9198a1" font-size="14" text-anchor="middle">everything else,</text>
+<text x="367" y="271" fill="#9198a1" font-size="14" text-anchor="middle">never modified</text>
+<path d="M113 290C113 314 200 300 200 326" fill="none" stroke="#8b949e" stroke-width="1.5"/><path d="M195 319L200 326L205 319" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M367 290C367 314 280 300 280 326" fill="none" stroke="#8b949e" stroke-width="1.5"/><path d="M275 319L280 326L285 319" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="110" y="328" width="260" height="64" rx="10" fill="#3d444d" fill-opacity="0.1" stroke="#3d444d" stroke-width="1.5"/>
+<text x="240" y="355" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="middle">Your WebAssembly file</text>
+<text x="240" y="376" fill="#9198a1" font-size="14" text-anchor="middle">runs without C23_compat</text>
+</svg>

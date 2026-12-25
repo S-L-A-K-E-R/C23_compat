@@ -1,4 +1,4 @@
-/** The pages of docs/, one for each header, and the example that each has. */
+/** The pages of docs/, one for each header, and the example that each has, like README.md. */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PACKAGE_ROOT } from "./units.ts";
@@ -30,3 +30,18 @@ export const loadDocs = (dir: string = DOCS_DIR): DocPage[] =>
     .filter((name) => name.endsWith(".md") && name !== "README.md")
     .sort()
     .map((name) => parsePage(name.slice(0, -3), readFileSync(join(dir, name), "utf8")));
+
+/**
+ * The project that README.md shows, example/my_project. README.md has its
+ * program and, right below, what it prints.
+ */
+export function loadExampleProject(root: string = PACKAGE_ROOT): DocPage["example"] {
+  const source = readFileSync(join(root, "example", "my_project", "src", "main.c"), "utf8");
+  const [, after] = readFileSync(join(root, "README.md"), "utf8").split(
+    `\`\`\`c\n${source}\`\`\`\n`,
+  );
+  const expected = /^\n```text\n([\s\S]*?\n)```\n/.exec(after ?? "")?.[1];
+  if (expected === undefined)
+    throw new Error("README.md: show example/my_project/src/main.c as it is, then its output");
+  return { source, expected };
+}

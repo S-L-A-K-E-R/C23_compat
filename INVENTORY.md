@@ -162,7 +162,7 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 
 ## With musl
 
-The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](README.md#other-c-libraries) says. These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. The overlay for musl leaves out [tgmath-bit-precise](units/tgmath-bit-precise) and [tgmath-conj-real](units/tgmath-conj-real), whose items musl provides. It also leaves out [header-versions-wasi](units/header-versions-wasi), whose version macros would announce headers that are complete with wasi-libc, but not with musl.
+The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](MAINTAINING.md#other-c-libraries) says. These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. The overlay for musl leaves out [tgmath-bit-precise](units/tgmath-bit-precise) and [tgmath-conj-real](units/tgmath-conj-real), whose items musl provides. It also leaves out [header-versions-wasi](units/header-versions-wasi), whose version macros would announce headers that are complete with wasi-libc, but not with musl.
 
 | Header | Item | musl | With overlay | Unit | Why |
 | --- | --- | --- | --- | --- | --- |

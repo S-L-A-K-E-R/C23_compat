@@ -1,6 +1,6 @@
 /**
  * `pnpm faults`: plants each fault that the units list in their faults.json,
- * one at a time, and checks that the checks catch it (README.md, "Planted
+ * one at a time, and checks that the checks catch it (MAINTAINING.md, "Planted
  * faults"). A check that passes on code with a known mistake proves nothing:
  * this is how the checks themselves are tested.
  *

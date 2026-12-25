@@ -1,6 +1,6 @@
 # Changelog
 
-Every release of c23-compat, newest first. [Releases](README.md#releases) explains the version numbers, what each release contains and how to check a download.
+Every release of c23-compat, newest first. [Releases](MAINTAINING.md#releases) explains the version numbers, what each release contains and how to check a download.
 
 ## 1.1.0
 
@@ -13,14 +13,14 @@ The C23 library items that were still missing, and documentation for all of them
 - **Version macros:** `__STDC_VERSION_*_H__` for 16 more headers, each defined only because the header has everything C23 requires. The overlay for musl leaves out five of them, since musl's own headers are not complete.
 - **[Documentation](docs/README.md)** of the C23 library: 19 pages, one for each header, with examples that the checks run and links to the official documentation.
 - **7 more labs**, one of which, [whole-library](labs/library/whole-library/whole-library.c), checks something from every header in one program.
-- **The package has the sources of its library**, in `units/`, so that a project with a newer C library can compile it for that one ([With a newer C library](README.md#with-a-newer-c-library)).
+- **The package has the sources of its library**, in `units/`, so that a project with a newer C library can compile it for that one ([With a newer C library](USING.md#with-a-newer-c-library)).
 - **33 units** and 215 planted faults, for the same compiler as before, `@yowasp/clang` 21.1.4-3. The units of 1.0.0 are unchanged.
 
 ## 1.0.0
 
-The checks now also run with musl, natively, on every pull request. With the planted-fault suite of 0.1.0, this is what [Releases](README.md#releases) asked of 1.0.0, and it completes this repository's part of REL-11.
+The checks now also run with musl, natively, on every pull request. With the planted-fault suite of 0.1.0, this is what [Releases](MAINTAINING.md#releases) asked of 1.0.0, and it completes this repository's part of REL-11.
 
-- **musl target.** `C23_COMPAT_TARGET=native` builds and checks the overlay with the computer's Clang and musl. CI runs `check`, `crosscheck`, `accuracy` and `faults` with musl 1.2.6 and Clang 21 on Alpine Linux 3.25 for 64-bit Arm ([Other C libraries](README.md#other-c-libraries)). The overlay for musl leaves out `tgmath-bit-precise` and `tgmath-conj-real`, whose items musl's own `<tgmath.h>` provides, and [INVENTORY.md](INVENTORY.md#with-musl) lists the 9 items whose status differs with musl.
+- **musl target.** `C23_COMPAT_TARGET=native` builds and checks the overlay with the computer's Clang and musl. CI runs `check`, `crosscheck`, `accuracy` and `faults` with musl 1.2.6 and Clang 21 on Alpine Linux 3.25 for 64-bit Arm ([Other C libraries](MAINTAINING.md#other-c-libraries)). The overlay for musl leaves out `tgmath-bit-precise` and `tgmath-conj-real`, whose items musl's own `<tgmath.h>` provides, and [INVENTORY.md](INVENTORY.md#with-musl) lists the 9 items whose status differs with musl.
 - **Fixes the musl run found.** `stdint-widths` takes the widths of `int_fast16_t` and `int_fast32_t` from the C library's limits, instead of wasm32's 16 and 32 bits. `call_once` is defined for `wasm32-wasip1` only, so that elsewhere the C library's own, safe for threads, is used. `stdbit` no longer needs the C23 macros of `<limits.h>`. Several tests no longer rely on wasm32's headers and sizes.
 - **Checks.** A test can have an expected output for one target, a planted fault can be missed on one target only, the cross-check can compare with outputs saved on another computer, and native programs get a 512 MiB memory ceiling, as WebAssembly programs have 64 MiB. The units list 157 planted faults.
 - **The same compiler and units as 0.1.0**, for `@yowasp/clang` 21.1.4-3. The overlay's library is byte for byte the same; the `call_once` and `stdint-widths` headers change, but not what they define for `wasm32-wasip1`, so the manifest's hashes of those two files change.
@@ -33,6 +33,6 @@ The first release from this repository. The module and its history come from `pa
 - **71 C23 labs**, 37 of the language and 34 of the library, each a commented example and a test.
 - **The same overlay** as Klisson's last build of the module: its 42 files and `manifest.json` are byte for byte the same.
 - **MIT-0** for the whole repository, scripts and tests included.
-- **Checks on every pull request**: the units in C23 and C2y, the inventory and header checks, the C17 check, the labs, the cross-check with glibc, the accuracy check with GNU MPFR, and the checks themselves: 155 planted faults, each of which must be caught or missed as recorded ([Planted faults](README.md#planted-faults)).
+- **Checks on every pull request**: the units in C23 and C2y, the inventory and header checks, the C17 check, the labs, the cross-check with glibc, the accuracy check with GNU MPFR, and the checks themselves: 155 planted faults, each of which must be caught or missed as recorded ([Planted faults](MAINTAINING.md#planted-faults)).
 
 Not yet: a native musl target in CI, planned before 1.0.0.

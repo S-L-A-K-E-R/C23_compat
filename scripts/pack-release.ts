@@ -59,7 +59,7 @@ if (!SEMVER.test(pkg.version)) fail(`package.json's version "${pkg.version}" is 
 if (requested !== undefined && requested !== pkg.version) {
   fail(
     `asked to release ${requested}, but package.json has ${pkg.version}. ` +
-      "Change the version in package.json and CHANGELOG.md in a pull request first (README.md, Releases).",
+      "Change the version in package.json and CHANGELOG.md in a pull request first (MAINTAINING.md, Releases).",
   );
 }
 const notes = changelogSection(

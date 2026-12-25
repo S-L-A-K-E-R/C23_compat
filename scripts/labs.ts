@@ -16,7 +16,7 @@
  *    provides has a lab, and no lab claims a feature or an item that is not
  *    there.
  * 5. The example of each page in docs/ builds in the same way and prints what
- *    the page says.
+ *    the page says, and so does the project that README.md shows.
  *
  * `pnpm labs <id> …` runs only the named labs, without steps 3 to 5, and
  * prints what each printed, which helps while writing one. `pnpm labs
@@ -26,7 +26,7 @@
 import { LANGUAGE_FEATURES } from "../language.ts";
 import { coverageMarkdown, labCoverage } from "./coverage.ts";
 import { buildOverlay, type Overlay } from "./overlay.ts";
-import { loadDocs } from "./load-docs.ts";
+import { loadDocs, loadExampleProject } from "./load-docs.ts";
 import { loadLabs, type Lab } from "./load-labs.ts";
 import { LINK_FLAGS, NATIVE, TARGET_FLAGS, clang, runProgram, type Tree } from "./toolchain.ts";
 import { loadUnits } from "./units.ts";
@@ -161,6 +161,16 @@ for (const { id, example } of docs) {
     { ...overlay.tree, "example.c": example.source },
     [],
     example.expected,
+  );
+}
+if (wanted.length === 0) {
+  const { source, expected } = loadExampleProject();
+  await checkProgram(
+    "example/my_project",
+    "main.c",
+    { ...overlay.tree, "main.c": source },
+    [],
+    expected,
   );
 }
 

@@ -125,9 +125,9 @@ for (const item of INVENTORY) {
     fail(
       LIBRARY === "wasi-libc"
         ? `"${item.id}": the C library now provides it, so units/${unit.id} must not. Remove it from the unit ` +
-            `(delete the unit if it provides nothing else) and set upstream to "provided" in inventory.ts. See README.md.`
+            `(delete the unit if it provides nothing else) and set upstream to "provided" in inventory.ts. See MAINTAINING.md.`
         : `"${item.id}": ${LIBRARY} now provides it, so units/${unit.id} must not be used with ${LIBRARY}. ` +
-            `Record ${field}: { status: "provided" } in inventory.ts. See README.md, "Other C libraries".`,
+            `Record ${field}: { status: "provided" } in inventory.ts. See MAINTAINING.md, "Other C libraries".`,
     );
   } else if (upstream.status !== recorded) {
     fail(
@@ -158,7 +158,7 @@ for (const { item, unit } of rows) {
     fail(
       `units/${unit.id} defines ${item.id}, but <${item.header}> still lacks ` +
         `${gaps.map((gap) => `"${gap.id}"`).join(", ")}. Define it only once the header has ` +
-        `everything C23 requires (README.md).`,
+        `everything C23 requires (MAINTAINING.md).`,
     );
 }
 
@@ -244,7 +244,7 @@ function muslMarkdown(): string[] {
     "",
     "## With musl",
     "",
-    "The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](README.md#other-c-libraries) says. " +
+    "The checks also run with a native Clang 21 and musl 1.2.6, on Alpine Linux 3.25 for 64-bit Arm (`aarch64-linux-musl`), as [Other C libraries](MAINTAINING.md#other-c-libraries) says. " +
       "These items have another status there, as recorded in `inventory.ts` (`musl`); every other item has the status above, with and without the overlay. " +
       (leftOut.length === 0
         ? "musl needs every unit."

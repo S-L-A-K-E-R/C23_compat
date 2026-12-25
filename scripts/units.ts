@@ -1,6 +1,6 @@
 /**
  * Reads the units in `units/`. A unit is one folder, so adding or removing a
- * unit never requires editing a shared list. See README.md for the layout.
+ * unit never requires editing a shared list. See MAINTAINING.md for the layout.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -337,7 +337,7 @@ export function unitsFor(units: readonly Unit[], library: Library): UnitSelectio
     else {
       selection.problems.push(
         `units/${unit.id} provides ${has.map((id) => `"${id}"`).join(", ")}, which ${library} has, ` +
-          `with items it lacks: split the unit, so that ${library} can leave out what it has (README.md, "Other C libraries")`,
+          `with items it lacks: split the unit, so that ${library} can leave out what it has (MAINTAINING.md, "Other C libraries")`,
       );
       selection.units.push(unit);
     }

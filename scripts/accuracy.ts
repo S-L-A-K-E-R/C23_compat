@@ -15,16 +15,19 @@
  *
  * `pnpm accuracy --markdown` also prints the results as a Markdown table, and
  * `pnpm accuracy --verbose` every case that is outside its function's bound.
- * `pnpm accuracy <unit>...` checks only the units named.
+ * `pnpm accuracy <unit>...` checks only the units named. A run of every unit
+ * also compares the totals with images/accuracy.json, which README.md shows as
+ * a graph; `pnpm accuracy --record` writes that file.
  *
  * Needs a native C compiler (`clang`, or KLISSON_NATIVE_CC) and MPFR 4.2 or
  * later with its headers: `apt-get install libmpfr-dev` on Debian and Ubuntu,
  * `brew install mpfr` on macOS. MPFR is only a test tool: nothing of it is
  * built into the overlay. Exits with status 1 on any failure.
  */
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ACCURACY_FILE, type AccuracyTotals } from "./graphs.ts";
 import {
   buildReference,
   measureUnit,
@@ -108,6 +111,17 @@ try {
     `${String(tallies.reduce((sum, tally) => sum + tally.cases, 0))} cases in ${String(units.length)} units, ` +
       `${((performance.now() - started) / 1000).toFixed(1)} s.`,
   );
+  if (selected.length === 0 && LIBRARY === "wasi-libc") {
+    const totals: AccuracyTotals = {
+      cases: tallies.reduce((sum, tally) => sum + tally.cases, 0),
+      correctlyRounded: tallies.reduce((sum, tally) => sum + tally.cases - tally.incorrect, 0),
+      largestError: Math.ceil(Math.max(...tallies.map((tally) => tally.maxError)) * 100) / 100,
+    };
+    const recorded = `${JSON.stringify(totals, null, 2)}\n`;
+    if (process.argv.includes("--record")) writeFileSync(ACCURACY_FILE, recorded);
+    else if (readFileSync(ACCURACY_FILE, "utf8") !== recorded)
+      fail("images/accuracy.json is out of date: run pnpm accuracy --record, then pnpm graphs.");
+  }
   if (process.argv.includes("--markdown")) {
     console.log(
       [

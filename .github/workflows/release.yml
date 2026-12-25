@@ -1,7 +1,7 @@
 name: Release
 
 # Run by hand from the Actions tab, on main, once package.json and
-# CHANGELOG.md give the new version (README.md, "Making a release").
+# CHANGELOG.md give the new version (MAINTAINING.md, "Making a release").
 on:
   workflow_dispatch:
     inputs:

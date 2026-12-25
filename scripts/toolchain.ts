@@ -7,7 +7,7 @@
  * With C23_COMPAT_TARGET=native, the machine's own Clang (C23_COMPAT_CC, or
  * `clang`), archiver (`ar`) and C library instead, with programs run as
  * native processes: CI checks the units this way against musl on Alpine
- * Linux (README.md, "Other C libraries").
+ * Linux (MAINTAINING.md, "Other C libraries").
  */
 import { ConsoleStdout, File, OpenFile, WASI } from "@bjorn3/browser_wasi_shim";
 import { Exit, commands, type Tree } from "@yowasp/clang";
@@ -70,7 +70,7 @@ export const LIBRARY: "wasi-libc" | "musl" = ((): "wasi-libc" | "musl" => {
     throw new Error(
       `C23_COMPAT_TARGET=native needs a target whose long double is IEEE binary128, such as ` +
         `aarch64-linux-musl: the math units are written for it, and ${TARGET_NAME}'s is not ` +
-        `(README.md, "Other C libraries").`,
+        `(MAINTAINING.md, "Other C libraries").`,
     );
   }
   return "musl";
