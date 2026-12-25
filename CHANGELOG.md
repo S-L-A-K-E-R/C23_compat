@@ -2,6 +2,18 @@
 
 Every release of c23-compat, newest first. [Releases](MAINTAINING.md#releases) explains the version numbers, what each release contains and how to check a download.
 
+## 1.2.0
+
+C23_compat is now also tested with the C23 tests of other projects: glibc's for the library, and GCC's for the language. [INDEPENDENT.md](INDEPENDENT.md) has the results and the reason for every test that does not pass. They found mistakes that our own checks had missed, all corrected here.
+
+- **Signaling NaNs become quiet**, as C23's Annex F asks, in `roundevenl`, `logp1` and `logp1f`, in `pown` and `compoundn` with the exponent 0, and in `fmaximum_num`, `fminimum_num` and their `float` and `long double` forms, which Clang had replaced with code of its own.
+- **`fmaximum_numl` and `fminimum_numl` work with Clang 22**, which made invalid WebAssembly for them.
+- **`fromfp` and `fromfpx`** return a NaN for an infinity with every width, also `UINT_MAX`.
+- **`scanf` with a size that it does not support**, such as `%w7d`, returns the number of assignments instead of `EOF`, and sets `errno`, as `printf` does.
+- **`BOOL_MAX`** in `<limits.h>`, a new unit, `limits-bool-max`. With it, the overlay provides 143 of the 150 items of [INVENTORY.md](INVENTORY.md).
+- **`pnpm independent`** runs the tests of glibc and GCC, on every change. They are downloaded at a fixed commit and not part of this repository or the package.
+- **34 units** and 225 planted faults, for the same compiler as before, `@yowasp/clang` 21.1.4-3.
+
 ## 1.1.0
 
 The C23 library items that were still missing, and documentation for all of them. With the overlay, the C library now has every item that C23 requires and that this toolchain can have: 142 of the 149 that [INVENTORY.md](INVENTORY.md) tracks. Six of the others are optional in C23, and `__STDC_VERSION_SETJMP_H__` needs WebAssembly exceptions, which the pinned toolchain leaves off.

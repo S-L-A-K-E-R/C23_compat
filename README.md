@@ -10,7 +10,7 @@
 **The parts of the C23 standard library that your C library does not have yet.**
 
 [![CI](https://github.com/S-L-A-K-E-R/C23_compat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/S-L-A-K-E-R/C23_compat/actions/workflows/ci.yml?query=branch%3Amain)
-[![Release 1.1.0](images/badge-release.svg)](CHANGELOG.md)
+[![Release 1.2.0](images/badge-release.svg)](CHANGELOG.md)
 [![C23 and C2y](images/badge-language.svg)](docs/README.md)
 [![Made for WebAssembly](images/badge-target.svg)](USING.md#which-compiler-it-needs)
 [![Licence MIT-0](images/badge-licence.svg)](LICENSE)
@@ -160,7 +160,7 @@ my_project/
 
    ```sh
    cd my_project
-   npm install https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.1.0/c23-compat-1.1.0.tgz
+   npm install https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.2.0/c23-compat-1.2.0.tgz
    npm install --save-exact @yowasp/clang@21.1.4-3
    ```
 

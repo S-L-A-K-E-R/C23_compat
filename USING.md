@@ -21,7 +21,7 @@ C23_compat is an **overlay**: extra headers and a small static library that sit 
 Each [release](MAINTAINING.md#releases) publishes the package as a file that pnpm and npm install from its address, as they install a package from a registry:
 
 ```sh
-pnpm add --save-dev https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.1.0/c23-compat-1.1.0.tgz
+pnpm add --save-dev https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.2.0/c23-compat-1.2.0.tgz
 ```
 
 The lockfile records the file's hash (`integrity` in `pnpm-lock.yaml`), and `pnpm install --frozen-lockfile` refuses a download whose bytes differ, so the project always gets the release it pinned. Moving to another release means changing the address. No account is needed: the package is not on the npm registry.
@@ -43,10 +43,10 @@ const dist = dirname(manifest); // holds c23-compat/, at the paths the manifest 
 1. Download the release's files, check them, and take the overlay out of the package. This writes `c23-compat/`, the overlay, and its `manifest.json`:
 
    ```sh
-   base=https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.1.0
-   curl -L -O "$base/c23-compat-1.1.0.tgz" -O "$base/c23-compat-1.1.0.manifest.json" -O "$base/SHA256SUMS"
+   base=https://github.com/S-L-A-K-E-R/C23_compat/releases/download/v1.2.0
+   curl -L -O "$base/c23-compat-1.2.0.tgz" -O "$base/c23-compat-1.2.0.manifest.json" -O "$base/SHA256SUMS"
    sha256sum -c SHA256SUMS      # on macOS: shasum -a 256 -c SHA256SUMS
-   tar -xzf c23-compat-1.1.0.tgz --strip-components=2 package/dist
+   tar -xzf c23-compat-1.2.0.tgz --strip-components=2 package/dist
    ```
 
 2. Make a sysroot of the C library that the overlay was checked with. `@yowasp/clang` holds it in `gen/llvm-resources.tar`, and `npm pack @yowasp/clang@21.1.4-3` downloads that package. Keep only the archive's two `wasm32-wasip1` folders: its `include` folder also holds the pinned Clang's own headers, which would hide those of your Clang.
