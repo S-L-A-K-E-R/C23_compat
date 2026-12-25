@@ -6,7 +6,7 @@ Which [labs](README.md) show each C23 addition: every feature of the language th
 
 - **Labs:** 78, 37 of the language and 41 of the library.
 - **Language features:** 41 of 47 have labs. 6 are not supported by the pinned Clang.
-- **Library items:** 142 of 149 have labs. 1 are not provided yet (planned: a toolchain with WebAssembly exceptions), and 6 are optional in C23 and not provided.
+- **Library items:** 143 of 150 have labs. 1 are not provided yet (planned: a toolchain with WebAssembly exceptions), and 6 are optional in C23 and not provided.
 - **Annex M.2:** 49 of the 58 changes that the annex lists have labs, for all or part of the change. 3 wait for features or items that the toolchain lacks, and 6 are changes that no program can show.
 
 ## Language features
@@ -311,6 +311,7 @@ Which [labs](README.md) show each C23 addition: every feature of the language th
 | Item | Clause | Provided by | Labs | Notes |
 | --- | --- | --- | --- | --- |
 | BITINT\_MAXWIDTH and \*\_WIDTH in \<limits.h\> | 7.10 | toolchain | [bitint](language/bitint), [twos-complement](language/twos-complement) |  |
+| BOOL\_MAX | 5.2.5.3.2 | unit [limits-bool-max](../units/limits-bool-max) | [bool-true-false](language/bool-true-false) |  |
 | \_\_STDC\_VERSION\_LIMITS\_H\_\_ | 7.10 | unit [header-versions-wasi](../units/header-versions-wasi) | [header-versions](library/header-versions) | Define it only when the header has everything else C23 requires; pnpm check refuses it otherwise. |
 
 ### `<stdint.h>`

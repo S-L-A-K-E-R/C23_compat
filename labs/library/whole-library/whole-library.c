@@ -105,6 +105,7 @@ static void check_limits(void) {
   CHECK(INT_MAX >> (INT_WIDTH - 2) == 1 && UINT_MAX >> (UINT_WIDTH - 1) == 1);
   CHECK(SHRT_WIDTH == USHRT_WIDTH && LONG_WIDTH == ULONG_WIDTH && LLONG_WIDTH == ULLONG_WIDTH);
   CHECK(BITINT_MAXWIDTH >= ULLONG_WIDTH);
+  CHECK(BOOL_MAX == 1);
   CHECK(__STDC_VERSION_LIMITS_H__ >= 202311L);
   report("<limits.h>");
 }

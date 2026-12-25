@@ -191,7 +191,8 @@ static inline P(result) P(rsqrt)(T x) {
 }
 
 static inline P(result) P(compoundn)(T x, long long n) {
-  if (isnan(x)) return P(exact)(n == 0 ? 1 : x + x);
+  /* a quiet NaN to the power 0 is 1 (F.10.4.2), a signaling one a NaN (F.10) */
+  if (isnan(x)) return P(exact)(n == 0 && !__builtin_issignaling(x) ? 1 : x + x);
   if (x < -1) return P(exact)((T)NAN);
   if (n == 0) return P(exact)(1);
   if (x == -1) return P(exact)(n < 0 ? (T)INFINITY : 0);
@@ -204,7 +205,8 @@ static inline P(result) P(compoundn)(T x, long long n) {
 }
 
 static inline P(result) P(pown)(T x, long long n) {
-  if (n == 0) return P(exact)(1);
+  /* 1 for a quiet NaN too (F.10.4.6), but not for a signaling one (F.10) */
+  if (n == 0 && !__builtin_issignaling(x)) return P(exact)(1);
   if (isnan(x)) return P(exact)(x + x);
   if (x == 0 || isinf(x)) return P(zero_or_infinity)(x, n);
   if (n == 1) return P(exact)(x);

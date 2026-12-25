@@ -54,12 +54,12 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 
 ## The results
 
-**You go from 11 to 142 of the 149 library features that C23 added.** Each square is one of them:
+**You go from 11 to 143 of the 150 library features that C23 added.** Each square is one of them:
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/coverage-dark.svg">
-  <img src="images/coverage-light.svg" width="560" alt="Two grids of 149 squares. The C library alone has 11 of 149 features, and with C23_compat it has 142 of 149.">
+  <img src="images/coverage-light.svg" width="560" alt="Two grids of 150 squares. The C library alone has 11 of 150 features, and with C23_compat it has 143 of 150.">
 </picture>
 </p>
 
@@ -68,7 +68,7 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/tests-dark.svg">
-  <img src="images/tests-light.svg" width="560" alt="All 215 test programs pass, in six groups.">
+  <img src="images/tests-light.svg" width="560" alt="All 216 test programs pass, in six groups.">
 </picture>
 </p>
 
@@ -77,7 +77,7 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/trust-dark.svg">
-  <img src="images/trust-light.svg" width="560" alt="203 of 215 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
+  <img src="images/trust-light.svg" width="560" alt="211 of 223 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
 </picture>
 </p>
 

@@ -6,12 +6,14 @@
  *
  * Converting any scalar value to bool gives false for zero and true for
  * everything else, 0.5 and -3 included. In arithmetic, a bool is promoted to
- * int, so true + true is 2.
+ * int, so true + true is 2. BOOL_MAX of <limits.h> is the largest value of
+ * bool, 1.
  *
  * When to use them: for every yes/no value, with bool variables, parameters
  * and return types, rather than int with 1 and 0.
  *
  * SPDX-License-Identifier: MIT-0 */
+#include <limits.h>
 #include <stdio.h>
 
 #define TYPE_NAME(x) _Generic((x), bool: "bool", int: "int", default: "another type")
@@ -28,6 +30,7 @@ int main(void) {
   /* Any non-zero value converts to true. */
   printf("(bool)0.5 = %s, (bool)-3 = %s, (bool)0.0 = %s\n", yes_no((bool)0.5), yes_no((bool)-3),
          yes_no((bool)0.0));
+  printf("the largest value of bool is %d\n", BOOL_MAX);
 
 #if VERBOSE
   puts("#if true: this line is compiled");

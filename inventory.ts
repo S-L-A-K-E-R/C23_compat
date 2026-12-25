@@ -846,6 +846,13 @@ export const INVENTORY: readonly InventoryItem[] = [
       note: "musl 1.2.6's own <limits.h>, which Clang reads before its own on musl targets, lacks it.",
     },
   },
+  {
+    id: "BOOL_MAX",
+    header: "limits.h",
+    clause: "5.2.5.3.2",
+    probe: { kind: "macros", names: ["BOOL_MAX"] },
+    upstream: "missing",
+  },
   versionMacro("limits.h", "7.10", "missing"),
   {
     id: "*_WIDTH in <stdint.h>",

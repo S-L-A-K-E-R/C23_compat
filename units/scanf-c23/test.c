@@ -239,6 +239,10 @@ int main(void) {
   int before = 0;
   r = sscanf("12 34", "%d %w7d", &before, &i);
   printf("invalid after one assignment: %d\n", r);
+  /* A size that no type has is no input failure: 0 assignments, not EOF. */
+  r = swscanf(L"1", L"%wf7d", &i);
+  printf("size that no type has: %d %d %d %d\n", sscanf("1", "%w7d", &i), sscanf("1", "%w128x", &u),
+         sscanf("", "%wf24i", &i), r);
 
   /* 2. */
   int compared = 0;

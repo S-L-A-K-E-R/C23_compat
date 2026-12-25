@@ -16,6 +16,7 @@
 
 /* Ties go to the even neighbour: t is x without its fraction, d the fraction. */
 FLOAT F(roundeven)(FLOAT x) {
+  if (isnan(x)) return x + x; /* trunc may keep a signaling NaN */
   FLOAT t = F(trunc)(x);
   FLOAT d = F(fabs)(x - t); /* NaN for an infinite x: t is then returned */
   if (d > (FLOAT)0.5 || (d == (FLOAT)0.5 && F(trunc)(t / 2) != t / 2)) return t + F(copysign)(1, x);
@@ -36,10 +37,11 @@ static FLOAT F(rounded)(FLOAT x, int rnd) {
 
 /* The four functions: round, then check that the integer fits a signed or
  * unsigned integer of `width` bits. 2^width is computed exactly, or is
- * infinite when no value of the type can reach it. */
+ * infinite when no value of the type can reach it. An infinite x fits no width
+ * (F.10.6.10). */
 static FLOAT F(from)(FLOAT x, int rnd, unsigned width, bool is_unsigned, bool raise_inexact) {
   FLOAT r = F(rounded)(x, rnd);
-  if (width != 0 && !isnan(r)) {
+  if (width != 0 && isfinite(r)) {
     unsigned bits = is_unsigned ? width : width - 1;
     FLOAT limit = F(ldexp)(1, bits > MAX_EXP ? MAX_EXP : (int)bits);
     if (is_unsigned ? r >= 0 && r < limit : r >= -limit && r < limit) {

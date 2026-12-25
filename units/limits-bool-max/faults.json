@@ -1,0 +1,16 @@
+{
+  "faults": [
+    {
+      "fault": "BOOL_MAX is the largest value of the byte that holds a bool",
+      "file": "extends/limits.h",
+      "replace": "#define BOOL_MAX 1",
+      "with": "#define BOOL_MAX 255"
+    },
+    {
+      "fault": "BOOL_MAX is true, which has the type bool",
+      "file": "extends/limits.h",
+      "replace": "#define BOOL_MAX 1",
+      "with": "#define BOOL_MAX true"
+    }
+  ]
+}

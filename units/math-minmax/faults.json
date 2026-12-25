@@ -17,6 +17,15 @@
       "file": "src/minmax.h",
       "replace": "return ax > ay ? x : ay > ax ? y : F(larger)(x, y);",
       "with": "return ax > ay ? x : ay > ax ? y : x;"
+    },
+    {
+      "fault": "fmaximum_num: Clang's own code used, which returns a signaling NaN",
+      "file": "extends/math.h",
+      "replace": "double fmaximum_num(double, double) __asm__(\"fmaximum_num\");",
+      "with": "double fmaximum_num(double, double);",
+      "missed": {
+        "aarch64-linux-musl": "Clang's own code for 64-bit Arm is right: the processor's fmaxnm instruction returns a quiet NaN."
+      }
     }
   ]
 }

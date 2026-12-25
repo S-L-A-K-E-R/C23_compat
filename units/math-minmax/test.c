@@ -114,6 +114,15 @@ int main(void) {
   printf("long double direct calls: %Lg %Lg %Lg %Lg\n", fmaximum_numl(a, b), fminimum_numl(a, b),
          fmaximum_numl(a, (long double)NAN), fminimum_numl((long double)NAN, b));
 
+  /* Direct calls again: Clang's own code for these returned the signaling NaN. */
+  volatile float nf = NAN, sf = __builtin_nansf("");
+  volatile double n = NAN, s = __builtin_nans("");
+  volatile long double nl = NAN, sl = __builtin_nansl("");
+  EXPECT(!__builtin_issignaling(fmaximum_numf(nf, sf)) && !__builtin_issignaling(fminimum_numf(sf, sf)) &&
+             !__builtin_issignaling(fmaximum_num(n, s)) && !__builtin_issignaling(fminimum_num(s, s)) &&
+             !__builtin_issignaling(fmaximum_numl(nl, sl)) && !__builtin_issignaling(fminimum_numl(sl, sl)),
+         "a direct call returned a signaling NaN");
+
   PAIRS(float, f, __builtin_nansf(""));
   PAIRS(double, , __builtin_nans(""));
   PAIRS(long double, l, __builtin_nansl(""));
