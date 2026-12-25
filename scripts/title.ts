@@ -53,6 +53,16 @@ export function asciiTitle(look: Look): string {
   const first = draw("C23");
   const second = draw("COMPAT");
   const gap = (first[0]?.length ?? 0) + 5;
+  /** A faint body behind the characters, which keeps the letters clear on a small screen. */
+  const body = (lines: readonly string[], left: number): string =>
+    lines
+      .flatMap((line, y) =>
+        [...line.matchAll(/[^ .]+/g)].map(
+          (run) =>
+            `M${String((left + run.index) * CELL.width)} ${String(y * CELL.height + 3)}h${String(run[0].length * CELL.width)}v${String(CELL.height)}h-${String(run[0].length * CELL.width)}z`,
+        ),
+      )
+      .join("");
   const letters = (char: string): boolean => char !== " " && char !== ".";
   const shadow = (char: string): boolean => char === ".";
   const width = (gap + (second[0]?.length ?? 0)) * CELL.width;
@@ -73,6 +83,8 @@ export function asciiTitle(look: Look): string {
       `<mask id="shine" maskUnits="userSpaceOnUse" x="0" y="0" width="${String(width)}" height="${String(height)}">` +
         `<rect class="light" x="0" y="-20" width="220" height="${String(height + 40)}" fill="url(#glow)" transform="translate(-260)"/></mask>`,
       `<g font-family="${MONO}" font-size="12.5" font-weight="700">`,
+      `<path fill="${look.blue}" fill-opacity="0.3" d="${body(first, 0)}"/>`,
+      `<path fill="${look.gray}" fill-opacity="0.3" d="${body(second, gap)}"/>`,
       `<g fill="${look.gray}" opacity="0.6">${place(first, 0, shadow)}${place(second, gap, shadow)}</g>`,
       `<g fill="${look.blue}">${place(first, 0, letters)}</g>`,
       `<g fill="${look.gray}">${place(second, gap, letters)}</g>`,

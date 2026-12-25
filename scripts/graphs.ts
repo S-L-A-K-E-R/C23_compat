@@ -347,7 +347,7 @@ function howItWorks(look: Look): string {
       card(255, 202, 224, 86, ["Your C library", "everything else,", "never modified"]),
       arrow("M113 290C113 314 200 300 200 326", 200, 326),
       arrow("M367 290C367 314 280 300 280 326", 280, 326),
-      card(110, 328, 260, 64, ["Your WebAssembly file", "it runs anywhere, on its own"]),
+      card(110, 328, 260, 64, ["Your WebAssembly file", "runs without C23_compat"]),
     ].join("\n"),
   );
 }

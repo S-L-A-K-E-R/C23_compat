@@ -15,6 +15,7 @@ How the module is built, checked, changed and released. To use it, [README.md](R
 - [Removing the whole module](#removing-the-whole-module)
 - [Releases](#releases)
 - [History](#history)
+- [Licence](#licence)
 
 ## Why it exists
 
@@ -183,7 +184,7 @@ The unit lists the functions in `replaces` in `unit.json`. `pnpm check` then ver
    - Change a macro of the C library's own header, as `tgmath-conj-real` does, only where C23 requires it, keep everything else as it was, and add a `same-*.c` that shows it.
    - Define a header's `__STDC_VERSION_*_H__` macro, as `math-version` does, only when every other item of that header in `inventory.ts` is provided, by the C library or a unit, or marked optional (a note that starts with "Optional"). `pnpm check` refuses it otherwise.
    - Where C23 leaves behaviour undefined and the unit chooses something, write it in a comment and test it.
-   - Mark every file that ends up in programs `SPDX-License-Identifier: MIT-0` (see [Licence](README.md#licence)).
+   - Mark every file that ends up in programs `SPDX-License-Identifier: MIT-0` (see [Licence](#licence)).
 4. Write a [lab](labs/README.md#adding-a-lab) for what the unit provides, or add its items to the `lab.json` of a lab that already shows them: `pnpm test` fails until every provided item has one.
 5. List in `faults.json` plausible mistakes in the unit's code, such as one for each special case, boundary or constant it relies on, and run `pnpm faults <id>`. When a fault is not caught, add the test that catches it; record it as `missed` only when no program can observe it ([Planted faults](#planted-faults)).
 6. Run `pnpm check`, `pnpm crosscheck` and, for a unit with `accuracy.c`, `pnpm accuracy`, then `pnpm check --markdown > INVENTORY.md`, `pnpm labs --markdown > labs/COVERAGE.md` and `pnpm graphs`, add the unit to the [unit table](USING.md#what-each-unit-adds), to [CONFORMANCE.md](CONFORMANCE.md) and its upstream patch to [UPSTREAM.md](UPSTREAM.md), and commit with the task ID. The next [release](#releases) carries the unit.
@@ -253,3 +254,11 @@ A published release is never changed: a fix gets a new version. A project that u
 Until version 0.1.0, the module lived in `packages/c23-compat` of Klisson's browser IDE ([Klisson-net/website_ide](https://github.com/Klisson-net/website_ide)). It moved here on 2026-12-15 with its history: the first 34 commits of this repository are that folder's commits up to `dd9621f`, split out with `git subtree split`, with their authors, dates and messages. Their task IDs, paths and pull request numbers refer to Klisson's repositories.
 
 The module was built as the tasks REL-01a, REL-01b, REL-01c and REL-01d, its labs as REL-12, and it moved here as REL-11, all in [Klisson's implementation checklist](https://github.com/Klisson-net/project-info/blob/main/TODO.md), which also plans what comes next.
+
+## Licence
+
+Everything in this repository is licensed under [MIT-0](LICENSE), the MIT No Attribution licence: the units, whose code ends up inside compiled programs, the [labs](labs/README.md), and the scripts and tests that build and check them. Anyone may use, copy, change and share any of it, in any project, without conditions and without keeping the notice, so programs built with the overlay carry no conditions from it. `units/` and `labs/` hold copies of the same licence, so that a unit or a lab copied on its own keeps it.
+
+GNU MPFR (LGPL-3.0-or-later), which `pnpm accuracy` uses as its reference, is only linked into that native test program and never distributed. The other tools that the scripts use, such as `@yowasp/clang`, are development dependencies: none of them is part of the overlay.
+
+C23 references are to ISO/IEC 9899:2024. The implementation is original; no code was copied from other C libraries.

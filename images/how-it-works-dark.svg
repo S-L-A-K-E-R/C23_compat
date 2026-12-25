@@ -21,5 +21,5 @@
 <path d="M367 290C367 314 280 300 280 326" fill="none" stroke="#8b949e" stroke-width="1.5"/><path d="M275 319L280 326L285 319" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="110" y="328" width="260" height="64" rx="10" fill="#3d444d" fill-opacity="0.1" stroke="#3d444d" stroke-width="1.5"/>
 <text x="240" y="355" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="middle">Your WebAssembly file</text>
-<text x="240" y="376" fill="#9198a1" font-size="14" text-anchor="middle">it runs anywhere, on its own</text>
+<text x="240" y="376" fill="#9198a1" font-size="14" text-anchor="middle">runs without C23_compat</text>
 </svg>

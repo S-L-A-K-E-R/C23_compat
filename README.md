@@ -56,33 +56,41 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 
 **You go from 11 to 142 of the 149 library features that C23 added.** Each square is one of them:
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/coverage-dark.svg">
   <img src="images/coverage-light.svg" width="560" alt="Two grids of 149 squares. The C library alone has 11 of 149 features, and with C23_compat it has 142 of 149.">
 </picture>
+</p>
 
 **All tests pass.** Each square is a program that is compiled, and its result compared with the expected one, before any change is accepted:
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/tests-dark.svg">
   <img src="images/tests-light.svg" width="560" alt="All 215 test programs pass, in six groups.">
 </picture>
+</p>
 
 **The tests are tested too.** We put mistakes into the code on purpose to see if the tests notice, and compare the math with [GNU MPFR](https://www.mpfr.org/), a library made for exact results:
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/trust-dark.svg">
   <img src="images/trust-light.svg" width="560" alt="203 of 215 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
 </picture>
+</p>
 
 <details>
 <summary><b>See the results for each header</b></summary>
 <br>
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/headers-dark.svg">
   <img src="images/headers-light.svg" width="560" alt="Features of each header that are available with C23_compat, from 46 of 51 in math.h and 17 of 17 in stdbit.h to 0 of 1 in setjmp.h.">
 </picture>
+</p>
 
 [INVENTORY.md](INVENTORY.md) has the same results as a table, item by item.
 
@@ -109,10 +117,12 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 
 ## How it works
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/how-it-works-dark.svg">
   <img src="images/how-it-works-light.svg" width="560" alt="Your program goes to Clang, which looks in C23_compat first. C23_compat gives what C23 added, only if you use it, and your C library gives everything else, never modified. The result is your WebAssembly file.">
 </picture>
+</p>
 
 C23_compat is a folder with headers and one small library. The compiler looks in it first. Its `<string.h>`, for example, includes your own `<string.h>` and then adds `memset_explicit`. It is made of small independent parts, called units, and each one can be removed on its own.
 
@@ -173,8 +183,4 @@ Do you use it too? Open a pull request and add your project here.
 
 ## Licence
 
-Everything in this repository is licensed under [MIT-0](LICENSE), the MIT No Attribution licence: the units, whose code ends up inside compiled programs, the [labs](labs/README.md), and the scripts and tests that build and check them. Anyone may use, copy, change and share any of it, in any project, without conditions and without keeping the notice, so programs built with the overlay carry no conditions from it. `units/` and `labs/` hold copies of the same licence, so that a unit or a lab copied on its own keeps it.
-
-GNU MPFR (LGPL-3.0-or-later), which `pnpm accuracy` uses as its reference, is only linked into that native test program and never distributed. The other tools that the scripts use, such as `@yowasp/clang`, are development dependencies: none of them is part of the overlay.
-
-C23 references are to ISO/IEC 9899:2024. The implementation is original; no code was copied from other C libraries.
+[MIT-0](LICENSE): use it, copy it, change it and share it in any project, without conditions. The programs you build with it carry no conditions either. The code is original, not copied from another C library.
