@@ -199,6 +199,17 @@ int main(void) {
   show(roundevenl(0x1p112L - 1.5L));
   printf("\n");
 
+  /* A signaling NaN comes back quiet. */
+  volatile float signalingf = __builtin_nansf("");
+  volatile double signaling = __builtin_nans("");
+  volatile long double signalingl = __builtin_nansl("");
+  float quietf = roundevenf(signalingf);
+  double quiet = roundeven(signaling);
+  long double quietl = roundevenl(signalingl);
+  EXPECT(isnan(quietf) && !__builtin_issignaling(quietf), "roundevenf(signaling NaN)");
+  EXPECT(isnan(quiet) && !__builtin_issignaling(quiet), "roundeven(signaling NaN)");
+  EXPECT(isnan(quietl) && !__builtin_issignaling(quietl), "roundevenl(signaling NaN)");
+
   /* 3 and 4. fromfp on a table. */
   static const double values[] = {2.5, -2.5, 3.7, -3.7, 0.5, -0.5, 127.5, -128.5, 255.5, 1e10, -0.0};
   static const unsigned widths[] = {0, 1, 8, 32};
@@ -235,6 +246,15 @@ int main(void) {
   BOUNDARIES(float, f, 24u);
   BOUNDARIES(double, , 53u);
   BOUNDARIES(long double, l, 113u);
+
+  /* An infinity fits no width, however large (F.10.6.10). */
+  for (int d = 0; d < 5; d++) {
+    EXPECT(isnan(fromfpf(-INFINITY, directions[d], UINT_MAX)) &&
+               isnan(fromfp(-INFINITY, directions[d], UINT_MAX)) &&
+               isnan(fromfpl(-INFINITY, directions[d], UINT_MAX)) &&
+               isnan(ufromfp(INFINITY, directions[d], UINT_MAX)),
+           "infinity, %s", direction_names[d]);
+  }
 
   /* Every function is a real function (7.1.4): through a pointer. */
   double (*volatile pointer)(double, int, unsigned) = ufromfpx;

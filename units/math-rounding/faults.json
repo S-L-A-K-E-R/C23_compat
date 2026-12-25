@@ -15,8 +15,20 @@
     {
       "fault": "fromfp: width 0 not a domain error",
       "file": "src/rounding.h",
-      "replace": "if (width != 0 && !isnan(r)) {",
-      "with": "if (!isnan(r)) {"
+      "replace": "if (width != 0 && isfinite(r)) {",
+      "with": "if (isfinite(r)) {"
+    },
+    {
+      "fault": "fromfp: -infinity fits a width beyond the type's largest exponent",
+      "file": "src/rounding.h",
+      "replace": "if (width != 0 && isfinite(r)) {",
+      "with": "if (width != 0 && !isnan(r)) {"
+    },
+    {
+      "fault": "roundevenl: signaling NaN returned as it is",
+      "file": "src/rounding.h",
+      "replace": "  if (isnan(x)) return x + x; /* trunc may keep a signaling NaN */\n",
+      "with": ""
     },
     {
       "fault": "ufromfp: -1 accepted",

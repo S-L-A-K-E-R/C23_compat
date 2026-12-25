@@ -12,3 +12,6 @@ dist/
 
 # Release files (pnpm pack:release)
 release/
+
+# Tests of other projects (pnpm independent)
+.cache/

@@ -46,6 +46,8 @@ static inline float to_float(pair v, int s) {
     return ROUNDS(to_double, r, &out) ? out : (double)__klisson_c23_##name##_odd(x, n);            \
   }                                                                                                \
   float name##f(float x, A n) {                                                                    \
+    /* the conversion to double would hide a signaling NaN */                                      \
+    if (__builtin_issignaling(x)) return x + x;                                                    \
     float out;                                                                                     \
     pair_result r = pair_##name(x, n);                                                             \
     return ROUNDS(to_float, r, &out) ? out : (float)__klisson_c23_##name##_odd(x, n);              \

@@ -17,6 +17,12 @@
       "file": "src/scan.h",
       "replace": "  if (!digits) return false;\n",
       "with": "  if (!digits && base != 2) return false;\n"
+    },
+    {
+      "fault": "scanf: a wN size that no type has counts as an input failure",
+      "file": "src/scan.h",
+      "replace": "      errno = EINVAL;\n      break;\n",
+      "with": "      errno = EINVAL;\n      input_failure = true;\n      break;\n"
     }
   ]
 }

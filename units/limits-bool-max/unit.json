@@ -1,0 +1,7 @@
+{
+  "title": "BOOL_MAX in <limits.h>",
+  "reference": "ISO/IEC 9899:2024, 5.2.5.3.2 and 7.10",
+  "provides": ["BOOL_MAX"],
+  "identifiers": ["BOOL_MAX"],
+  "crossCheckSkipped": "The native C library, glibc 2.39, defers to the compiler's <limits.h>, and Clang 18's has no BOOL_MAX."
+}

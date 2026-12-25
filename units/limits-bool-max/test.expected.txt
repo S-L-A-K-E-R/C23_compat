@@ -1,0 +1,3 @@
+BOOL_MAX: 1
+the bool of 12345: 1
+ok

@@ -26,10 +26,12 @@
  * both as in musl.
  *
  * Choices where C23 leaves the behaviour undefined, in formats that use one of
- * these conversions: an invalid conversion specification, or a wN or wfN size
- * other than 8, 16, 32 and 64, ends the call as an input failure would (the
- * number of assignments so far, or EOF if none), as the C library does for
- * invalid specifications.
+ * these conversions: an invalid conversion specification ends the call as an
+ * input failure would (the number of assignments so far, or EOF if none), as
+ * the C library does for invalid specifications. A wN or wfN size other than
+ * 8, 16, 32 and 64 is not undefined: it ends the call with the number of
+ * assignments so far, which can be 0 (7.23.6.2), and EINVAL in errno, as
+ * printf-c23 does.
  * SPDX-License-Identifier: MIT-0 */
 #include <errno.h>
 #include <limits.h>
@@ -54,6 +56,7 @@ typedef struct {
   int bits;                /* N of wN and wfN */
   CHAR conversion;
   bool c23;                /* read here rather than by the C library */
+  bool unsupported;        /* wN or wfN with an N that no type here has */
 } spec;
 
 static bool is_digit(CHAR c) { return c >= TEXT('0') && c <= TEXT('9'); }
@@ -95,7 +98,13 @@ static bool parse_spec(const CHAR *s, spec *out) {
     }
     if (!is_digit(*s) || *s == TEXT('0')) return false;
     for (; is_digit(*s) && p.bits < 1000; s++) p.bits = p.bits * 10 + (int)(*s - TEXT('0'));
-    if (p.bits != 8 && p.bits != 16 && p.bits != 32 && p.bits != 64) return false;
+    if (p.bits != 8 && p.bits != 16 && p.bits != 32 && p.bits != 64) {
+      /* The call ends here, so where the specification ends does not matter. */
+      p.c23 = p.unsupported = true;
+      p.end = s;
+      *out = p;
+      return true;
+    }
     break;
   default:
     break;
@@ -342,6 +351,10 @@ static int scan(source *in, const CHAR *s, va_list ap) {
     spec p;
     if (!parse_spec(s, &p)) {
       input_failure = true;
+      break;
+    }
+    if (p.unsupported) {
+      errno = EINVAL;
       break;
     }
     s = p.end;

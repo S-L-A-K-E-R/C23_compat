@@ -19,16 +19,17 @@
 lengths: 7 255 65535 5 18446744073709551615 2 3 -1
 wN, wfN: 8 -128 32767 5 -1 44 -2 3 -1
 wNn: 0 1 3 4 6 7 8 8 8
-invalid "%w7d": -1, 5
+invalid "%w7d": 0, 5
 invalid "%w0d": -1, 5
 invalid "%w08d": -1, 5
-invalid "%w128d": -1, 5
+invalid "%w128d": 0, 5
 invalid "%w32f": -1, 5
 invalid "%w32s": -1, 5
 invalid "%wd": -1, 5
 invalid "%mb": -1, 5
 invalid "%Li": 1, 5
 invalid after one assignment: 1
+size that no type has: 0 0 0 0
 wN and wfN against hh, h, none and ll: 6552 conversions compared
 sscanf mixed: 6 "word" 3 2.5 16 "xyz" "abc" 0x10 29
 numbered: 3 6 7 x

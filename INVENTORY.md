@@ -145,6 +145,7 @@ Toolchain: @yowasp/clang 21.1.4-3 (clang version 21.1.4 (https://github.com/YoWA
 | `<stdarg.h>` | va\_start with one argument | provided | provided |  |  |
 | `<stdarg.h>` | \_\_STDC\_VERSION\_STDARG\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<limits.h>` | BITINT\_MAXWIDTH and \*\_WIDTH in \<limits.h\> | provided | provided |  |  |
+| `<limits.h>` | BOOL\_MAX | missing | provided | [limits-bool-max](units/limits-bool-max) |  |
 | `<limits.h>` | \_\_STDC\_VERSION\_LIMITS\_H\_\_ | missing | provided | [header-versions-wasi](units/header-versions-wasi) |  |
 | `<stdint.h>` | \*\_WIDTH in \<stdint.h\> | missing | provided | [stdint-widths](units/stdint-widths) |  |
 | `<stdint.h>` | \_\_STDC\_VERSION\_STDINT\_H\_\_ | missing | provided | [header-versions](units/header-versions) |  |
