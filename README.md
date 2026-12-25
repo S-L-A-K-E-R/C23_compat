@@ -94,7 +94,7 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 </picture>
 </p>
 
-What does not pass in the language comes from Clang, which C23_compat cannot change. [INDEPENDENT.md](INDEPENDENT.md) explains every test that does not pass, and how to run them all yourself.
+Most of what does not pass is C23 language that Clang does not have yet, which C23_compat cannot change. [INDEPENDENT.md](INDEPENDENT.md) explains every test that does not pass, and how to run them all yourself.
 
 ### Header by header
 
