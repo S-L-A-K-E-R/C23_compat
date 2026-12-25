@@ -282,6 +282,8 @@ CHECKS(l, l, long double, LDBL_MANT_DIG, LDBL_MAX_EXP, -16494, nextafterl)
     /* exponent 0 does not hide a signaling NaN (F.10, paragraph 14) */                            \
     volatile T signaling = __builtin_nans##S("");                                                  \
     const T from_pown = pown_##ID(signaling, 0), from_compoundn = compoundn_##ID(signaling, 0);    \
+    const T from_logp1 = logp1_##ID(signaling);                                                    \
+    EXPECT(isnan(from_logp1) && !__builtin_issignaling(from_logp1), "logp1%s(signaling NaN)", #S); \
     EXPECT(isnan(from_pown) && !__builtin_issignaling(from_pown), "pown%s(signaling NaN, 0)", #S); \
     EXPECT(isnan(from_compoundn) && !__builtin_issignaling(from_compoundn),                        \
            "compoundn%s(signaling NaN, 0)", #S);                                                   \

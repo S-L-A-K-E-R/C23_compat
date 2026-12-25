@@ -77,7 +77,7 @@ It is useful if you compile C for the browser or another WebAssembly runtime and
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/trust-dark.svg">
-  <img src="images/trust-light.svg" width="560" alt="211 of 223 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
+  <img src="images/trust-light.svg" width="560" alt="212 of 224 planted mistakes are caught. 253,548 of 255,684 math results are the closest value that exists.">
 </picture>
 </p>
 

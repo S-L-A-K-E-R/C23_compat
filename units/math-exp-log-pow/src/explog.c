@@ -43,6 +43,7 @@ DEFINE(log10p1, pair_log2p1_pair(x, pair_log10_2, pair_log10e, &s))
  * be 3.6 ulps off. */
 DEFINE(__klisson_c23_exp10, pair_exp10_pair(x, &s))
 
-/* logp1 is log1p (C23 7.12.6.14): the C library's. */
-double logp1(double x) { return log1p(x); }
-float logp1f(float x) { return log1pf(x); }
+/* logp1 is log1p (C23 7.12.6.14): the C library's, which returns a signaling NaN as it is, where
+ * F.10 asks for a quiet one. */
+double logp1(double x) { return isnan(x) ? x + x : log1p(x); }
+float logp1f(float x) { return isnan(x) ? x + x : log1pf(x); }
