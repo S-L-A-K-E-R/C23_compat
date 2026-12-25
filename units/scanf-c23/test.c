@@ -243,6 +243,9 @@ int main(void) {
   r = swscanf(L"1", L"%wf7d", &i);
   printf("size that no type has: %d %d %d %d\n", sscanf("1", "%w7d", &i), sscanf("1", "%w128x", &u),
          sscanf("", "%wf24i", &i), r);
+  errno = 0;
+  sscanf("1", "%w7d", &i);
+  EXPECT(errno == EINVAL, "errno is %d after %%w7d", errno);
 
   /* 2. */
   int compared = 0;

@@ -106,7 +106,7 @@ Clause numbers follow ISO/IEC 9899:2024 (N3220 numbering). The letters refer to 
 - Replaces the 12 functions (J); exact types (A).
 - `%wN` and `%wfN` with `d i o u x X` read exactly what the C library reads with the classic modifier on 46 inputs, with and without a field width, suppressed or not: same result, same stored bytes (between guard bytes), same `%n` count. 6 552 conversions. B.
 - `%b` and `%i` read `0b` and `0B`, a prefix with no digit is a matching failure (as musl's `0x`), and the next conversion starts where the C23 one stopped, on strings and on streams. B. Identical to glibc on 3 000 random inputs of up to 19 conversions each through `sscanf` and `swscanf` (35 189 conversions); values outside a type's range are undefined in C23 and differ between the libraries, so they are only counted. C.
-- A size that no type has, such as `%w7d`, ends the call with the number of assignments so far, which can be 0, and not with `EOF`. B, found by [glibc's own tests](#found-by-independent-tests).
+- A size that no type has, such as `%w7d`, ends the call with the number of assignments so far, which can be 0, and not with `EOF`, and with `EINVAL` in `errno`. B, found by [glibc's own tests](#found-by-independent-tests).
 - Return values: `EOF` for an input failure before the first assignment, the count after a matching failure; `'*'`, numbered arguments, scansets longer than the engine's buffer and POSIX's `m` are passed to the C library. B.
 
 ### inttypes-binary — `PRIb`, `PRIB`, `SCNb` in `<inttypes.h>` (7.8.1)

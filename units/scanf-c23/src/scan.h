@@ -30,7 +30,8 @@
  * input failure would (the number of assignments so far, or EOF if none), as
  * the C library does for invalid specifications. A wN or wfN size other than
  * 8, 16, 32 and 64 is not undefined: it ends the call with the number of
- * assignments so far, which can be 0 (7.23.6.2).
+ * assignments so far, which can be 0 (7.23.6.2), and EINVAL in errno, as
+ * printf-c23 does.
  * SPDX-License-Identifier: MIT-0 */
 #include <errno.h>
 #include <limits.h>
@@ -352,7 +353,10 @@ static int scan(source *in, const CHAR *s, va_list ap) {
       input_failure = true;
       break;
     }
-    if (p.unsupported) break;
+    if (p.unsupported) {
+      errno = EINVAL;
+      break;
+    }
     s = p.end;
     void *where = p.suppress ? nullptr : p.position > 0 ? numbered(ap, p.position) : va_arg(list, void *);
     if (p.conversion == TEXT('n')) {

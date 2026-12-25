@@ -21,8 +21,8 @@
     {
       "fault": "scanf: a wN size that no type has counts as an input failure",
       "file": "src/scan.h",
-      "replace": "    if (p.unsupported) break;\n",
-      "with": "    if (p.unsupported) {\n      input_failure = true;\n      break;\n    }\n"
+      "replace": "      errno = EINVAL;\n      break;\n",
+      "with": "      errno = EINVAL;\n      input_failure = true;\n      break;\n"
     }
   ]
 }
